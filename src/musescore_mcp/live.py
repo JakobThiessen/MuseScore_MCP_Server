@@ -270,14 +270,6 @@ def set_time_signature(measure: int, numerator: int, denominator: int) -> dict:
     return BRIDGE.call("timesig", {"measure": measure, "numerator": numerator, "denominator": denominator})
 
 
-def add_tie(measure: int, beat: float, staff: int, voice: int) -> dict:
-    return BRIDGE.call("tie", {"measure": measure, "beat": beat, "staff": staff, "voice": voice})
-
-
-def add_slur(measure_from: int, beat_from: float, measure_to: int, beat_to: float, staff: int, voice: int) -> dict:
-    return BRIDGE.call("slur", {"measure_from": measure_from, "beat_from": beat_from, "measure_to": measure_to, "beat_to": beat_to, "staff": staff, "voice": voice})
-
-
 def set_pitch(measure: int, beat: float, pitches: list[int], staff: int, voice: int) -> dict:
     if not 1 <= len(pitches) <= 16 or any(not isinstance(p, int) or not 0 <= p <= 127 for p in pitches):
         raise MuseScoreError("invalid_arguments", "pitches: 1..16 MIDI numbers 0..127, one per note of the chord in order.")
@@ -286,3 +278,9 @@ def set_pitch(measure: int, beat: float, pitches: list[int], staff: int, voice: 
 
 def read_selection() -> dict:
     return BRIDGE.call("selection")
+
+
+def insert_measures(measure: int, count: int) -> dict:
+    if not 1 <= count <= 64:
+        raise MuseScoreError("invalid_arguments", "count must be 1..64.")
+    return BRIDGE.call("insert", {"measure": measure, "count": count})

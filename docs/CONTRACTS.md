@@ -53,8 +53,7 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `live_add_markings` | Tempo (bpm), Dynamik, Staff-/Systemtext, Probenziffer an Beats eines Takts; Beats ohne Note/Pause lehnen den ganzen Aufruf ab |
 | `live_set_metadata` | Meta-Tags (title, composer, lyricist, copyright, ...) setzen und zurueckgeben |
 | `live_set_time_signature` | Taktart ab einem Takt einfuegen |
-| `live_add_tie` | Haltebogen von der Note an der Position zur naechsten; `tied:false`, wenn die folgende Note eine andere Tonhoehe hat |
-| `live_add_slur` | Bindebogen zwischen zwei Positionen |
+| `live_insert_measures` | leere Takte VOR einem Takt einfuegen (Nummer hinter dem letzten Takt haengt an); direkt vor dem letzten Takt nicht moeglich, dort `live_append_measures` |
 | `live_set_pitch` | Tonhoehen einer vorhandenen Note/eines Akkords aendern (Dauer bleibt) |
 | `live_read_selection` | Auswahl des Benutzers (Bereich oder Elemente), nur lesend |
 | `live_redo` | Wiederherstellen (Gegenstueck zu `live_undo`) |
@@ -66,7 +65,7 @@ Einrichtung: Plugin-Datei nach `Documents\MuseScore4\Plugins\musescore_mcp_live\
 
 ## Toolsets und Skript-Toolset (Phase 4, opt-in)
 
-`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 27 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
+`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 26 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
 
 | Tool (nur mit `script`) | Zweck |
 |---|---|
@@ -84,7 +83,7 @@ Per Test gegen echte Transpositionen belegt: M2, m3, M3, P5 (auf und ab) und P8;
 
 ## Bekannte Grenzen
 
-- **Live-Backend:** nur eine Partitur (die aktive), Noten/Akkorde/Pausen, Liedtext, Akkordsymbole und Tonart (keine Bindebögen/Dynamik, kein Loeschen/Ersetzen von Texten, kein Einfuegen von Takten mitten in der Partitur (`insert-measure` stuerzte MuseScore 4.6.5 per Skript ab; nur Anhaengen), kein Speichern: `writeScore` ist in MuseScore 4.6.5 laut Log "Not implemented", dafuer `live_read` oder die Datei speichern und mit dem Datei-Backend lesen), nur MuseScore 4.6.5 getestet; das Plugin laeuft bis zum Beenden von MuseScore weiter, auch nach "Deaktivieren"; Aenderungen werden nicht gespeichert; `live_write_measure` ersetzt den Takt-Inhalt dieser Stimme.
+- **Live-Backend:** nur eine Partitur (die aktive), Noten/Akkorde/Pausen, Liedtext, Akkordsymbole und Tonart (keine Bindebögen/Dynamik, kein Loeschen/Ersetzen von Texten, keine Haltebogen und Bindebogen (siehe Befund unten), kein Speichern: `writeScore` ist in MuseScore 4.6.5 laut Log "Not implemented", dafuer `live_read` oder die Datei speichern und mit dem Datei-Backend lesen), nur MuseScore 4.6.5 getestet; das Plugin laeuft bis zum Beenden von MuseScore weiter, auch nach "Deaktivieren"; Aenderungen werden nicht gespeichert; `live_write_measure` ersetzt den Takt-Inhalt dieser Stimme.
 - Bearbeiten betrifft nur ganze Dateien (Transponieren, Parts, Erzeugen); einzelne Noten in einer vorhandenen Partitur zu aendern ist nicht moeglich (Live-Backend, S2-S4 offen).
 - **Akkorde:** `--score-elements` meldet die Noten eines mehrstimmigen Akkords nur als ein `Chord`-Element ohne Tonhoehen (`name` null); die einzelnen Noten erscheinen nicht als `Note`. (Befund MuseScore 4.6.5, im Test belegt.)
 - `create_score`: eine Stimme pro Part und ein System von Noten (keine Bindebogen, Vorschlagsnoten, Mehrstimmigkeit, Dynamik); Akkordsymbole nur mit den Endungen m, 7, maj7, m7, dim, aug, sus4, sus2.
@@ -92,3 +91,5 @@ Per Test gegen echte Transpositionen belegt: M2, m3, M3, P5 (auf und ab) und P8;
 - Nur unter Windows mit 4.6.5 getestet; Linux/macOS-Suche der Programmdatei ungeprueft.
 
 **Befund Plugin-API 4.6.5 (2026-12-09):** `Object.keys()` auf Measure/Cursor-Objekten stuerzt MuseScore ab; `cmd("insert-measure")` ueber eine Bereichsauswahl stuerzte ebenfalls ab (nicht weiter verfolgt). `fraction(n, d)` ist im Plugin verfuegbar (Taktart).
+
+**Befund Haltebogen/Bindebogen (4.6.5):** `cmd("tie")`, `cmd("add-slur")`/`cmd("slur")` nach Auswahl (Noten oder Bereich) bleiben wirkungslos (visuell geprueft, kein Fehler), `Cursor.addSlur` existiert nicht, und `cursor.add(newElement(Element.SLUR))` stuerzt MuseScore ab. Deshalb gibt es **keine** Tools dafuer; Boegen lassen sich im Datei-Backend ueber `create_score` bzw. MusicXML nicht setzen und muessen von Hand eingefuegt werden. Merkregel fuer spaeteren Ausbau: Haltebogen nur bei gleicher Tonhoehe, Bindebogen (Legato) verbindet mehrere Noten beliebiger Tonhoehe. **`cmd()`-Befehle** (z. B. `insert-measure`) wirken nur ausserhalb von `startCmd/endCmd`, auf einem nicht letzten Takt, mit Bereichsauswahl; innerhalb von `startCmd` stuerzte `insert-measure` ab.

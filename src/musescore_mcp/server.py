@@ -313,6 +313,15 @@ def live_append_measures(count: Annotated[int, Field(ge=1, le=256)] = 1) -> dict
 
 
 @mcp.tool()
+def live_insert_measures(
+    measure: Annotated[int, Field(ge=1, le=100000, description="New empty measures are inserted BEFORE this measure; a number beyond the last measure appends.")],
+    count: Annotated[int, Field(ge=1, le=64)] = 1,
+) -> dict[str, Any]:
+    """Insert empty measures before a measure of the open score (live). Not possible directly before the last measure (use live_append_measures); one undo step per measure."""
+    return _guard(live.insert_measures, measure, count)
+
+
+@mcp.tool()
 def live_delete_range(
     measure_from: Annotated[int, Field(ge=1, le=100000)],
     measure_to: Annotated[int, Field(ge=1, le=100000)],
@@ -347,30 +356,6 @@ def live_set_time_signature(
 ) -> dict[str, Any]:
     """Insert a time signature at a measure (live). One undo step."""
     return _guard(live.set_time_signature, measure, numerator, denominator)
-
-
-@mcp.tool()
-def live_add_tie(
-    measure: Annotated[int, Field(ge=1, le=100000)],
-    beat: Annotated[float, Field(ge=0, lt=64)],
-    staff: Annotated[int, Field(ge=1, le=64)] = 1,
-    voice: Annotated[int, Field(ge=1, le=4)] = 1,
-) -> dict[str, Any]:
-    """Tie the note/chord starting at this position to the next one (live). One undo step."""
-    return _guard(live.add_tie, measure, beat, staff, voice)
-
-
-@mcp.tool()
-def live_add_slur(
-    measure_from: Annotated[int, Field(ge=1, le=100000)],
-    beat_from: Annotated[float, Field(ge=0, lt=64)],
-    measure_to: Annotated[int, Field(ge=1, le=100000)],
-    beat_to: Annotated[float, Field(ge=0, lt=64)],
-    staff: Annotated[int, Field(ge=1, le=64)] = 1,
-    voice: Annotated[int, Field(ge=1, le=4)] = 1,
-) -> dict[str, Any]:
-    """Add a slur from one note to a later note (live). One undo step."""
-    return _guard(live.add_slur, measure_from, beat_from, measure_to, beat_to, staff, voice)
 
 
 @mcp.tool()

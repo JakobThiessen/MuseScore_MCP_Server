@@ -15,7 +15,7 @@ EXPECTED_TOOLS = {"get_capabilities", "score_info", "list_elements", "export_sco
                   "extract_parts", "batch_export", "create_score", "live_status", "live_info", "live_read", "live_write_measure",
                   "live_undo", "live_set_lyrics", "live_set_chord_symbols", "live_set_key_signature",
                   "live_append_measures", "live_delete_range", "live_add_markings", "live_set_metadata", "live_set_time_signature",
-                  "live_add_tie", "live_add_slur", "live_set_pitch", "live_read_selection", "live_redo"}
+                  "live_insert_measures", "live_set_pitch", "live_read_selection", "live_redo"}
 
 
 def payload(result):

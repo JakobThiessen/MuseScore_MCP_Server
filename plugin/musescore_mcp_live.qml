@@ -209,6 +209,19 @@ MuseScore {
         return { measures: curScore.nmeasures }
     }
 
+    function opInsert(a) {
+        if (!curScore) throw "no score open"
+        if (a.measure > curScore.nmeasures) return opAppend({ count: a.count })
+        var r = measureRange(a.measure)
+        if (!r.m.nextMeasure) throw "inserting before the last measure is not supported; use live_append_measures (adds after the end)"
+        // cmd() must run outside startCmd/endCmd and on a non-last measure (inside startCmd it crashed MuseScore 4.6.5)
+        curScore.selection.clear()
+        curScore.selection.selectRange(r.start, r.end, 0, curScore.nstaves)
+        for (var i = 0; i < a.count; i++) cmd("insert-measure")
+        curScore.selection.clear()
+        return { measures: curScore.nmeasures }
+    }
+
     function opDelete(a) {
         if (!curScore) throw "no score open"
         var from = measureRange(a.measure_from), to = measureRange(a.measure_to)
@@ -261,39 +274,6 @@ MuseScore {
         } catch (e) { curScore.endCmd(true); throw e }
         curScore.endCmd()
         return { measure: a.measure, timesig: a.numerator + "/" + a.denominator }
-    }
-
-    function opTie(a) {
-        if (!curScore) throw "no score open"
-        var cursor = exactCursor(a.measure, a.beat, a.staff, a.voice)
-        var el = cursor.element
-        if (!el || el.type !== Element.CHORD) throw "no note at that position"
-        curScore.startCmd()
-        try {
-            curScore.selection.clear()
-            for (var i = 0; i < el.notes.length; i++) curScore.selection.select(el.notes[i], i > 0)
-            cmd("tie")
-        } catch (e) { curScore.endCmd(true); throw e }
-        curScore.selection.clear()
-        curScore.endCmd()
-        var tied = false
-        for (var n = 0; n < el.notes.length; n++) if (el.notes[n].tieForward) tied = true
-        return { tied: tied }
-    }
-
-    function opSlur(a) {
-        if (!curScore) throw "no score open"
-        var from = exactCursor(a.measure_from, a.beat_from, a.staff, a.voice)
-        var to = exactCursor(a.measure_to, a.beat_to, a.staff, a.voice)
-        if (to.tick <= from.tick) throw "the slur must end after it starts"
-        curScore.startCmd()
-        try {
-            curScore.selection.selectRange(from.tick, to.tick + 1, (a.staff || 1) - 1, a.staff || 1)
-            cmd("add-slur")
-        } catch (e) { curScore.endCmd(true); throw e }
-        curScore.selection.clear()
-        curScore.endCmd()
-        return { slur: true }
     }
 
     function opSetPitch(a) {
@@ -350,11 +330,10 @@ MuseScore {
         if (op === "key") return opKey(args)
         if (op === "append") return opAppend(args)
         if (op === "delete") return opDelete(args)
+        if (op === "insert") return opInsert(args)
         if (op === "markings") return opMarkings(args)
         if (op === "meta") return opMeta(args)
         if (op === "timesig") return opTimeSig(args)
-        if (op === "tie") return opTie(args)
-        if (op === "slur") return opSlur(args)
         if (op === "set_pitch") return opSetPitch(args)
         if (op === "selection") return opSelection()
         if (op === "redo") { cmd("redo"); return { redone: true } }

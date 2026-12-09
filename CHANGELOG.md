@@ -4,7 +4,8 @@ Neueste Eintraege oben; nur gepruefte Aenderungen.
 
 ## 2026-12-09 - Live-Bearbeitung: Takte, Markierungen, Bindebogen u.a. (0.6.0)
 
-- **Neu:** `live_append_measures`, `live_delete_range`, `live_add_markings`, `live_set_metadata`, `live_set_time_signature`, `live_add_tie`, `live_add_slur`, `live_set_pitch`, `live_read_selection`, `live_redo`; `live_read` zeigt `markings` und `tie_forward`. Plugin nach Update: MuseScore neu starten.
+- **Neu:** `live_append_measures`, `live_insert_measures`, `live_delete_range`, `live_add_markings`, `live_set_metadata`, `live_set_time_signature`, `live_set_pitch`, `live_read_selection`, `live_redo`; `live_read` zeigt `markings` und `tie_forward`. Plugin nach Update: MuseScore neu starten.
+- **Verworfen:** Tie/Slur-Tools (Plugin-API 4.6.5 wirkungslos bzw. Absturz); Haltebogen nur bei gleicher Tonhoehe, Bindebogen ueber mehrere Noten beliebiger Tonhoehe, spaeter erneut pruefen.
 - **Befund:** zwei Plugin-Aufrufe (`Object.keys` auf Measure/Cursor, `insert-measure`) stuerzen MuseScore 4.6.5 ab; nicht verwendet.
 - **Tests:** Bridge-Tests erweitert, GUI-Test `tests/live_edit_gui_check.py` bestanden.
 

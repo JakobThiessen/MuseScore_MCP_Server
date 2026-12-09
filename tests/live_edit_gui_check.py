@@ -46,8 +46,6 @@ async def main():
                 {"kind": "tempo", "beat": 0, "bpm": 96}, {"kind": "dynamic", "beat": 0, "text": "mf"},
                 {"kind": "rehearsal_mark", "beat": 0, "text": "A"}, {"kind": "staff_text", "beat": 1, "text": "dolce"}]})
             await call("live_read", {"measure_from": 1, "measure_to": 1})
-            await call("live_add_tie", {"measure": 1, "beat": 0})
-            await call("live_add_slur", {"measure_from": 1, "beat_from": 1, "measure_to": 1, "beat_to": 2})
             await call("live_set_pitch", {"measure": 1, "beat": 1, "pitches": [72]})
             await call("live_append_measures", {"count": 1})
             await call("live_set_time_signature", {"measure": 3, "numerator": 3, "denominator": 4})
