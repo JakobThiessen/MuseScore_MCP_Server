@@ -26,7 +26,7 @@ MuseScore {
         } catch (e) { return null }
     }
 
-    function fraction(name, dots) {
+    function durationOf(name, dots) {
         var d = { "whole": 1, "half": 2, "quarter": 4, "eighth": 8, "16th": 16, "32nd": 32 }[name]
         if (!d) throw "unknown duration " + name
         var n = 1, m = d
@@ -65,6 +65,15 @@ MuseScore {
                         item.lyrics = []
                         for (var l = 0; l < e.lyrics.length; l++) item.lyrics.push({ verse: e.lyrics[l].verse + 1, text: e.lyrics[l].text })
                     }
+                    var ties = false
+                    for (var n = 0; n < e.notes.length; n++) if (e.notes[n].tieForward) ties = true
+                    if (ties) item.tie_forward = true
+                    var marks = []
+                    for (var q = 0; q < seg.annotations.length; q++) {
+                        var an = seg.annotations[q]
+                        if (an.type !== Element.HARMONY && an.type !== Element.LYRICS) marks.push({ kind: an.name, text: an.text })
+                    }
+                    if (marks.length > 0) item.markings = marks
                     var symbols = []
                     for (var s = 0; s < seg.annotations.length; s++)
                         if (seg.annotations[s].type === Element.HARMONY && seg.annotations[s].track === track) symbols.push(seg.annotations[s].text)
@@ -84,7 +93,7 @@ MuseScore {
         var m = measureAt(a.measure)
         if (!m) throw "measure " + a.measure + " does not exist"
         var length = 0
-        for (var k = 0; k < a.events.length; k++) length += fraction(a.events[k].duration, a.events[k].dots || 0).ticks
+        for (var k = 0; k < a.events.length; k++) length += durationOf(a.events[k].duration, a.events[k].dots || 0).ticks
         var cap = m.timesigActual ? ticksPerQuarter * 4 * m.timesigActual.numerator / m.timesigActual.denominator : -1
         if (cap > 0 && length > cap) throw "events last " + length / ticksPerQuarter + " quarters, the measure only " + cap / ticksPerQuarter
         var cursor = curScore.newCursor()
@@ -94,7 +103,7 @@ MuseScore {
         curScore.startCmd()
         try {
             for (var i = 0; i < a.events.length; i++) {
-                var ev = a.events[i], f = fraction(ev.duration, ev.dots || 0)
+                var ev = a.events[i], f = durationOf(ev.duration, ev.dots || 0)
                 cursor.setDuration(f.n, f.d)
                 if (ev.rest || !ev.pitches || ev.pitches.length === 0) cursor.addRest()
                 else {
@@ -181,11 +190,154 @@ MuseScore {
         return { fifths: a.fifths, measure: a.measure }
     }
 
+    function exactCursor(measureIndex, beat, staff, voice) {
+        var r = measureRange(measureIndex)
+        var want = r.start + Math.round(beat * ticksPerQuarter)
+        var cursor = curScore.newCursor()
+        cursor.staffIdx = (staff || 1) - 1
+        cursor.voice = (voice || 1) - 1
+        cursor.rewindToTick(want)
+        if (!cursor.segment || cursor.tick !== want || cursor.tick >= r.end) throw "no note or rest starts at measure " + measureIndex + " beat " + beat
+        return cursor
+    }
+
+    function opAppend(a) {
+        if (!curScore) throw "no score open"
+        curScore.startCmd()
+        try { curScore.appendMeasures(a.count) } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { measures: curScore.nmeasures }
+    }
+
+    function opDelete(a) {
+        if (!curScore) throw "no score open"
+        var from = measureRange(a.measure_from), to = measureRange(a.measure_to)
+        var staffFrom = (a.staff_from || 1) - 1, staffTo = a.staff_to || curScore.nstaves
+        curScore.startCmd()
+        try { curScore.selection.selectRange(from.start, to.end === 2147483647 ? to.start + 1 : to.end, staffFrom, staffTo); cmd("delete") }
+        catch (e) { curScore.endCmd(true); throw e }
+        curScore.selection.clear()
+        curScore.endCmd()
+        return { cleared: true }
+    }
+
+    function opMarkings(a) {
+        if (!curScore) throw "no score open"
+        var kinds = { tempo: Element.TEMPO_TEXT, dynamic: Element.DYNAMIC, staff_text: Element.STAFF_TEXT,
+                      rehearsal_mark: Element.REHEARSAL_MARK, system_text: Element.SYSTEM_TEXT }
+        curScore.startCmd()
+        try {
+            for (var i = 0; i < a.items.length; i++) {
+                var it = a.items[i]
+                var cursor = exactCursor(a.measure, it.beat, a.staff, 1)
+                var el = newElement(kinds[it.kind])
+                cursor.add(el)   // add first, then set the text (text before add crashes MuseScore for chord symbols)
+                if (it.kind === "tempo") { el.tempo = it.bpm / 60; el.text = it.text ? it.text : ("<sym>metNoteQuarterUp</sym> = " + it.bpm) }
+                else el.text = it.text
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { added: a.items.length }
+    }
+
+    function opMeta(a) {
+        if (!curScore) throw "no score open"
+        curScore.startCmd()
+        try { for (var k in a.tags) curScore.setMetaTag(k, a.tags[k]) } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        var out = {}
+        for (var k2 in a.tags) out[k2] = curScore.metaTag(k2)
+        return out
+    }
+
+    function opTimeSig(a) {
+        if (!curScore) throw "no score open"
+        var cursor = exactCursor(a.measure, 0, 1, 1)
+        curScore.startCmd()
+        try {
+            var ts = newElement(Element.TIMESIG)
+            ts.timesig = fraction(a.numerator, a.denominator)
+            cursor.add(ts)
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { measure: a.measure, timesig: a.numerator + "/" + a.denominator }
+    }
+
+    function opTie(a) {
+        if (!curScore) throw "no score open"
+        var cursor = exactCursor(a.measure, a.beat, a.staff, a.voice)
+        var el = cursor.element
+        if (!el || el.type !== Element.CHORD) throw "no note at that position"
+        curScore.startCmd()
+        try {
+            curScore.selection.clear()
+            for (var i = 0; i < el.notes.length; i++) curScore.selection.select(el.notes[i], i > 0)
+            cmd("tie")
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.selection.clear()
+        curScore.endCmd()
+        var tied = false
+        for (var n = 0; n < el.notes.length; n++) if (el.notes[n].tieForward) tied = true
+        return { tied: tied }
+    }
+
+    function opSlur(a) {
+        if (!curScore) throw "no score open"
+        var from = exactCursor(a.measure_from, a.beat_from, a.staff, a.voice)
+        var to = exactCursor(a.measure_to, a.beat_to, a.staff, a.voice)
+        if (to.tick <= from.tick) throw "the slur must end after it starts"
+        curScore.startCmd()
+        try {
+            curScore.selection.selectRange(from.tick, to.tick + 1, (a.staff || 1) - 1, a.staff || 1)
+            cmd("add-slur")
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.selection.clear()
+        curScore.endCmd()
+        return { slur: true }
+    }
+
+    function opSetPitch(a) {
+        if (!curScore) throw "no score open"
+        var cursor = exactCursor(a.measure, a.beat, a.staff, a.voice)
+        var el = cursor.element
+        if (!el || el.type !== Element.CHORD) throw "no note at that position"
+        if (el.notes.length !== a.pitches.length) throw "the chord has " + el.notes.length + " notes, " + a.pitches.length + " pitches given"
+        curScore.startCmd()
+        try { for (var i = 0; i < a.pitches.length; i++) el.notes[i].pitch = a.pitches[i] }
+        catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { changed: a.pitches.length }
+    }
+
+    function opSelection() {
+        if (!curScore) throw "no score open"
+        var s = curScore.selection
+        var out = { range: s.isRange, elements: [] }
+        if (s.isRange) {
+            var m = curScore.firstMeasure, i = 1
+            while (m) {
+                if (s.startSegment && m.firstSegment.tick <= s.startSegment.tick && (!m.nextMeasure || s.startSegment.tick < m.nextMeasure.firstSegment.tick)) out.measure_from = i
+                if (s.endSegment && m.firstSegment.tick < s.endSegment.tick && (!m.nextMeasure || s.endSegment.tick <= m.nextMeasure.firstSegment.tick)) out.measure_to = i
+                m = m.nextMeasure; i++
+            }
+            if (!s.endSegment) out.measure_to = curScore.nmeasures
+            out.staff_from = s.startStaff + 1
+            out.staff_to = s.endStaff
+            return out
+        }
+        for (var k = 0; k < s.elements.length && k < 100; k++) {
+            var e = s.elements[k], item = { kind: e.name }
+            if (e.type === Element.NOTE) item.pitch = e.pitch
+            out.elements.push(item)
+        }
+        return out
+    }
+
     // Free-form script (toolset 'script' only: the server never sends this operation otherwise).
     // The code is the BODY of a function; it can use curScore, cmd(), Element, ... and may return a JSON-serializable value.
     // Changes must be wrapped in curScore.startCmd() ... curScore.endCmd() by the script itself.
     function runScript(scriptSource) {
-        var value = (new Function("curScore", "cmd", "Element", "mscoreVersion", "newElement", scriptSource))(curScore, cmd, Element, mscoreVersion, newElement)
+        var value = (new Function("curScore", "cmd", "Element", "mscoreVersion", "newElement", "fraction", scriptSource))(curScore, cmd, Element, mscoreVersion, newElement, fraction)
         return { value: value === undefined ? null : value }
     }
 
@@ -196,6 +348,16 @@ MuseScore {
         if (op === "lyrics") return opLyrics(args)
         if (op === "chords") return opChords(args)
         if (op === "key") return opKey(args)
+        if (op === "append") return opAppend(args)
+        if (op === "delete") return opDelete(args)
+        if (op === "markings") return opMarkings(args)
+        if (op === "meta") return opMeta(args)
+        if (op === "timesig") return opTimeSig(args)
+        if (op === "tie") return opTie(args)
+        if (op === "slur") return opSlur(args)
+        if (op === "set_pitch") return opSetPitch(args)
+        if (op === "selection") return opSelection()
+        if (op === "redo") { cmd("redo"); return { redone: true } }
         if (op === "script") return runScript(args.code)
         if (op === "undo") { cmd("undo"); return { undone: true } }
         throw "unknown operation " + op

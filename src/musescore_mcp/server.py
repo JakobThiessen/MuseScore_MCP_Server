@@ -298,6 +298,105 @@ def live_set_key_signature(
     return _guard(live.set_key_signature, measure, fifths)
 
 
+class Marking(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["tempo", "dynamic", "staff_text", "rehearsal_mark", "system_text"]
+    beat: float = Field(ge=0, lt=64, description="Quarter notes from the measure start; must hit a note or rest.")
+    text: str | None = Field(default=None, max_length=80, description="Text (dynamic e.g. mf, rehearsal mark e.g. A, staff text e.g. pizz.); optional label for tempo.")
+    bpm: float | None = Field(default=None, ge=20, le=400, description="Only for kind=tempo: quarter notes per minute.")
+
+
+@mcp.tool()
+def live_append_measures(count: Annotated[int, Field(ge=1, le=256)] = 1) -> dict[str, Any]:
+    """Append empty measures at the end of the open score (live). One undo step."""
+    return _guard(live.append_measures, count)
+
+
+@mcp.tool()
+def live_delete_range(
+    measure_from: Annotated[int, Field(ge=1, le=100000)],
+    measure_to: Annotated[int, Field(ge=1, le=100000)],
+    staff_from: Annotated[int, Field(ge=1, le=64)] = 1,
+    staff_to: Annotated[int | None, Field(ge=1, le=64, description="Default: all staves.")] = None,
+) -> dict[str, Any]:
+    """Clear the notes in a measure range (they become rests; measures stay). One undo step."""
+    return _guard(live.delete_range, measure_from, measure_to, staff_from, staff_to)
+
+
+@mcp.tool()
+def live_add_markings(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    items: Annotated[list[Marking], Field(min_length=1, max_length=32)],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+) -> dict[str, Any]:
+    """Add tempo, dynamics, staff/system text or rehearsal marks at beats of a measure (live). One undo step; the whole call is rejected if a beat has no note or rest."""
+    return _guard(live.add_markings, measure, [m.model_dump(exclude_none=True) for m in items], staff)
+
+
+@mcp.tool()
+def live_set_metadata(tags: Annotated[dict[str, str], Field(description="Meta tags such as title, composer, lyricist, copyright, subtitle.")]) -> dict[str, Any]:
+    """Set score meta tags (live) and return their values. One undo step."""
+    return _guard(live.set_metadata, tags)
+
+
+@mcp.tool()
+def live_set_time_signature(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    numerator: Annotated[int, Field(ge=1, le=32)],
+    denominator: Annotated[int, Field(description="1, 2, 4, 8, 16 or 32.")],
+) -> dict[str, Any]:
+    """Insert a time signature at a measure (live). One undo step."""
+    return _guard(live.set_time_signature, measure, numerator, denominator)
+
+
+@mcp.tool()
+def live_add_tie(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    beat: Annotated[float, Field(ge=0, lt=64)],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Tie the note/chord starting at this position to the next one (live). One undo step."""
+    return _guard(live.add_tie, measure, beat, staff, voice)
+
+
+@mcp.tool()
+def live_add_slur(
+    measure_from: Annotated[int, Field(ge=1, le=100000)],
+    beat_from: Annotated[float, Field(ge=0, lt=64)],
+    measure_to: Annotated[int, Field(ge=1, le=100000)],
+    beat_to: Annotated[float, Field(ge=0, lt=64)],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Add a slur from one note to a later note (live). One undo step."""
+    return _guard(live.add_slur, measure_from, beat_from, measure_to, beat_to, staff, voice)
+
+
+@mcp.tool()
+def live_set_pitch(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    beat: Annotated[float, Field(ge=0, lt=64)],
+    pitches: Annotated[list[int], Field(min_length=1, max_length=16, description="New MIDI pitches, one per existing note of the chord.")],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Change the pitches of the existing note/chord at a position, keeping its duration (live). One undo step."""
+    return _guard(live.set_pitch, measure, beat, pitches, staff, voice)
+
+
+@mcp.tool()
+def live_read_selection() -> dict[str, Any]:
+    """Read what the user has selected in MuseScore: a range (measures/staves) or single elements. Read-only."""
+    return _guard(live.read_selection)
+
+
+@mcp.tool()
+def live_redo() -> dict[str, Any]:
+    """Redo the last undone change in the open MuseScore score."""
+    return _guard(live.BRIDGE.call, "redo")
+
+
 if "script" in toolsets.enabled():
 
     @mcp.tool()

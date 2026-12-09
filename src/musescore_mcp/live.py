@@ -224,3 +224,65 @@ def set_key_signature(measure: int, fifths: int) -> dict:
     if not -7 <= fifths <= 7:
         raise MuseScoreError("invalid_arguments", "fifths must be -7 (flats) .. 7 (sharps).")
     return BRIDGE.call("key", {"measure": measure, "fifths": fifths})
+
+
+# -- structure, markings, editing ---------------------------------------------------------------------------------
+
+MARKING_KINDS = ("tempo", "dynamic", "staff_text", "rehearsal_mark", "system_text")
+
+
+def append_measures(count: int) -> dict:
+    if not 1 <= count <= 256:
+        raise MuseScoreError("invalid_arguments", "count must be 1..256.")
+    return BRIDGE.call("append", {"count": count})
+
+
+def delete_range(measure_from: int, measure_to: int, staff_from: int, staff_to: int) -> dict:
+    if measure_to < measure_from:
+        raise MuseScoreError("invalid_arguments", "measure_to must not be smaller than measure_from.")
+    return BRIDGE.call("delete", {"measure_from": measure_from, "measure_to": measure_to, "staff_from": staff_from, "staff_to": staff_to})
+
+
+def add_markings(measure: int, items: list[dict], staff: int) -> dict:
+    if not 1 <= len(items) <= 32:
+        raise MuseScoreError("invalid_arguments", "items must contain 1..32 entries.")
+    for index, item in enumerate(items):
+        kind = item.get("kind")
+        if kind not in MARKING_KINDS:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].kind must be one of {', '.join(MARKING_KINDS)}.")
+        if kind == "tempo":
+            if not isinstance(item.get("bpm"), (int, float)) or not 20 <= item["bpm"] <= 400:
+                raise MuseScoreError("invalid_arguments", f"items[{index}].bpm must be 20..400 (quarter notes per minute).")
+        elif not isinstance(item.get("text"), str) or not 1 <= len(item["text"]) <= 80:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].text must be 1..80 characters.")
+    return BRIDGE.call("markings", {"measure": measure, "items": items, "staff": staff})
+
+
+def set_metadata(tags: dict[str, str]) -> dict:
+    if not 1 <= len(tags) <= 16 or any(not k.isidentifier() or not isinstance(v, str) or len(v) > 200 for k, v in tags.items()):
+        raise MuseScoreError("invalid_arguments", "tags: 1..16 entries, keys like title/composer/lyricist/copyright, values up to 200 characters.")
+    return BRIDGE.call("meta", {"tags": tags})
+
+
+def set_time_signature(measure: int, numerator: int, denominator: int) -> dict:
+    if denominator not in (1, 2, 4, 8, 16, 32) or not 1 <= numerator <= 32:
+        raise MuseScoreError("invalid_arguments", "numerator 1..32, denominator one of 1, 2, 4, 8, 16, 32.")
+    return BRIDGE.call("timesig", {"measure": measure, "numerator": numerator, "denominator": denominator})
+
+
+def add_tie(measure: int, beat: float, staff: int, voice: int) -> dict:
+    return BRIDGE.call("tie", {"measure": measure, "beat": beat, "staff": staff, "voice": voice})
+
+
+def add_slur(measure_from: int, beat_from: float, measure_to: int, beat_to: float, staff: int, voice: int) -> dict:
+    return BRIDGE.call("slur", {"measure_from": measure_from, "beat_from": beat_from, "measure_to": measure_to, "beat_to": beat_to, "staff": staff, "voice": voice})
+
+
+def set_pitch(measure: int, beat: float, pitches: list[int], staff: int, voice: int) -> dict:
+    if not 1 <= len(pitches) <= 16 or any(not isinstance(p, int) or not 0 <= p <= 127 for p in pitches):
+        raise MuseScoreError("invalid_arguments", "pitches: 1..16 MIDI numbers 0..127, one per note of the chord in order.")
+    return BRIDGE.call("set_pitch", {"measure": measure, "beat": beat, "pitches": pitches, "staff": staff, "voice": voice})
+
+
+def read_selection() -> dict:
+    return BRIDGE.call("selection")

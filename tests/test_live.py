@@ -145,11 +145,21 @@ class TextAndSignatureTests(unittest.TestCase):
         self.assertEqual(live.set_chord_symbols(2, [{"beat": 0, "text": "Cm7"}, {"beat": 2.5, "text": "Bb/D"}], 1)["echo"], "chords")
         self.assertEqual(live.set_key_signature(3, -3)["args"], {"measure": 3, "fifths": -3})
 
+    def test_editing_calls_reach_plugin(self):
+        self.assertEqual(live.append_measures(2)["args"], {"count": 2})
+        self.assertEqual(live.add_markings(1, [{"kind": "tempo", "beat": 0, "bpm": 90}, {"kind": "dynamic", "beat": 1, "text": "p"}], 1)["echo"], "markings")
+        self.assertEqual(live.set_time_signature(2, 6, 8)["args"]["denominator"], 8)
+        self.assertEqual(live.set_pitch(1, 0, [60, 64], 1, 1)["args"]["pitches"], [60, 64])
+        self.assertEqual(live.read_selection()["echo"], "selection")
+
     def test_invalid_input_never_reaches_plugin(self):
         before = len(self.plugin.seen)
         bad = [lambda: live.set_lyrics(1, [], 1, 1, 1), lambda: live.set_lyrics(1, ["a\nb"], 1, 1, 1),
                lambda: live.set_chord_symbols(1, [{"beat": -1, "text": "C"}], 1), lambda: live.set_chord_symbols(1, [{"beat": 0, "text": ""}], 1),
-               lambda: live.set_key_signature(1, 9)]
+               lambda: live.set_key_signature(1, 9),
+               lambda: live.append_measures(0), lambda: live.delete_range(3, 2, 1, None),
+               lambda: live.add_markings(1, [{"kind": "tempo", "beat": 0}], 1), lambda: live.add_markings(1, [{"kind": "bogus", "beat": 0, "text": "x"}], 1),
+               lambda: live.set_metadata({"bad key": "x"}), lambda: live.set_time_signature(1, 4, 3), lambda: live.set_pitch(1, 0, [200], 1, 1)]
         for call in bad:
             with self.assertRaises(MuseScoreError):
                 call()
