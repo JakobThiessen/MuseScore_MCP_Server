@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-09 Matrix-Abgleich (COVERAGE.md):** Status aller Live-Zeilen (A-L) nachgetragen (ok / teilweise / nicht moeglich in 4.6.5 / offen), Datei-Seite: I04 (MIDI->MSCZ geprueft), I05, I06, B08, B09 ok; B07 teilweise; B11, J08, K02, E05 offen; I08 bewusst nicht. Naechster Einstieg: offene Zeilen (Takte loeschen D01, Segno/Coda D06, Hairpins F02, Akkordsymbole verschieben/entfernen F01/F06, Bogenstriche F07, Datei-Struktur B11, Wiederholungen erkennen J08) und 4.7.x-Pruefung (spaeter, `docs/LIMITS.md`).
+
 **2026-12-09 Staff-Eigenschaften (0.13.0):** `live_set_staff` (`small`, `color` real; Linien/Tab/Ausblenden nicht moeglich, Griffbilder ohne Punkte-API nutzlos, siehe LIMITS). Stilschluessel `createMultiMeasureRests`, `hideEmptyStaves`, `showMeasureNumber`, `measureNumberInterval` per `live_get_style/live_set_style` belegt (Mehrtaktpausen und Taktnummern damit abgedeckt). GUI: `tests/live_staff_gui_check.py`. 42 Tools (44 mit script).
 
 **2026-12-09 Fingersatz, Taktnummerierung (0.12.0):** `live_add_fingering` (Element.FINGERING, add auf `note`, dann Text), `live_set_measure` (`noOffset`, `irregular`). GUI belegt (`tests/live_fingering_gui_check.py`): Fingersaetze 1/2/5 (5 an 2. Akkordnote), falscher Beat abgelehnt, `live_read` zeigt `fingering`, Takt 1 vom Zaehlen ausgenommen, Takt 2 Offset 10. 41 Tools (43 mit script). Nicht belegt: Darstellung der Taktnummern im Bild, Gitarrengriffbilder (FRET_DIAGRAM nicht versucht), Mehrtaktpausen, Songform. Offen aus Matrix: Gitarrengriffbilder, Staff-Eigenschaften (Linien/Tab), Mehrtaktpausen, Kopfinfo, I04/E05/J-Reihe (Dateiseite) und 4.7.x (spaeter).

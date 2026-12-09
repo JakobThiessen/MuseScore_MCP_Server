@@ -11,8 +11,8 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
 | A01 | `get_capabilities`: MuseScore-Version/Pfad, Backends, Plugin verbunden, Toolsets | F+L | - | P1 | ok |
-| A02 | Live-Verbindung herstellen/trennen/pruefen (ping) | L | G T J | P3 | ? |
-| A03 | Plugin installieren/aktualisieren/Status pruefen | L | - | P3 | ? |
+| A02 | Live-Verbindung herstellen/trennen/pruefen (ping) | L | G T J | P3 | ok (live, 4.6.5, GUI) (`live_status`) |
+| A03 | Plugin installieren/aktualisieren/Status pruefen | L | - | P3 | teilweise (Plugin manuell kopieren, `plugin/`) |
 | A04 | Konfiguration (Pfade, Timeouts, Temp-Ordner) anzeigen | F | S | P1 | ok |
 | A05 | Arbeitskopie-Verwaltung (Original nie veraendern, atomare Ausgabe) | F | - | P1 | ok |
 | A06 | Fehler-/Warnformat vereinheitlicht | F+L | - | P1 | ok |
@@ -26,12 +26,12 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | B03 | Elemente auflisten (Noten, Taktstriche, ...) mit Takt/Beat/Staff/Voice | F | - | P1 | ok (`--score-elements`) |
 | B04 | Passage/Taktbereich strukturiert lesen | F+L | T G J | P1/P3 | ok |
 | B05 | Einzelnen Takt lesen | F+L | T | P1 | ok |
-| B06 | Aktuelle Auswahl lesen | L | T G | P3 | ? |
-| B07 | Tonart-/Taktart-/Tempoverlauf lesen | F | - | P1 | ? |
-| B08 | Texte, Dynamik, Artikulation, Liedtext lesen | F+L | - | P1 | ? |
-| B09 | Akkordsymbole lesen | F+L | - | P1 | ? |
-| B10 | Stilparameter lesen | F+L | G | P1 | ? |
-| B11 | Partitur-Struktur (Wiederholungen, Voltas, Marken, Songform) | F | G | P1 | ? |
+| B06 | Aktuelle Auswahl lesen | L | T G | P3 | ok (`live_read_selection`) |
+| B07 | Tonart-/Taktart-/Tempoverlauf lesen | F | - | P1 | teilweise (`list_elements`: TimeSig/Clef belegt, KeySig/Tempo nicht geprueft; live `live_read`) |
+| B08 | Texte, Dynamik, Artikulation, Liedtext lesen | F+L | - | P1 | ok (Datei: `list_elements` Lyrics/Harmony, `score_info` Zaehler; live: `live_read`) |
+| B09 | Akkordsymbole lesen | F+L | - | P1 | ok (Datei: `list_elements` Harmony; live: `live_read`) |
+| B10 | Stilparameter lesen | F+L | G | P1 | ok live (`live_get_style`) |
+| B11 | Partitur-Struktur (Wiederholungen, Voltas, Marken, Songform) | F | G | P1 | offen (Wiederholungen nur live setzbar; Datei-Struktur nicht gelesen) |
 | B12 | Elemente suchen (Filter: Typ, Tonhoehe, Takt, Staff, Stimme) | F | G | P1 | ok |
 | B13 | Tonumfang, Statistik, Notenwerte-Verteilung | F | - | P1 | ok (aus B03) |
 | B14 | Validierung (Taktlaenge, fehlende Pausen, Doppelungen) | F | - | P2 | ok |
@@ -40,84 +40,84 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
-| C01 | Note einfuegen (Takt/Beat/Staff/Voice, Tonhoehe, Dauer) | L | G T J | P3 | ? |
-| C02 | Akkord einfuegen | L | G | P3 | ? |
-| C03 | Pause einfuegen | L | G J | P3 | ? |
-| C04 | Triole/N-Tole | L | G J | P3 | ? |
-| C05 | Haltebogen (Tie) | L | G | P3 | ? |
-| C06 | Bindebogen (Slur), Phrasierung | L | - | P3 | ? |
-| C07 | Vorschlag/Nachschlag (Grace Notes) | L | - | P3 | ? |
-| C08 | Tonhoehe/Dauer einer vorhandenen Note aendern | L | - | P3 | ? |
-| C09 | Noten/Bereich loeschen | L | G T J | P3 | ? |
-| C10 | Stimmen (Voices) setzen/verschieben | L | - | P3 | ? |
-| C11 | Balkung, Notenhaelse-Richtung | L | G | P3 | ? |
-| C12 | Vorzeichen/Enharmonik | L | - | P3 | ? |
-| C13 | Artikulationen, Ornamente, Fermate | L | G | P3 | ? |
-| C14 | Tremolo, Arpeggio, Glissando | L | - | P3 | ? |
-| C15 | Notenkopf-Typ, Farbe, Sichtbarkeit | L | G | P3 | ? |
-| C16 | Ghost Notes (Schlagzeug) | L | G | P3 | ? |
-| C17 | Bereich kopieren/einfuegen/duplizieren | L | - | P3 | ? |
-| C18 | Rhythmus-/Pitch-Muster einfuegen (Mehrfach-Noten in einem Aufruf) | L | G | P3 | ? |
+| C01 | Note einfuegen (Takt/Beat/Staff/Voice, Tonhoehe, Dauer) | L | G T J | P3 | ok (live, 4.6.5, GUI) (`live_write_measure`) |
+| C02 | Akkord einfuegen | L | G | P3 | ok (live, 4.6.5, GUI) (Akkorde in `live_write_measure`) |
+| C03 | Pause einfuegen | L | G J | P3 | ok (live, 4.6.5, GUI) (Pausen) |
+| C04 | Triole/N-Tole | L | G J | P3 | ok (live, 4.6.5, GUI) (`live_write_tuplet`) |
+| C05 | Haltebogen (Tie) | L | G | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
+| C06 | Bindebogen (Slur), Phrasierung | L | - | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
+| C07 | Vorschlag/Nachschlag (Grace Notes) | L | - | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
+| C08 | Tonhoehe/Dauer einer vorhandenen Note aendern | L | - | P3 | ok (live, 4.6.5, GUI) (`live_set_pitch`, Dauer ueber `live_write_measure`) |
+| C09 | Noten/Bereich loeschen | L | G T J | P3 | ok (live, 4.6.5, GUI) (`live_delete_range`) |
+| C10 | Stimmen (Voices) setzen/verschieben | L | - | P3 | ok (live, 4.6.5, GUI) (`voice` 1-4) |
+| C11 | Balkung, Notenhaelse-Richtung | L | G | P3 | teilweise (`live_format_notes` Hals/Balkung; Balkung nicht visuell geprueft) |
+| C12 | Vorzeichen/Enharmonik | L | - | P3 | ok (live, 4.6.5, GUI) (`live_respell_notes`) |
+| C13 | Artikulationen, Ornamente, Fermate | L | G | P3 | ok (live, 4.6.5, GUI) (`live_add_articulations`, Fermate) |
+| C14 | Tremolo, Arpeggio, Glissando | L | - | P3 | teilweise (Tremolo/Arpeggio ok, Glissando nicht) |
+| C15 | Notenkopf-Typ, Farbe, Sichtbarkeit | L | G | P3 | ok (live, 4.6.5, GUI) (`live_format_notes`) |
+| C16 | Ghost Notes (Schlagzeug) | L | G | P3 | offen (Notenkopf `cross`/Klammern ueber `live_format_notes` teilweise) |
+| C17 | Bereich kopieren/einfuegen/duplizieren | L | - | P3 | teilweise (`live_copy_measures`: nur Noten) |
+| C18 | Rhythmus-/Pitch-Muster einfuegen (Mehrfach-Noten in einem Aufruf) | L | G | P3 | ok (live, 4.6.5, GUI) (mehrere Events je Aufruf) |
 
 ## D. Takte und Struktur
 
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
-| D01 | Takt(e) einfuegen/anhaengen/loeschen | L | G T J | P3 | ? |
-| D02 | Taktart setzen | L | G S T | P2/P3 | ? |
-| D03 | Tonart setzen | L | T | P3 | ? |
-| D04 | Tempo setzen/aendern | F+L | G T S | P2/P3 | ? |
-| D05 | Wiederholungen, Voltas | L | G | P3 | ? |
-| D06 | Probenziffern, Marken (Segno/Coda), Dal Segno | L | G T | P3 | ? |
-| D07 | Zeilen-/Seitenumbruch, Systeme je Seite | L | G | P3 | ? |
-| D08 | Taktnummern, Auftakt | L | G | P3 | ? |
-| D09 | Mehrtaktpausen, Takt-Wiederholungszeichen | L | G | P3 | ? |
-| D10 | Taktbreite (Stretch) | L | G | P3 | ? |
-| D11 | Doppel-/Schlussstrich, Barlinie setzen | L | T G | P3 | ? |
+| D01 | Takt(e) einfuegen/anhaengen/loeschen | L | G T J | P3 | teilweise (`live_append_measures`, `live_insert_measures`; Takte loeschen offen) |
+| D02 | Taktart setzen | L | G S T | P2/P3 | ok (live, 4.6.5, GUI) (`live_set_time_signature`) |
+| D03 | Tonart setzen | L | T | P3 | ok (live, 4.6.5, GUI) (`live_set_key_signature`) |
+| D04 | Tempo setzen/aendern | F+L | G T S | P2/P3 | ok live (Tempo ueber `live_add_markings`); Datei-Seite offen |
+| D05 | Wiederholungen, Voltas | L | G | P3 | teilweise (Wiederholungszeichen ok, Voltas nicht moeglich) |
+| D06 | Probenziffern, Marken (Segno/Coda), Dal Segno | L | G T | P3 | teilweise (Probenziffern ok, Segno/Coda offen) |
+| D07 | Zeilen-/Seitenumbruch, Systeme je Seite | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_layout`) |
+| D08 | Taktnummern, Auftakt | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_measure`) |
+| D09 | Mehrtaktpausen, Takt-Wiederholungszeichen | L | G | P3 | ok (live, 4.6.5, GUI) (Stil `createMultiMeasureRests`) |
+| D10 | Taktbreite (Stretch) | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_layout` stretch) |
+| D11 | Doppel-/Schlussstrich, Barlinie setzen | L | T G | P3 | teilweise (Wiederholungsstriche) |
 | D12 | Songform/Sektionen markieren | L | G | P3 | ? |
 
 ## E. Instrumente, Staves, Parts
 
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
-| E01 | Instrument hinzufuegen/entfernen | L | G | P3 | ? |
-| E02 | Staff-Eigenschaften (Schluessel, Linien, Tab, Schlagzeug) | L | - | P3 | ? |
-| E03 | Stimme stumm/Solo, Instrumentenklang | L | G | P3 | ? |
+| E01 | Instrument hinzufuegen/entfernen | L | G | P3 | teilweise (`live_add_instrument`, Entfernen nicht moeglich) |
+| E02 | Staff-Eigenschaften (Schluessel, Linien, Tab, Schlagzeug) | L | - | P3 | teilweise (Schluessel ok; Linien/Tab nicht moeglich) |
+| E03 | Stimme stumm/Solo, Instrumentenklang | L | G | P3 | teilweise (`live_set_part` volume/pan; Mute/Solo nicht moeglich) |
 | E04 | Parts (Einzelstimmen) erzeugen/exportieren | F | S G | P2 | ok (`--score-parts`) |
-| E05 | Transponierende Instrumente (Klingend/Notiert) | F+L | S | P2 | ? |
+| E05 | Transponierende Instrumente (Klingend/Notiert) | F+L | S | P2 | offen |
 | E06 | Instrumentenreihenfolge, Klammern | L | - | P3 | ? |
-| E07 | Kopf-Info: Titel, Komponist, Text, Fussnote | F+L | G S | P2/P3 | ? |
+| E07 | Kopf-Info: Titel, Komponist, Text, Fussnote | F+L | G S | P2/P3 | ok live (`live_set_metadata`) |
 
 ## F. Text und Beschriftung
 
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
-| F01 | Akkordsymbole setzen/verschieben | L | G T | P3 | ? |
-| F02 | Dynamik, Crescendo/Decrescendo | L | T | P3 | ? |
-| F03 | Liedtext (mehrere Strophen) | L | G | P3 | ? |
-| F04 | Staff-/System-Text, Spieltechnik, Expression | L | G | P3 | ? |
-| F05 | Gitarrengriffbilder (Fretboard Diagrams) | L | - | P3 | ? |
-| F06 | Text-Marken/Labels, Anmerkungen entfernen | L | G | P3 | ? |
-| F07 | Fingersatz, Bogenstriche | L | - | P3 | ? |
+| F01 | Akkordsymbole setzen/verschieben | L | G T | P3 | teilweise (setzen ok, Verschieben/Entfernen offen) |
+| F02 | Dynamik, Crescendo/Decrescendo | L | T | P3 | teilweise (Dynamik ok, Hairpins offen) |
+| F03 | Liedtext (mehrere Strophen) | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_lyrics`) |
+| F04 | Staff-/System-Text, Spieltechnik, Expression | L | G | P3 | ok (live, 4.6.5, GUI) (`live_add_markings`) |
+| F05 | Gitarrengriffbilder (Fretboard Diagrams) | L | - | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
+| F06 | Text-Marken/Labels, Anmerkungen entfernen | L | G | P3 | offen (Entfernen) |
+| F07 | Fingersatz, Bogenstriche | L | - | P3 | teilweise (Fingersatz ok, Bogenstriche offen) |
 
 ## G. Layout und Stil
 
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
-| G01 | Stil lesen/setzen | F+L | G S | P2/P3 | ? |
+| G01 | Stil lesen/setzen | F+L | G S | P2/P3 | ok (live, 4.6.5, GUI) (`live_get_style`/`live_set_style`) |
 | G02 | Stildatei laden (`-S`) | F | S | P2 | ok |
-| G03 | Seitenformat, Raender, Skalierung | L | - | P3 | ? |
-| G04 | Abstaende, Zeilenhoehen, Schriftarten | L | - | P3 | ? |
-| G05 | Rahmen (Frames) und Textblocks | L | - | P3 | ? |
-| G06 | Notenzeilen verbergen/anzeigen | L | - | P3 | ? |
+| G03 | Seitenformat, Raender, Skalierung | L | - | P3 | ok (live, 4.6.5, GUI) (Stil `pageWidth` u. a.) |
+| G04 | Abstaende, Zeilenhoehen, Schriftarten | L | - | P3 | ok (live, 4.6.5, GUI) (Stil-Schluessel) |
+| G05 | Rahmen (Frames) und Textblocks | L | - | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
+| G06 | Notenzeilen verbergen/anzeigen | L | - | P3 | offen |
 
 ## H. Wiedergabe und Klang
 
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
 | H01 | Klangprofil (Sound Profile), Instrumentklang | F+L | G | P2/P3 | ok (`--sound-profile`) |
-| H02 | Lautstaerke/Velocity, Pan | L | - | P3 | ? |
-| H03 | Wiedergabe starten/stoppen | L | - | P3 | ? |
+| H02 | Lautstaerke/Velocity, Pan | L | - | P3 | teilweise (`live_set_part`) |
+| H03 | Wiedergabe starten/stoppen | L | - | P3 | bewusst nicht (kein Ton) |
 | H04 | MIDI-Export mit Optionen | F | - | P1 | ok |
 | H05 | MP3/WAV-Audioexport (Bitrate) | F | - | P1 | ok (`-b`) |
 
@@ -128,11 +128,11 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | I01 | Export PDF/PNG/SVG (Seitenbereich, Aufloesung, Trim) | F | S T | P1 | ok |
 | I02 | Export MusicXML/MXL | F | S | P1 | ok (geprueft) |
 | I03 | Export MIDI, MP3, MSCZ/MSCX | F | S | P1 | ok |
-| I04 | Import MusicXML, MIDI, Guitar Pro, ... nach MSCZ | F | S | P2 | ? |
-| I05 | Stapelkonvertierung (`-j`, Ordner) | F | S G | P2 | ? |
-| I06 | Parts als PDF/MSCZ, Score-Media (JSON) | F | S | P2 | ? |
+| I04 | Import MusicXML, MIDI, Guitar Pro, ... nach MSCZ | F | S | P2 | ok (MusicXML, MIDI geprueft: MIDI -> MSCZ; Guitar Pro ungeprueft, keine Testdatei) |
+| I05 | Stapelkonvertierung (`-j`, Ordner) | F | S G | P2 | ok (`batch_export`, Tests in `tests/test_editing.py`) |
+| I06 | Parts als PDF/MSCZ, Score-Media (JSON) | F | S | P2 | ok (`extract_parts`, Tests in `tests/test_editing.py`) |
 | I07 | Ordnerueberwachung/automatisches Konvertieren | F | S | P2 | ok |
-| I08 | MSCZ lesen/schreiben ohne MuseScore (MSCX-Parser) | F | - | P2 | ? (riskant) |
+| I08 | MSCZ lesen/schreiben ohne MuseScore (MSCX-Parser) | F | - | P2 | bewusst nicht umgesetzt (riskant; MuseScore-CLI und Live-Backend genuegen) |
 | I09 | MusicXML-Rundlauf mit Verlustbericht | F | - | P2 | ok |
 | I10 | Vorschau-Rendering (Bild der Seite/Passage) | F+L | G T S | P1 | ok |
 
@@ -147,7 +147,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | J05 | Harmonie-/Akkordanalyse | F | S | P2 | ok (aus B03) |
 | J06 | Tonart-/Tonleiter-Erkennung | F | S | P2 | ok |
 | J07 | Intervall- und Stimmfuehrungs-Check | F | - | P2 | ok |
-| J08 | Wiederholte Takte erkennen, Wiederholungszeichen anwenden | F+L | G | P2/P3 | ? |
+| J08 | Wiederholte Takte erkennen, Wiederholungszeichen anwenden | F+L | G | P2/P3 | offen |
 | J09 | Vergleich zweier Partituren (Diff) | F | - | P2 | ok |
 
 ## K. Generierung
@@ -155,7 +155,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
 | K01 | Neue Partitur aus strukturierter Beschreibung (JSON/MusicXML) | F | T S | P2 | ok |
-| K02 | Neue Partitur aus Vorlage (Template) | F+L | - | P2/P3 | ? |
+| K02 | Neue Partitur aus Vorlage (Template) | F+L | - | P2/P3 | offen (Vorlage: `create_score` aus Beschreibung statt Template) |
 | K03 | Lead-Sheet aus Akkordfolge | F | - | P2 | ok |
 | K04 | Schlagzeug-Chart/Grooves | L | G | P3 | ? |
 | K05 | Anleitung/Prompt fuer Partitur-Erzeugung (MCP-Prompt) | - | T | P1 | ok |
@@ -164,11 +164,11 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
-| L01 | Undo/Redo | L | G T J | P3 | ? |
+| L01 | Undo/Redo | L | G T J | P3 | ok (live, 4.6.5, GUI) (`live_undo`, `live_redo`) |
 | L02 | Stapelauftrag mit Ergebnisreferenzen und Rollback | F+L | G J | P2/P3 | ok |
 | L03 | Backup/Wiederherstellung vor Aenderungen | F | G | P2 | ok |
 | L04 | Lange Auftraege (Jobs) mit Status | F | - | P2 | ok |
-| L05 | Skript ausfuehren (Plugin-JS im Live-Backend), opt-in | L | S (`run_plugin`) | P4 | ? |
+| L05 | Skript ausfuehren (Plugin-JS im Live-Backend), opt-in | L | S (`run_plugin`) | P4 | ok (live, 4.6.5, GUI) (`live_run_script`, opt-in) |
 | L06 | Dateien/Plugins aus eigenem Ordner starten (`-p`), opt-in | F | S | P4 | ? |
 
 ## Umsetzungsstand (Phase 1, 2026-12-09, MuseScore 4.6.5/Windows)

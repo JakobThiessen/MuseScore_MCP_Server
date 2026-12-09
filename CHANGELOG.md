@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Abdeckungsmatrix abgeglichen
+
+- **Doku:** `docs/COVERAGE.md` Status aller Live-Zeilen und der Datei-Zeilen B07-B09, I04-I06, I08 nachgetragen (nur geprueftes als ok; MIDI-Import frisch belegt).
+
 ## 2026-12-09 - Staff-Eigenschaften (0.13.0)
 
 - **Neu:** `live_set_staff`; LIMITS um Staff-Linien/Tab und Griffbilder ergaenzt.
