@@ -1,6 +1,6 @@
 # Vertraege Phasen 1-4 (Datei-Backend, Live-Backend, Skript-Toolset)
 
-Stand: 2026-12-09, Paket `musescore-mcp-server` 0.5.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
+Stand: 2026-12-09, Paket `musescore-mcp-server` 0.5.1, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
 
 ## Referenzmodell
 
@@ -43,7 +43,7 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 |---|---|
 | `live_status` | startet die Bruecke, meldet `connected`, Port, letzte Abfrage, Plugin-Info |
 | `live_info` | Name, Takt- und Staff-Anzahl der geoeffneten Partitur |
-| `live_read` | Akkorde/Pausen einer Staff/Stimme: Takt, Beat (Viertel ab Taktanfang), MIDI-Tonhoehen + Namen, Laenge in Vierteln |
+| `live_read` | Akkorde/Pausen einer Staff/Stimme: Takt, Beat (Viertel ab Taktanfang), MIDI-Tonhoehen + Namen, Laenge in Vierteln; bei Noten zusaetzlich `lyrics` (Strophe + Text) und `chord_symbols`, falls vorhanden |
 | `live_write_measure` | Takt-Inhalt (Noten, Akkorde, Pausen) einer Staff/Stimme ersetzen; wird sofort in der GUI sichtbar; zu lange Eingaben werden abgelehnt; **ein** Undo-Schritt |
 | `live_set_lyrics` | Silben auf die Noten eines Takts (ab Taktanfang, `''` ueberspringt eine Note, Strophe 1-8); fuegt hinzu, ersetzt vorhandene Silben anderer Strophen nicht; **ein** Undo-Schritt |
 | `live_set_chord_symbols` | Akkordsymbole (Text wie `Am`, `G7`, `Bb/D`) an Beats eines Takts; jeder Beat muss exakt auf einer Note/Pause beginnen, sonst wird **alles** abgelehnt (nichts geaendert); vorhandene Symbole bleiben (Symbole werden gestapelt); ein Undo-Schritt |

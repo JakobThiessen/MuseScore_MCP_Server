@@ -55,6 +55,11 @@ async def main():
             bad = await call("live_set_chord_symbols", {"measure": 1, "symbols": [{"beat": 0.5, "text": "C"}]})
             print("bad beat rejected:", bad.is_error, bad.content[0].text[:170], flush=True)
             print("key:", payload(await call("live_set_key_signature", {"measure": 2, "fifths": -3})), flush=True)
+            via_read = payload(await call("live_read", {"measure_from": 1, "measure_to": 1}))
+            first = via_read["events"][0]
+            print("live_read first event:", first.get("lyrics"), first.get("chord_symbols"), flush=True)
+            assert [l["text"] for l in first["lyrics"]] == ["La", "Do"] and first["chord_symbols"] == ["C", "Am"], first
+            assert via_read["events"][2]["chord_symbols"] == ["G7"], via_read["events"][2]
             changed = payload(await read_back())
             print("changed:", changed, flush=True)
             for _ in range(3):   # key, chords, lyrics (the rejected chord call changes nothing)

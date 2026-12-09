@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - live_read mit Liedtext und Akkordsymbolen (0.5.1)
+
+- **Geaendert:** `live_read` ergaenzt Noten um `lyrics` und `chord_symbols` (nur wenn vorhanden; Ergebnisform sonst unveraendert). Plugin nach Update: MuseScore neu starten.
+- **Tests:** Bridge-Test erweitert, GUI-Test (MuseScore 4.6.5) bestanden.
+
 ## 2026-12-09 - Live: Liedtext, Akkordsymbole, Tonart (0.5.0)
 
 - **Neu:** `live_set_lyrics`, `live_set_chord_symbols`, `live_set_key_signature`; Skripte erhalten `newElement`.

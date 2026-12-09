@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "musescore-mcp-server"
-version = "0.5.0"
+version = "0.5.1"
 description = "MCP server for MuseScore Studio (file backend: score info, elements, export)"
 requires-python = ">=3.10"
 license = "MIT"

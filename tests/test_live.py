@@ -94,7 +94,8 @@ class BridgeTests(unittest.TestCase):
     def test_read_and_write_conversion(self):
         def handler(command):
             if command["op"] == "read":
-                return {"events": [{"measure": 1, "beat": 0, "type": "chord", "pitches": [60, 64], "ticks": 480},
+                return {"events": [{"measure": 1, "beat": 0, "type": "chord", "pitches": [60, 64], "ticks": 480,
+                                    "lyrics": [{"verse": 1, "text": "La"}], "chord_symbols": ["Am"]},
                                    {"measure": 1, "beat": 1, "type": "rest", "ticks": 960}]}
             return command["args"]
         plugin = FakePlugin(self.bridge.port, handler)
@@ -103,6 +104,7 @@ class BridgeTests(unittest.TestCase):
             time.sleep(0.3)
             data = live.read_measures(1, None, 1, 1)
             self.assertEqual(data["events"][0]["names"], ["C4", "E4"])
+            self.assertEqual((data["events"][0]["lyrics"][0]["text"], data["events"][0]["chord_symbols"]), ("La", ["Am"]))
             self.assertEqual((data["events"][0]["quarters"], data["events"][1]["quarters"]), (1.0, 2.0))
             sent = live.write_measure(2, [{"duration": "quarter", "pitches": ["C4", "G4"]}, {"duration": "half", "dots": 1, "rest": True}], 1, 1)
             self.assertEqual(sent["events"][0]["pitches"], [60, 67])

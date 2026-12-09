@@ -59,8 +59,17 @@ MuseScore {
                 if (e.type === Element.CHORD) {
                     var pitches = []
                     for (var i = 0; i < e.notes.length; i++) pitches.push(e.notes[i].pitch)
-                    out.push({ measure: index, beat: (seg.tick - start) / ticksPerQuarter, type: "chord", pitches: pitches,
-                               ticks: e.duration.ticks })
+                    var item = { measure: index, beat: (seg.tick - start) / ticksPerQuarter, type: "chord", pitches: pitches,
+                                 ticks: e.duration.ticks }
+                    if (e.lyrics && e.lyrics.length > 0) {
+                        item.lyrics = []
+                        for (var l = 0; l < e.lyrics.length; l++) item.lyrics.push({ verse: e.lyrics[l].verse + 1, text: e.lyrics[l].text })
+                    }
+                    var symbols = []
+                    for (var s = 0; s < seg.annotations.length; s++)
+                        if (seg.annotations[s].type === Element.HARMONY && seg.annotations[s].track === track) symbols.push(seg.annotations[s].text)
+                    if (symbols.length > 0) item.chord_symbols = symbols
+                    out.push(item)
                 } else if (e.type === Element.REST) {
                     out.push({ measure: index, beat: (seg.tick - start) / ticksPerQuarter, type: "rest", ticks: e.duration.ticks })
                 }
