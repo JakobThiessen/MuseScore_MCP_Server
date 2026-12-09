@@ -430,6 +430,70 @@ MuseScore {
         return { added: plan.length }
     }
 
+    function selectChord(chord) {
+        curScore.selection.clear()
+        for (var i = 0; i < chord.notes.length; i++) curScore.selection.select(chord.notes[i], i > 0)
+    }
+
+    function opConnect(a) {
+        if (!curScore) throw "no score open"
+        var first = exactCursor(a.measure, a.beat, a.staff, a.voice)
+        if (!first.element || first.element.type !== Element.CHORD) throw "no note at measure " + a.measure + " beat " + a.beat
+        var chord = first.element, tick = first.tick
+        if (a.kind === "tie") {
+            var nxt = voiceCursor(a.staff, a.voice, tick)
+            nxt.next()
+            if (!nxt.element || nxt.element.type !== Element.CHORD) throw "a tie needs a following note"
+            // MuseScore would otherwise change the next note to the tied pitch
+            for (var q = 0; q < chord.notes.length; q++) {
+                var same = false
+                for (var w = 0; w < nxt.element.notes.length; w++) if (nxt.element.notes[w].pitch === chord.notes[q].pitch) same = true
+                if (!same) throw "the next chord needs a note with the same pitch (" + chord.notes[q].pitch + ")"
+            }
+            selectChord(chord)
+            cmd("tie")
+            curScore.selection.clear()
+            var tied = 0
+            for (var i = 0; i < chord.notes.length; i++) if (chord.notes[i].tieForward) tied++
+            if (tied === 0) throw "no tie was created (the next chord needs a note with the same pitch)"
+            return { kind: "tie", tied_notes: tied }
+        }
+        if (a.kind === "acciaccatura" || a.kind === "appoggiatura") {
+            var before = chord.graceNotes.length
+            selectChord(chord)
+            cmd(a.kind)
+            curScore.selection.clear()
+            var after = voiceCursor(a.staff, a.voice, tick).element
+            var count = after && after.type === Element.CHORD ? after.graceNotes.length : 0
+            if (count <= before) throw "no grace note was created"
+            return { kind: a.kind, grace_notes: count }
+        }
+        if (a.kind === "slur") {
+            var last = exactCursor(a.end_measure, a.end_beat, a.staff, a.voice)
+            if (!last.element || last.element.type !== Element.CHORD) throw "no note at the slur end"
+            if (last.tick <= tick) throw "the slur end must be after its start"
+            curScore.selection.clear()
+            curScore.selection.select(chord.notes[0])
+            curScore.selection.select(last.element.notes[0], true)
+            cmd("add-slur")
+            curScore.selection.clear()
+            return { kind: "slur", from: { measure: a.measure, beat: a.beat }, to: { measure: a.end_measure, beat: a.end_beat }, note: "not readable back through the plugin API" }
+        }
+        throw "unknown kind " + a.kind
+    }
+
+    function opFrame(a) {
+        if (!curScore) throw "no score open"
+        var names = { vbox: "insert-vbox", hbox: "insert-hbox", textframe: "insert-textframe" }
+        if (!names[a.kind]) throw "unknown frame kind " + a.kind
+        var r = measureRange(a.measure)
+        curScore.selection.clear()
+        curScore.selection.selectRange(r.start, r.m.lastSegment ? r.m.lastSegment.tick + 1 : r.start + 1, 0, 0)
+        cmd(names[a.kind])
+        curScore.selection.clear()
+        return { kind: a.kind, before_measure: a.measure }
+    }
+
     function opLayout(a) {
         if (!curScore) throw "no score open"
         var m = measureRange(a.measure).m
@@ -832,6 +896,8 @@ MuseScore {
         if (op === "move_annotation") return opMoveAnnotation(args)
         if (op === "navigation") return opNavigation(args)
         if (op === "clear_voice") return opClearVoice(args)
+        if (op === "connect") return opConnect(args)
+        if (op === "frame") return opFrame(args)
         if (op === "layout") return opLayout(args)
         if (op === "part") return opPart(args)
         if (op === "ornaments") return opOrnaments(args)

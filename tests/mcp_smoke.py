@@ -15,7 +15,7 @@ EXPECTED_TOOLS = {"live_mark_sections", "live_clear_voice", "live_transform_meas
                   "extract_parts", "batch_export", "create_score", "live_status", "live_info", "live_read", "live_write_measure",
                   "live_undo", "live_set_lyrics", "live_set_chord_symbols", "live_set_key_signature",
                   "live_append_measures", "live_delete_range", "live_add_markings", "live_set_metadata", "live_set_time_signature",
-                  "live_insert_measures", "live_set_repeats", "live_write_tuplet", "live_add_articulations", "live_set_clef", "live_respell_notes", "live_get_style", "live_set_staff", "live_add_fingering", "live_set_measure", "live_set_layout", "live_set_part", "live_copy_measures", "live_add_ornaments", "live_format_notes", "live_set_style", "live_add_instrument", "live_set_pitch", "live_read_selection", "live_redo"}
+                  "live_insert_measures", "live_set_repeats", "live_write_tuplet", "live_add_articulations", "live_set_clef", "live_respell_notes", "live_get_style", "live_set_staff", "live_add_fingering", "live_set_measure", "live_set_layout", "live_set_part", "live_copy_measures", "live_add_ornaments", "live_add_connection", "live_insert_frame", "live_format_notes", "live_set_style", "live_add_instrument", "live_set_pitch", "live_read_selection", "live_redo"}
 
 
 def payload(result):

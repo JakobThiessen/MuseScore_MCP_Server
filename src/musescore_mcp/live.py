@@ -391,6 +391,31 @@ def format_notes(measure: int, items: list[dict], staff: int, voice: int) -> dic
 ORNAMENTS = ("tremolo_eighth", "tremolo_16th", "tremolo_32nd", "tremolo_64th", "tremolo_buzz", "arpeggio", "arpeggio_up", "arpeggio_down")
 
 
+CONNECT_KINDS = ("tie", "acciaccatura", "appoggiatura", "slur")
+FRAME_KINDS = ("vbox", "hbox", "textframe")
+
+
+def add_connection(kind: str, measure: int, beat: float, staff: int, voice: int, end_measure: int | None, end_beat: float | None) -> dict:
+    if kind not in CONNECT_KINDS:
+        raise MuseScoreError("invalid_arguments", f"kind must be one of {', '.join(CONNECT_KINDS)}.")
+    if not 0 <= beat < 64:
+        raise MuseScoreError("invalid_arguments", "beat must be 0..64.")
+    args = {"kind": kind, "measure": measure, "beat": beat, "staff": staff, "voice": voice}
+    if kind == "slur":
+        if end_measure is None or end_beat is None:
+            raise MuseScoreError("invalid_arguments", "A slur needs end_measure and end_beat.")
+        if not 0 <= end_beat < 64 or (end_measure, end_beat) <= (measure, beat):
+            raise MuseScoreError("invalid_arguments", "The slur end must be after its start.")
+        args.update(end_measure=end_measure, end_beat=end_beat)
+    return BRIDGE.call("connect", args)
+
+
+def insert_frame(kind: str, measure: int) -> dict:
+    if kind not in FRAME_KINDS:
+        raise MuseScoreError("invalid_arguments", f"kind must be one of {', '.join(FRAME_KINDS)}.")
+    return BRIDGE.call("frame", {"kind": kind, "measure": measure})
+
+
 def add_ornaments(measure: int, items: list[dict], staff: int, voice: int) -> dict:
     if not 1 <= len(items) <= 32:
         raise MuseScoreError("invalid_arguments", "items must contain 1..32 entries.")

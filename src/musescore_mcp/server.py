@@ -543,6 +543,29 @@ class OrnamentItem(BaseModel):
 
 
 @mcp.tool()
+def live_add_connection(
+    kind: Annotated[Literal["tie", "slur", "acciaccatura", "appoggiatura"], Field(description="tie: to the next chord (same pitch needed); slur: from the note at measure/beat to end_measure/end_beat; acciaccatura/appoggiatura: grace note before the note, with the same pitch (change it afterwards if needed).")],
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    beat: Annotated[float, Field(ge=0, lt=64, description="Quarter notes from the measure start; must hit a note or chord.")],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+    end_measure: Annotated[int | None, Field(ge=1, le=100000, description="Slur only.")] = None,
+    end_beat: Annotated[float | None, Field(ge=0, lt=64, description="Slur only.")] = None,
+) -> dict[str, Any]:
+    """Add a tie, slur or grace note (live; works from MuseScore 4.7.8, not in 4.6.5). Ties and grace notes are read back and rejected if nothing was created; slurs cannot be read back through the plugin API. Uses the selection and MuseScore commands, so each is its own undo step."""
+    return _guard(live.add_connection, kind, measure, beat, staff, voice, end_measure, end_beat)
+
+
+@mcp.tool()
+def live_insert_frame(
+    kind: Annotated[Literal["vbox", "hbox", "textframe"], Field(description="vbox: vertical frame; hbox: horizontal frame; textframe: text frame.")],
+    measure: Annotated[int, Field(ge=1, le=100000, description="The frame is inserted before this measure.")],
+) -> dict[str, Any]:
+    """Insert a frame (vertical, horizontal or text frame) before a measure (live; works from MuseScore 4.7.8). Its content cannot be edited through the plugin API. Errors: invalid_arguments, plugin_not_connected, live_command_failed, timeout."""
+    return _guard(live.insert_frame, kind, measure)
+
+
+@mcp.tool()
 def live_add_ornaments(
     measure: Annotated[int, Field(ge=1, le=100000)],
     items: Annotated[list[OrnamentItem], Field(min_length=1, max_length=32)],

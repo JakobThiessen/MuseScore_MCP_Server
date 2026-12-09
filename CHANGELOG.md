@@ -2,6 +2,12 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Neupruefung der LIMITS in 4.7.8: Haltebogen, Bindebogen, Vorschlagsnoten, Rahmen (0.16.0)
+
+- **Neu (live, ab 4.7.8):** `live_add_connection` (tie, slur, acciaccatura, appoggiatura), `live_insert_frame` (vbox, hbox, textframe). Belegt per MusicXML-Export der Testkopie (tie start/stop, slur start/stop, grace) und Rueckgabe im Plugin; Bild nicht angesehen.
+- **Befunde:** `cmd(...)` wirkt nur bei aktivem Hauptfenster (nicht im Plugin-Fenster); ein Tie auf eine andere Folgetonhoehe aendert die Folgenote (Tool prueft vorher); geaendertes Plugin-QML erfordert MuseScore-Neustart. Weiterhin nicht moeglich: Glissando, Voltas, Part-Name, Mute, Instrument entfernen, `writeScore`.
+- Tests: 53 Tools (55 mit Skript-Toolset); `tests/live_connect_gui_check.py`.
+
 ## 2026-12-09 - Sektionen, Staff ausblenden, Transformationen, Stimmen (0.15.0)
 
 - **Neu (live):** `live_mark_sections`, `live_clear_voice`, `live_transform_measures` (Krebs, Umkehrung, Augmentation, Diminution), `live_rearrange_voices` (merge/split); `live_set_layout` `section`; `live_set_staff` `visible`; `live_info.concert_pitch`, `live_read.written_spelling`; `score_structure.transposition`.
