@@ -1,6 +1,6 @@
-# Vertraege Phasen 1-3 (Datei-Backend und Live-Backend)
+# Vertraege Phasen 1-4 (Datei-Backend, Live-Backend, Skript-Toolset)
 
-Stand: 2026-12-09, Paket `musescore-mcp-server` 0.3.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
+Stand: 2026-12-09, Paket `musescore-mcp-server` 0.4.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
 
 ## Referenzmodell
 
@@ -50,6 +50,17 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 Fehler: `plugin_not_connected` (mit Anleitung), `live_command_failed` (Meldung von MuseScore), `live_port_unavailable`, `timeout`, `invalid_arguments`. `get_capabilities` meldet `backends.live` nur, solange das Plugin verbunden ist. Nicht automatisch gespeichert.
 
 Einrichtung: Plugin-Datei nach `Documents\MuseScore4\Plugins\musescore_mcp_live\` kopieren, in MuseScore auf der Seite Plug-ins aktivieren, pro Sitzung einmal im Menue Plug-ins > Kompositions-/Arrangierwerkzeuge starten (kein Autostart moeglich). Bei erreichbarem Server fragt das Plugin alle 0,5 s, bei fehlendem alle 5 s (blockierende Abfragen machen die Oberflaeche sonst traege).
+
+## Toolsets und Skript-Toolset (Phase 4, opt-in)
+
+`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 14 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
+
+| Tool (nur mit `script`) | Zweck |
+|---|---|
+| `live_run_script` | JavaScript-Funktionsrumpf im Plugin in MuseScore ausfuehren (`curScore`, `cmd()`, `Element`, `mscoreVersion`); Rueckgabewert als JSON (max. 100.000 Zeichen); Aenderungen muessen das Skript selbst mit `curScore.startCmd()`/`endCmd()` klammern, dann ist ein Undo-Schritt moeglich; Skriptfehler kommen als `live_command_failed` mit der JS-Meldung |
+| `run_musescore_cli` | MuseScore-Kommandozeile mit beliebigen Argumenten (ohne Shell, max. 64) ausfuehren; liefert Exit-Code und die letzten 4000 Zeichen stdout/stderr |
+
+**Keine Sandbox.** Beide Tools fuehren freien Code bzw. beliebige Argumente aus: Das Skript hat vollen Zugriff auf die Partitur im Plugin-API, die CLI kann jede Datei lesen und schreiben, die Ihr Benutzerkonto lesen/schreiben darf. Nur aktivieren, wenn dem KI-Client vertraut wird. Die Abnahme-Workflows (Phasen 1-3) kommen ohne diese Tools aus. Das Plugin selbst fuehrt Skripte nur auf Befehl des Servers aus; die lokale Bruecke (127.0.0.1) hat keine Authentifizierung: andere Programme desselben Benutzers koennten sich als Plugin ausgeben oder dem Server falsche Antworten schicken.
 
 ## Intervalltabelle (`transpose_score`, Modus `interval`)
 

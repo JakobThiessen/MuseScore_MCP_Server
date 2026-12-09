@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Phase 4: opt-in Skript-Toolset (0.4.0)
+
+- **Neu:** Toolset-Mechanismus `MUSESCORE_MCP_TOOLSETS` (`core`, `script`, `all`), `get_capabilities.toolsets`; Tools `live_run_script` (JS im Plugin) und `run_musescore_cli` nur mit `script`. **Keine Sandbox.** Plugin um Operation `script` erweitert (nach Update MuseScore neu starten).
+- **Tests:** 40 Tests OK, MCP-Transporttest success, GUI-Test (MuseScore 4.6.5) bestanden.
+
 ## 2026-12-09 - Phase 3: Live-Backend (0.3.0)
 
 - **Neu (5 Tools):** `live_status`, `live_info`, `live_read`, `live_write_measure`, `live_undo`; Plugin `plugin/musescore_mcp_live.qml`; lokale HTTP-Bruecke `live.py` (nur 127.0.0.1).

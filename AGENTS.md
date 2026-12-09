@@ -8,6 +8,6 @@
 - Benutzerdateien (Partituren unter `Documents\MuseScore4`) nie veraendern: nur Kopien in Temp-Verzeichnissen verwenden. Testdateien, Exporte und Berichte nicht im Quellbaum ablegen.
 - Die laufende MuseScore-Sitzung des Benutzers nicht beenden oder neu starten. Eigene Prozesse nur ueber die eigene PID beenden.
 - Nichts als geprueft bezeichnen, was nicht ausgefuehrt wurde; ungeprueftes in der Doku als **ungeprueft** markieren.
-- Freie Codeausfuehrung (Skript-Toolset) ist nur als opt-in vorgesehen und kein Teil der Abnahme-Workflows.
+- Freie Codeausfuehrung (Skript-Toolset `script`, Phase 4 umgesetzt) ist nur als opt-in und kein Teil der Abnahme-Workflows.
 - Am Ende jedes Schritts `memory.md` aktualisieren (Datum, Ergebnis mit exakten Befehlen, offene Punkte, naechster Einstieg) und einen datierten Eintrag oben in `CHANGELOG.md` ergaenzen.
 - Commit, Push, Tag nur auf Benutzerauftrag. Vorher offene Pull Requests/Issues pruefen, sobald es ein Remote-Repository gibt.

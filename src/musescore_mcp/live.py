@@ -181,3 +181,20 @@ def write_measure(measure: int, events: list[dict], staff: int, voice: int) -> d
         payload.append({"duration": event["duration"], "dots": event.get("dots", 0), "rest": bool(event.get("rest")),
                         "pitches": [pitch_to_midi(p) for p in pitches]})
     return BRIDGE.call("write", {"measure": measure, "events": payload, "staff": staff, "voice": voice})
+
+
+MAX_SCRIPT_CHARS = 20_000
+MAX_RESULT_CHARS = 100_000
+
+
+def run_script(code: str, timeout: float = 15.0) -> dict:
+    """Run JavaScript inside the plugin in MuseScore (free-form code: no sandbox). Only callable with the 'script' toolset."""
+    from . import toolsets
+    toolsets.require("script")
+    if not code.strip() or len(code) > MAX_SCRIPT_CHARS:
+        raise MuseScoreError("invalid_arguments", f"code must be 1..{MAX_SCRIPT_CHARS} characters.")
+    data = BRIDGE.call("script", {"code": code}, timeout=timeout)
+    text = json.dumps(data.get("value"), ensure_ascii=False)
+    if len(text) > MAX_RESULT_CHARS:
+        raise MuseScoreError("result_too_large", f"The script result is {len(text)} characters (limit {MAX_RESULT_CHARS}); return less data.")
+    return data

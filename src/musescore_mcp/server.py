@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, editing, generate, live, musescore, scores
+from . import __version__, editing, generate, live, musescore, scores, scripting, toolsets
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -37,6 +37,7 @@ def get_capabilities() -> dict[str, Any]:
         info = {"path": None, "version": None, "error": error.as_dict()}
     return {"server_version": __version__, "musescore": info,
             "backends": {"file": info.get("version") is not None, "live": live.BRIDGE.status()["connected"]},
+            "toolsets": sorted(toolsets.enabled()),
             "reference_model": "measure, staff and voice are 1-based; beat is the 0-based position inside the measure",
             "export_formats": list(scores.EXPORT_FORMATS), "read_extensions": sorted(scores.SCORE_EXTENSIONS),
             "limits": {"element_page": scores.MAX_ELEMENT_PAGE, "list_scores": scores.MAX_LIST_SCORES,
@@ -258,6 +259,33 @@ def live_write_measure(
 def live_undo() -> dict[str, Any]:
     """Undo the last change in the open MuseScore score (also changes made by hand). Errors: plugin_not_connected, timeout."""
     return _guard(live.BRIDGE.call, "undo")
+
+
+if "script" in toolsets.enabled():
+
+    @mcp.tool()
+    def live_run_script(
+        code: Annotated[str, Field(min_length=1, max_length=20000, description="Body of a JavaScript function run inside the 'MuseScore MCP Live' plugin. Available: curScore, cmd(), Element, mscoreVersion. "
+                                   "Wrap changes in curScore.startCmd() ... curScore.endCmd(); end with `return <JSON value>` to get data back.")],
+        timeout_seconds: Annotated[float, Field(ge=1, le=120)] = 15,
+    ) -> dict[str, Any]:
+        """FREE-FORM CODE (opt-in toolset 'script', no sandbox): run JavaScript with full access to the open score through the MuseScore plugin API.
+
+        Only for cases the structured live_* tools cannot do. A script that changes the score must open/close its own undo step. Not undoable by this server on error.
+        Errors: toolset_disabled, plugin_not_connected, live_command_failed (script exception text), timeout, result_too_large.
+        """
+        return _guard(live.run_script, code, timeout_seconds)
+
+    @mcp.tool()
+    def run_musescore_cli(
+        args: Annotated[list[str], Field(min_length=1, max_length=64, description="Arguments for the MuseScore command line, e.g. ['--score-meta', 'C:/a.mscz'] or ['-o', 'C:/out.pdf', 'C:/a.mscz'] (no shell; one list item per argument).")],
+        timeout_seconds: Annotated[float, Field(ge=1, le=600)] = 120,
+    ) -> dict[str, Any]:
+        """FREE-FORM COMMAND (opt-in toolset 'script', no sandbox): run MuseScore headless with arbitrary arguments; it can read and write any file the user can.
+
+        Returns exit code and the last 4000 characters of stdout/stderr. Errors: toolset_disabled, invalid_arguments, musescore_not_found, timeout.
+        """
+        return _guard(scripting.run_cli, args, timeout_seconds)
 
 
 def main():

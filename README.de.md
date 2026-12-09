@@ -17,7 +17,9 @@ Ein MCP-Server, der KI-Assistenten (z. B. Claude) strukturierten Zugriff auf [Mu
 
 ## Status
 
-**Phasen 1-3 umgesetzt (2026-12-09, Version 0.3.0):** das Live-Backend (Plugin in der geoeffneten MuseScore-GUI: `live_status`, `live_info`, `live_read`, `live_write_measure`, `live_undo`; insgesamt 14 Tools) wurde auf MuseScore 4.6.5 durchgaengig getestet.
+**Phasen 1-4 umgesetzt (2026-12-09, Version 0.4.0):** ein opt-in Toolset `script` (`MUSESCORE_MCP_TOOLSETS=core,script`) ergaenzt zwei freie Werkzeuge, `live_run_script` und `run_musescore_cli` (dann 16 Tools; **keine Sandbox**, standardmaessig aus und ohne Aktivierung nicht einmal gelistet).
+
+**Phasen 1-3 (Version 0.3.0):** das Live-Backend (Plugin in der geoeffneten MuseScore-GUI: `live_status`, `live_info`, `live_read`, `live_write_measure`, `live_undo`; insgesamt 14 Tools) wurde auf MuseScore 4.6.5 durchgaengig getestet.
 
 **Phasen 1-2 (Version 0.2.0, Tag v0.2.0):** Das Datei-Backend liest Score-Info und Elemente, exportiert und importiert Partituren, transponiert (Tonart, Intervall, diatonisch), extrahiert Parts, konvertiert im Stapel und erzeugt Partituren aus einer strukturierten Beschreibung (9 Tools: `get_capabilities`, `score_info`, `list_elements`, `export_score`, `list_scores`, `transpose_score`, `extract_parts`, `batch_export`, `create_score`). Einzelne Noten einer vorhandenen Partitur aendern braucht das Live-Backend (ungeprueft). Architekturentscheidungen E1-E7 sind bestaetigt (siehe unten).
 Lokale Referenz: MuseScore Studio 4.6.5 unter Windows 11. Alles, was in den Dokumenten als *ungeprueft* markiert ist, wurde noch nicht ausgefuehrt.

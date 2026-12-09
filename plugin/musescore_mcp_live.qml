@@ -99,10 +99,19 @@ MuseScore {
         return { written: a.events.length, ticks: length }
     }
 
+    // Free-form script (toolset 'script' only: the server never sends this operation otherwise).
+    // The code is the BODY of a function; it can use curScore, cmd(), Element, ... and may return a JSON-serializable value.
+    // Changes must be wrapped in curScore.startCmd() ... curScore.endCmd() by the script itself.
+    function runScript(scriptSource) {
+        var value = (new Function("curScore", "cmd", "Element", "mscoreVersion", scriptSource))(curScore, cmd, Element, mscoreVersion)
+        return { value: value === undefined ? null : value }
+    }
+
     function run(op, args) {
         if (op === "info") return opInfo()
         if (op === "read") return opRead(args)
         if (op === "write") return opWrite(args)
+        if (op === "script") return runScript(args.code)
         if (op === "undo") { cmd("undo"); return { undone: true } }
         throw "unknown operation " + op
     }
