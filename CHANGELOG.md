@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Hot-Reload-Lader: Dauerbetrieb und Syntaxfehler getestet (0.17.1)
+
+- **Fix:** der Lader zerstoert den alten Kern erst, wenn der neue kompiliert; bei einem Syntaxfehler laeuft der alte Kern weiter und der Lader meldet `core error (old core kept)` (Fehlerzeile im Text), dieselbe fehlerhafte Version wird nicht erneut versucht.
+- **Belegt in 4.7.8:** 31 Neuladungen in 130 s (5 s bis 3 s Abstand) und ein absichtlicher Syntaxfehler; waehrenddessen 100 Befehle (`curScore.nmeasures` per `live_run_script`) ohne Fehler; Speicher von MuseScore blieb bei rund 612 MB (vorher/nachher). Nicht getestet: Betrieb ueber Stunden, grosse Kerndateien mit Last.
+
 ## 2026-12-09 - Bildpruefung der neuen Tools, Griffbilder und Stafflinien (nur Doku)
 
 - **Im Screenshot belegt (4.7.8):** Haltebogen, Bindebogen, Vorschlagsnoten (Acciaccatura mit Schraegstrich, Appoggiatura), Probenziffer 'B', Sektionsumbruch-Symbol, Textrahmen zwischen den Systemen und ausgeblendeter Staff (`live_set_staff visible=false`, danach wieder sichtbar).

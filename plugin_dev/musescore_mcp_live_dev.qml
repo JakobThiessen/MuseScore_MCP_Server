@@ -33,18 +33,26 @@ MuseScore {
         try { x.setRequestHeader("Content-Type", "application/json"); x.send(JSON.stringify({ version: coreVersion, note: note })) } catch (e) { }
     }
 
+    property string failedVersion: ""
+    property int reloads: 0
+
     function load() {
         var v = fetch("/core/version")
         if (v === null) { if (!core) note = "server not reachable"; return }
-        if (core && v === coreVersion) return
+        if ((core && v === coreVersion) || v === failedVersion) return
         var src = fetch("/core")
         if (src === null) { note = "core not served (start the server with MUSESCORE_MCP_DEV_RELOAD=1)"; report(); return }
-        if (core) { core.destroy(); core = null }
         try {
-            core = Qt.createQmlObject(src, root, "mcp_core.qml")
+            var fresh = Qt.createQmlObject(src, root, "mcp_core.qml")
+            if (core) core.destroy()   // only after the new code compiled: a syntax error keeps the old core running
+            core = fresh
             coreVersion = v
-            note = "core " + v.substring(0, 8)
-        } catch (e) { note = "core error: " + e }
+            reloads++
+            note = "core " + v.substring(0, 8) + " (reload " + reloads + ")"
+        } catch (e) {
+            failedVersion = v
+            note = "core error (old core kept): " + String(e).substring(0, 160)
+        }
         report()
     }
 
