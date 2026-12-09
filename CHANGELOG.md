@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Fingersatz und Taktnummerierung (0.12.0)
+
+- **Neu:** `live_add_fingering`, `live_set_measure`; `live_read` zeigt `fingering`.
+- **Tests:** Bridge-Tests erweitert, GUI-Test bestanden.
+
 ## 2026-12-09 - Layout und Parts (0.11.0)
 
 - **Neu:** `live_set_layout`, `live_set_part`; `live_info` zeigt `parts`; `docs/LIMITS.md` um Instrument entfernen, Mute/Solo, Part-Namen, Rahmen und die unechten Measure-Eigenschaften ergaenzt.

@@ -82,6 +82,12 @@ MuseScore {
                     if (e.notes.length > 0 && e.notes[0].headGroup !== 0) fmt.head_group = e.notes[0].headGroup
                     if (e.stemDirection !== 0) fmt.stem_direction = e.stemDirection
                     for (var fk in fmt) { item.format = fmt; break }
+                    var fingers = []
+                    for (var fn = 0; fn < e.notes.length; fn++) {
+                        var els = e.notes[fn].elements
+                        for (var fe = 0; els && fe < els.length; fe++) if (els[fe].type === Element.FINGERING) fingers.push(els[fe].text)
+                    }
+                    if (fingers.length > 0) item.fingering = fingers
                     if (e.articulations && e.articulations.length > 0) item.articulations = e.articulations.length
                     if (e.lyrics && e.lyrics.length > 0) {
                         item.lyrics = []
@@ -445,6 +451,42 @@ MuseScore {
         return { part: a.part, show: p.show, volume: ch0.volume, pan: ch0.pan }
     }
 
+    function opFingering(a) {
+        if (!curScore) throw "no score open"
+        var plan = []
+        for (var i = 0; i < a.items.length; i++) {
+            var it = a.items[i]
+            var cursor = exactCursor(a.measure, it.beat, a.staff, a.voice)
+            var el = cursor.element
+            if (!el || el.type !== Element.CHORD) throw "no note at beat " + it.beat
+            var idx = (it.note || 1) - 1
+            if (idx >= el.notes.length) throw "the chord at beat " + it.beat + " has only " + el.notes.length + " notes"
+            plan.push({ note: el.notes[idx], text: it.text })
+        }
+        curScore.startCmd()
+        try {
+            for (var k = 0; k < plan.length; k++) {
+                var f = newElement(Element.FINGERING)
+                plan[k].note.add(f)   // add first, then set the text
+                f.text = plan[k].text
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { added: plan.length }
+    }
+
+    function opMeasure(a) {
+        if (!curScore) throw "no score open"
+        var m = measureRange(a.measure).m
+        curScore.startCmd()
+        try {
+            if (a.number_offset !== undefined && a.number_offset !== null) m.noOffset = a.number_offset
+            if (a.exclude_from_count !== undefined && a.exclude_from_count !== null) m.irregular = a.exclude_from_count
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { measure: a.measure, number_offset: m.noOffset, exclude_from_count: m.irregular }
+    }
+
     function opAppend(a) {
         if (!curScore) throw "no score open"
         curScore.startCmd()
@@ -606,6 +648,8 @@ MuseScore {
         if (op === "tuplet") return opTuplet(args)
         if (op === "articulations") return opArticulations(args)
         if (op === "clef") return opClef(args)
+        if (op === "fingering") return opFingering(args)
+        if (op === "measure") return opMeasure(args)
         if (op === "layout") return opLayout(args)
         if (op === "part") return opPart(args)
         if (op === "ornaments") return opOrnaments(args)

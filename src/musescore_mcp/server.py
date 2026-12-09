@@ -469,6 +469,34 @@ def live_set_part(
     return _guard(live.set_part, part, show, volume, pan)
 
 
+class FingeringItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    beat: float = Field(ge=0, lt=64, description="Quarter notes from the measure start; must hit a note or chord.")
+    text: str = Field(min_length=1, max_length=8, description="Fingering text, e.g. 1..5, 1-2, p, i, m, a.")
+    note: int = Field(default=1, ge=1, le=16, description="Which note of a chord (1 = lowest).")
+
+
+@mcp.tool()
+def live_add_fingering(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    items: Annotated[list[FingeringItem], Field(min_length=1, max_length=32)],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Add fingerings to notes of a measure (live); `live_read` lists them as `fingering`. One undo step; rejected as a whole if a beat has no note."""
+    return _guard(live.add_fingering, measure, [i.model_dump() for i in items], staff, voice)
+
+
+@mcp.tool()
+def live_set_measure(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    number_offset: Annotated[int | None, Field(ge=-1000, le=1000, description="Added to the displayed measure number from this measure on.")] = None,
+    exclude_from_count: Annotated[bool | None, Field(description="True excludes the measure from the measure count (pickup / anacrusis, ending measures).")] = None,
+) -> dict[str, Any]:
+    """Change measure numbering for a measure (live): number offset and exclusion from the count (pickup measure). One undo step."""
+    return _guard(live.set_measure, measure, number_offset, exclude_from_count)
+
+
 @mcp.tool()
 def live_set_repeats(
     measure: Annotated[int, Field(ge=1, le=100000)],

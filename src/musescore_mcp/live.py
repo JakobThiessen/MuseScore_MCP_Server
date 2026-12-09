@@ -457,3 +457,25 @@ def set_part(part: int, show: bool | None, volume: int | None, pan: int | None) 
     if volume is not None and not 0 <= volume <= 127 or pan is not None and not 0 <= pan <= 127:
         raise MuseScoreError("invalid_arguments", "volume and pan must be 0..127 (pan 64 = centre).")
     return BRIDGE.call("part", {"part": part, "show": show, "volume": volume, "pan": pan})
+
+
+def add_fingering(measure: int, items: list[dict], staff: int, voice: int) -> dict:
+    if not 1 <= len(items) <= 32:
+        raise MuseScoreError("invalid_arguments", "items must contain 1..32 entries.")
+    for index, item in enumerate(items):
+        text = item.get("text")
+        if not isinstance(item.get("beat"), (int, float)) or not 0 <= item["beat"] < 64:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].beat must be 0..64.")
+        if not isinstance(text, str) or not 1 <= len(text) <= 8 or any(ord(c) < 32 for c in text):
+            raise MuseScoreError("invalid_arguments", f"items[{index}].text must be 1..8 printable characters, e.g. 3, 1-2, p, i.")
+        if not 1 <= item.get("note", 1) <= 16:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].note must be 1..16 (chord note, lowest first).")
+    return BRIDGE.call("fingering", {"measure": measure, "items": items, "staff": staff, "voice": voice})
+
+
+def set_measure(measure: int, number_offset: int | None, exclude_from_count: bool | None) -> dict:
+    if number_offset is None and exclude_from_count is None:
+        raise MuseScoreError("invalid_arguments", "Give number_offset and/or exclude_from_count.")
+    if number_offset is not None and not -1000 <= number_offset <= 1000:
+        raise MuseScoreError("invalid_arguments", "number_offset must be -1000..1000.")
+    return BRIDGE.call("measure", {"measure": measure, "number_offset": number_offset, "exclude_from_count": exclude_from_count})
