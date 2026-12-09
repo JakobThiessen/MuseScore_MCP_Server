@@ -169,7 +169,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | L03 | Backup/Wiederherstellung vor Aenderungen | F | G | P2 | ok |
 | L04 | Lange Auftraege (Jobs) mit Status | F | - | P2 | ok |
 | L05 | Skript ausfuehren (Plugin-JS im Live-Backend), opt-in | L | S (`run_plugin`) | P4 | ok (live, 4.6.5, GUI) (`live_run_script`, opt-in) |
-| L06 | Dateien/Plugins aus eigenem Ordner starten (`-p`), opt-in | F | S | P4 | ? |
+| L06 | Dateien/Plugins aus eigenem Ordner starten (`-p`), opt-in | F | S | P4 | nicht moeglich in 4.7.8 (die Kommandozeile kennt keine Plugin-Option: `MuseScore4.exe -p plugin.qml` -> 'Unknown option p'; Plugin-JS laeuft nur im Live-Backend: `live_run_script`) |
 
 ## Umsetzungsstand (Phase 1, 2026-12-09, MuseScore 4.6.5/Windows)
 

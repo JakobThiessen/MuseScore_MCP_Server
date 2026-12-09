@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - L06 (Plugin per Kommandozeile starten) geprueft: nicht moeglich
+
+- MuseScore 4.7.8: `MuseScore4.exe -p p.qml score.mscz` -> 'Unknown option p', `--help` listet keine Plugin-Option. Kein Tool umgesetzt; Plugin-JS bleibt im Live-Backend (`live_run_script`, opt-in). Zeile L06 in `docs/COVERAGE.md` entsprechend.
+
 ## 2026-12-09 - Schlagzeug-Charts (`create_drum_chart`)
 
 - Neu: Tool `create_drum_chart` (Muster je Instrument als Zeichenkette auf 16tel-Raster, `x` = Schlag; kick, snare, side_stick, clap, hihat, hihat_open, pedal_hihat, crash, ride, ride_bell, tom_*, floor_tom, cowbell; Haende Stimme 1, Fuesse Stimme 2; Takte, Taktzahl, Tempo, Titel). Tests `tests/test_drums.py`; im Bild geprueft (Rock-Beat: Hi-Hat-Achtel, Snare 2/4, Bassdrum 1/3). Beobachtung: `list_elements` liefert bei Schlagzeugakkorden (Hi-Hat + Snare gleichzeitig) nur eine Note je Zeitpunkt (ungeklaert, Zaehlung im Test als Untergrenze). Jetzt 56 Tools (58 mit Skript-Toolset).
