@@ -22,7 +22,7 @@ An MCP server that gives AI assistants (e.g. Claude) structured access to [MuseS
 **Phases 1-3 (version 0.3.0):** the live backend (plugin in the open MuseScore: `live_status`, `live_info`, `live_read`, `live_write_measure`, `live_undo`; 14 tools in total) was tested end to end on MuseScore 4.6.5.
 
 **Phases 1-2 (version 0.2.0, tag v0.2.0):** the file backend reads score info and elements, exports and imports scores, transposes (key, interval, diatonic), extracts parts, converts in batches and creates scores from a structured specification (9 tools: `get_capabilities`, `score_info`, `list_elements`, `export_score`, `list_scores`, `transpose_score`, `extract_parts`, `batch_export`, `create_score`). Editing single notes of an existing score needs the live backend, which is unverified. Architecture decisions E1-E7 are confirmed (see below).
-Local reference: MuseScore Studio 4.6.5 on Windows 11. Everything marked *unverified* in the documents has not been run yet.
+Reference system: MuseScore Studio 4.7.8 on Windows 11. Everything marked *unverified* in the documents has not been run yet.
 
 ## Goal
 

@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Repository oeffentlich
+
+- Repo auf oeffentlich gestellt, Beschreibung und Topics gesetzt (ohne 'planning phase'), Remote auf SSH umgestellt (wie im FreeCAD-Projekt).
+
 ## 2026-12-09 - Release 0.18.0 (Beta)
 
 - Paketmetadaten (Schlagworte, Klassifizierer, URLs), README-Installationsabschnitt (Wheel + Plugin-Zip), Badges auf Beta/4.7.8, Bekannte Grenzen auf 4.7.8 aktualisiert.
