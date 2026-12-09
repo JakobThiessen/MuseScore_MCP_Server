@@ -2,6 +2,12 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Tremolo, Arpeggio, Takte kopieren (0.10.0)
+
+- **Neu:** `live_add_ornaments`, `live_copy_measures`; `docs/LIMITS.md` um Kopieren/Einfuegen und Glissando ergaenzt.
+- **Befund:** `cmd("paste")` aus dem Plugin blockiert (Dialog) oder stuerzt ab; deshalb Kopie ueber Lesen und Neuschreiben.
+- **Tests:** 2 neue Bridge-Tests, GUI-Test bestanden.
+
 ## 2026-12-09 - Stil, Seitenlayout, Notenformatierung, LIMITS.md (0.9.0)
 
 - **Neu:** `live_get_style`, `live_set_style` (alles oder nichts), `live_format_notes`; `live_read` zeigt `format`; `docs/LIMITS.md` (4.6.5-Grenzen, Pruefplan 4.7.x).

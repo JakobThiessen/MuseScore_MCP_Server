@@ -159,6 +159,7 @@ class TextAndSignatureTests(unittest.TestCase):
         self.assertEqual(live.set_style({'staffDistance': 7.5})['echo'], 'style_set')
         self.assertEqual(live.get_style(['pageWidth'])['echo'], 'style_get')
         self.assertEqual(live.format_notes(1, [{'beat': 0, 'color': '#ff0000', 'stem': 'up'}], 1, 1)['echo'], 'format')
+        self.assertEqual(live.add_ornaments(1, [{'kind': 'tremolo_16th', 'beat': 0}, {'kind': 'arpeggio_up', 'beat': 1}], 1, 1)['echo'], 'ornaments')
         self.assertEqual(live.read_selection()["echo"], "selection")
 
     def test_invalid_input_never_reaches_plugin(self):
@@ -168,8 +169,49 @@ class TextAndSignatureTests(unittest.TestCase):
                lambda: live.set_key_signature(1, 9),
                lambda: live.append_measures(0), lambda: live.delete_range(3, 2, 1, None),
                lambda: live.add_markings(1, [{"kind": "tempo", "beat": 0}], 1), lambda: live.add_markings(1, [{"kind": "bogus", "beat": 0, "text": "x"}], 1),
-               lambda: live.set_metadata({"bad key": "x"}), lambda: live.set_time_signature(1, 4, 3), lambda: live.set_repeats(1, None, None, None), lambda: live.set_repeats(1, None, True, 1), lambda: live.add_instrument('Bad Id!'), lambda: live.format_notes(1, [{'beat': 0}], 1, 1), lambda: live.format_notes(1, [{'beat': 0, 'color': 'red'}], 1, 1), lambda: live.format_notes(1, [{'beat': 0, 'head': 'star'}], 1, 1), lambda: live.get_style([]), lambda: live.get_style(['bad key']), lambda: live.set_style({'pageWidth': [1]}), lambda: live.set_style({'a;b': 1}), lambda: live.respell_notes(1, [{'beat': 0, 'spellings': ['H']}], 1, 1), lambda: live.respell_notes(1, [{'beat': 0, 'spellings': ['Cbbb']}], 1, 1), lambda: live.add_articulations(1, [{'kind': 'nope', 'beat': 0}], 1, 1), lambda: live.set_clef(1, 'violin', 1), lambda: live.write_tuplet(1, 0, 3, 2, 'eighth', [{}, {}], 1, 1), lambda: live.write_tuplet(1, 0, 3, 3, 'eighth', [{}, {}, {}], 1, 1), lambda: live.set_pitch(1, 0, [200], 1, 1)]
+               lambda: live.set_metadata({"bad key": "x"}), lambda: live.set_time_signature(1, 4, 3), lambda: live.set_repeats(1, None, None, None), lambda: live.set_repeats(1, None, True, 1), lambda: live.add_instrument('Bad Id!'), lambda: live.add_ornaments(1, [{'kind': 'trill', 'beat': 0}], 1, 1), lambda: live.format_notes(1, [{'beat': 0}], 1, 1), lambda: live.format_notes(1, [{'beat': 0, 'color': 'red'}], 1, 1), lambda: live.format_notes(1, [{'beat': 0, 'head': 'star'}], 1, 1), lambda: live.get_style([]), lambda: live.get_style(['bad key']), lambda: live.set_style({'pageWidth': [1]}), lambda: live.set_style({'a;b': 1}), lambda: live.respell_notes(1, [{'beat': 0, 'spellings': ['H']}], 1, 1), lambda: live.respell_notes(1, [{'beat': 0, 'spellings': ['Cbbb']}], 1, 1), lambda: live.add_articulations(1, [{'kind': 'nope', 'beat': 0}], 1, 1), lambda: live.set_clef(1, 'violin', 1), lambda: live.write_tuplet(1, 0, 3, 2, 'eighth', [{}, {}], 1, 1), lambda: live.write_tuplet(1, 0, 3, 3, 'eighth', [{}, {}, {}], 1, 1), lambda: live.set_pitch(1, 0, [200], 1, 1)]
         for call in bad:
             with self.assertRaises(MuseScoreError):
                 call()
         self.assertEqual(len(self.plugin.seen), before)
+
+
+class CopyMeasuresTests(unittest.TestCase):
+    def setUp(self):
+        self.bridge = live.LiveBridge(port=0)
+        live.BRIDGE, self._old = self.bridge, live.BRIDGE
+        self.bridge.start()
+        self.calls = []
+
+        def handler(command):
+            self.calls.append(command)
+            if command["op"] == "read":
+                return {"events": [{"measure": 1, "beat": 0, "type": "chord", "pitches": [60], "ticks": 720},
+                                   {"measure": 1, "beat": 1.5, "type": "chord", "pitches": [64], "ticks": 240},
+                                   {"measure": 1, "beat": 2, "type": "rest", "ticks": 960}]}
+            return {"ok": True}
+
+        self.plugin = FakePlugin(self.bridge.port, handler)
+        self.plugin.start()
+        time.sleep(0.3)
+
+    def tearDown(self):
+        self.plugin.running = False
+        time.sleep(0.2)
+        live.BRIDGE = self._old
+        self.bridge.stop()
+
+    def test_copy_rewrites_events(self):
+        result = live.copy_measures(1, 1, 3, 1, 1)
+        self.assertEqual(result["copied_measures"], 1)
+        write = [c for c in self.calls if c["op"] == "write"][0]["args"]
+        self.assertEqual(write["measure"], 3)
+        self.assertEqual([(e["duration"], e["dots"], e.get("rest", False)) for e in write["events"]], [("quarter", 1, False), ("eighth", 0, False), ("half", 0, True)])
+
+    def test_overlap_and_tuplets_rejected(self):
+        with self.assertRaises(MuseScoreError):
+            live.copy_measures(1, 2, 2, 1, 1)
+        self.calls.clear()
+        self.plugin.handler = lambda command: {"events": [{"measure": 1, "beat": 0, "type": "chord", "pitches": [60], "ticks": 160}]}
+        with self.assertRaises(MuseScoreError):
+            live.copy_measures(1, 1, 3, 1, 1)

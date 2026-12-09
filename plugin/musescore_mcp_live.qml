@@ -373,6 +373,31 @@ MuseScore {
         return { formatted: plan.length }
     }
 
+    function opOrnaments(a) {
+        if (!curScore) throw "no score open"
+        var trem = { tremolo_eighth: 0, tremolo_16th: 1, tremolo_32nd: 2, tremolo_64th: 3, tremolo_buzz: 4 }
+        var arp = { arpeggio: 0, arpeggio_up: 1, arpeggio_down: 2 }
+        var plan = []
+        for (var i = 0; i < a.items.length; i++) {
+            var it = a.items[i]
+            if (trem[it.kind] === undefined && arp[it.kind] === undefined) throw "unknown ornament " + it.kind
+            var cursor = exactCursor(a.measure, it.beat, a.staff, a.voice)
+            if (!cursor.element || cursor.element.type !== Element.CHORD) throw "no note at beat " + it.beat
+            if (arp[it.kind] !== undefined && cursor.element.notes.length < 2) throw "an arpeggio needs a chord of at least 2 notes (beat " + it.beat + ")"
+            plan.push({ tick: cursor.tick, it: it })
+        }
+        curScore.startCmd()
+        try {
+            for (var k = 0; k < plan.length; k++) {
+                var c2 = voiceCursor(a.staff, a.voice, plan[k].tick), kind = plan[k].it.kind
+                if (trem[kind] !== undefined) { var t = newElement(Element.TREMOLO_SINGLECHORD); c2.add(t); t.tremoloType = trem[kind] }
+                else { var ar = newElement(Element.ARPEGGIO); c2.add(ar); ar.arpeggioType = arp[kind] }
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { added: plan.length }
+    }
+
     function opAppend(a) {
         if (!curScore) throw "no score open"
         curScore.startCmd()
@@ -534,6 +559,7 @@ MuseScore {
         if (op === "tuplet") return opTuplet(args)
         if (op === "articulations") return opArticulations(args)
         if (op === "clef") return opClef(args)
+        if (op === "ornaments") return opOrnaments(args)
         if (op === "format") return opFormat(args)
         if (op === "style_get") return opStyleGet(args)
         if (op === "style_set") return opStyleSet(args)

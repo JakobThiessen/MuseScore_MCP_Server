@@ -17,6 +17,8 @@ dort, kommt der Wechsel in `CHANGELOG.md` und die Spalte hier wird aktualisiert.
 | `Object.keys()` auf Measure/Cursor | stuerzt ab | nicht verwenden | ungeprueft |
 | Stimme 2-4 mit direkt gesetztem Cursor | `cursor.segment` ist null, Schreiben geht ins Leere | Cursor erst in Stimme 1 positionieren (umgesetzt) | ungeprueft |
 | Segment-Spanner lesen (`spannerForward`) | liefert nichts Brauchbares | Boegen nicht pruefbar | ungeprueft |
+| Kopieren/Einfuegen (`cmd(\"copy\")`/`cmd(\"paste\")`) | Paste mit Bereichsauswahl als Ziel: Dialog "Kein Ziel fuer's Einfuegen" (blockiert MuseScore!); mit Element als Ziel: MuseScore stuerzt ab | `live_copy_measures` (liest und schreibt neu, nur Noten/Akkorde/Pausen, keine Triolen) | ungeprueft |
+| Glissando | Spanner (wie Slur), nicht versucht | von Hand | ungeprueft |
 | Wiedergabe | bewusst nie gestartet (Benutzerwunsch: kein Ton) | - | - |
 
 ## Pruefplan fuer 4.7.x (spaeter)

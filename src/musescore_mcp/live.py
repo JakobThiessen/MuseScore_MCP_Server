@@ -386,3 +386,56 @@ def format_notes(measure: int, items: list[dict], staff: int, voice: int) -> dic
         if "head" in item and item["head"] not in HEADS:
             raise MuseScoreError("invalid_arguments", f"items[{index}].head must be one of {', '.join(HEADS)}.")
     return BRIDGE.call("format", {"measure": measure, "items": items, "staff": staff, "voice": voice})
+
+
+ORNAMENTS = ("tremolo_eighth", "tremolo_16th", "tremolo_32nd", "tremolo_64th", "tremolo_buzz", "arpeggio", "arpeggio_up", "arpeggio_down")
+
+
+def add_ornaments(measure: int, items: list[dict], staff: int, voice: int) -> dict:
+    if not 1 <= len(items) <= 32:
+        raise MuseScoreError("invalid_arguments", "items must contain 1..32 entries.")
+    for index, item in enumerate(items):
+        if item.get("kind") not in ORNAMENTS:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].kind must be one of {', '.join(ORNAMENTS)}.")
+        if not isinstance(item.get("beat"), (int, float)) or not 0 <= item["beat"] < 64:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].beat must be 0..64.")
+    return BRIDGE.call("ornaments", {"measure": measure, "items": items, "staff": staff, "voice": voice})
+
+
+_QUARTERS_TO_DURATION = {4.0: ("whole", 0), 3.0: ("half", 1), 2.0: ("half", 0), 1.5: ("quarter", 1), 1.0: ("quarter", 0), 0.75: ("eighth", 1),
+                         0.5: ("eighth", 0), 0.375: ("16th", 1), 0.25: ("16th", 0), 0.125: ("32nd", 0)}
+
+
+def copy_measures(source_from: int, source_to: int, target_start: int, staff: int, voice: int) -> dict:
+    """Copy the notes, chords and rests of measures to another place by reading and rewriting them.
+
+    Not the MuseScore clipboard (its paste command crashes MuseScore 4.6.5 from plugins): lyrics, chord symbols, markings,
+    articulations and formatting are NOT copied, and tuplets are rejected.
+    """
+    if source_to < source_from:
+        raise MuseScoreError("invalid_arguments", "source_to must not be smaller than source_from.")
+    count = source_to - source_from + 1
+    if count > 64:
+        raise MuseScoreError("invalid_arguments", "Copy at most 64 measures at once.")
+    if source_from <= target_start <= source_to or (target_start <= source_from <= target_start + count - 1):
+        raise MuseScoreError("invalid_arguments", "Source and target ranges must not overlap.")
+    data = read_measures(source_from, source_to, staff, voice)
+    per_measure: dict[int, list[dict]] = {}
+    for event in data["events"]:
+        quarters = round(float(event["quarters"]), 4)
+        if quarters not in _QUARTERS_TO_DURATION:
+            raise MuseScoreError("unsupported_content", f"Measure {event['measure']} beat {event['beat']}: a note of {quarters} quarters (tuplet or unusual length) cannot be copied this way.")
+        duration, dots = _QUARTERS_TO_DURATION[quarters]
+        entry = {"duration": duration, "dots": dots}
+        if event["type"] == "rest":
+            entry["rest"] = True
+        else:
+            entry["pitches"] = list(event["names"])
+        per_measure.setdefault(event["measure"], []).append(entry)
+    written = 0
+    for offset in range(count):
+        events = per_measure.get(source_from + offset)
+        if events:
+            write_measure(target_start + offset, events, staff, voice)
+            written += 1
+    return {"copied_measures": written, "source": [source_from, source_to], "target_start": target_start, "note": "notes, chords and rests only"}

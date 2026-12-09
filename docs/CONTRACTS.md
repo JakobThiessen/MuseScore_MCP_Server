@@ -1,6 +1,6 @@
 # Vertraege Phasen 1-4 (Datei-Backend, Live-Backend, Skript-Toolset)
 
-Stand: 2026-12-09, Paket `musescore-mcp-server` 0.9.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
+Stand: 2026-12-09, Paket `musescore-mcp-server` 0.10.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
 
 ## Referenzmodell
 
@@ -56,6 +56,8 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `live_get_style` | Stilwerte lesen (Schluessel wie `pageWidth`, `staffDistance`; Seitenmasse in Zoll, Abstaende in Spatien); unbekannter Schluessel = Fehler |
 | `live_set_style` | Stilwerte setzen (alles oder nichts: unbekannte Schluessel oder abgelehnte Werte aendern nichts), liefert vorher/nachher; ein Undo-Schritt |
 | `live_format_notes` | Farbe (`#rrggbb`), Sichtbarkeit, Notenkopf (normal, cross, plus, xcircle, withx, triangle_up/down, diamond), Hals (auto/up/down), Balkung (auto/begin/middle/end/none; Balkung nicht visuell geprueft); `live_read` zeigt `format` nur bei Abweichungen |
+| `live_add_ornaments` | Einzel-Tremolo (1-4 Balken: eighth/16th/32nd/64th, buzz) und Arpeggio (arpeggio, _up, _down; mind. 2 Noten) an Noten; ganzer Aufruf wird abgelehnt, wenn ein Beat nicht passt; Strichanzahl visuell zugeordnet (1 Balken = eighth, ..., 4 = 64th, buzz = Z-Roll) |
+| `live_copy_measures` | Takte kopieren durch Lesen und Neuschreiben (nur Noten, Akkorde, Pausen; keine Texte/Artikulationen/Formatierung, keine Triolen; Ziel muss existieren, Bereiche duerfen nicht ueberlappen) |
 | `live_set_repeats` | Wiederholungszeichen an einem Takt (Start, Ende, Anzahl 2..99); Voltas nicht moeglich (Plugin-API 4.6.5 legt Spanner nicht zuverlaessig an) |
 | `live_add_instrument` | Instrument (Stimme mit Staves) am Ende hinzufuegen, ID wie `violin`; unbekannte ID wird abgelehnt und zurueckgenommen |
 | `live_delete_range` | Noten eines Taktbereichs loeschen (werden zu Pausen, Takte bleiben) |
@@ -74,7 +76,7 @@ Einrichtung: Plugin-Datei nach `Documents\MuseScore4\Plugins\musescore_mcp_live\
 
 ## Toolsets und Skript-Toolset (Phase 4, opt-in)
 
-`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 35 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
+`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 37 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
 
 | Tool (nur mit `script`) | Zweck |
 |---|---|

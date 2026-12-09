@@ -419,6 +419,35 @@ def live_format_notes(
     return _guard(live.format_notes, measure, [i.model_dump(exclude_none=True) for i in items], staff, voice)
 
 
+class OrnamentItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["tremolo_eighth", "tremolo_16th", "tremolo_32nd", "tremolo_64th", "tremolo_buzz", "arpeggio", "arpeggio_up", "arpeggio_down"]
+    beat: float = Field(ge=0, lt=64, description="Quarter notes from the measure start; must hit a note or chord (an arpeggio needs 2+ notes).")
+
+
+@mcp.tool()
+def live_add_ornaments(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    items: Annotated[list[OrnamentItem], Field(min_length=1, max_length=32)],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Add single-note tremolos (1-4 strokes or buzz roll) and arpeggios (plain, up, down) to a measure (live). One undo step; rejected as a whole if a beat has no suitable note. Glissandi are not supported (see docs/LIMITS.md)."""
+    return _guard(live.add_ornaments, measure, [i.model_dump() for i in items], staff, voice)
+
+
+@mcp.tool()
+def live_copy_measures(
+    source_from: Annotated[int, Field(ge=1, le=100000)],
+    source_to: Annotated[int, Field(ge=1, le=100000)],
+    target_start: Annotated[int, Field(ge=1, le=100000, description="First target measure; it and the following measures must exist (use live_append_measures) and are overwritten.")],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Copy the notes, chords and rests of measures to another place in the open score (live, by reading and rewriting, not the MuseScore clipboard). Lyrics, chord symbols, markings, articulations and formatting are not copied; tuplets are rejected. One undo step per measure."""
+    return _guard(live.copy_measures, source_from, source_to, target_start, staff, voice)
+
+
 @mcp.tool()
 def live_set_repeats(
     measure: Annotated[int, Field(ge=1, le=100000)],
