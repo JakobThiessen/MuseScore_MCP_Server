@@ -11,7 +11,7 @@ Getestet an zwei Benutzerscores: `Gott_ist_da.mscz` (32 Takte, 106 Noten, Quelle
 | S5 | MusicXML-Rundlauf, MSCZ-Container | **bestanden** (Noten und Takte erhalten; Layout kann abweichen) |
 | S2 | Plugin <-> Server-Verbindung auf 4.6.5 | **bestanden mit HTTP (XMLHttpRequest)**; WebSocket nicht getestet (siehe unten) |
 | S3 | Noten per Plugin schreiben | **bestanden** (Note gesetzt, ein Undo-Schritt) |
-| S4 | Plugin automatisch starten | **nicht getestet**; Start bisher per Menue (Plug-ins > ... > MCP Spike) |
+| S4 | Dauerbetrieb eines Plugins mit Befehls-Polling | **bestanden**; Start nur per Menue, **kein Autostart** |
 
 ## S1: Kommandozeile (alles headless, je ca. 1-2 s)
 
@@ -47,11 +47,11 @@ Aufbau: `spikes/plugin/mcp_spike.qml` in `Documents\MuseScore4\Plugins\mcp_spike
 
 - **S2 bestanden:** Das Plugin erreicht per `XMLHttpRequest` einen lokalen HTTP-Server (127.0.0.1:8765) und meldete `api=40605` (MuseScore-API 4.6.5) sowie den Namen der Partitur. WebSocket (`QtWebSockets`) wurde **nicht** getestet; HTTP genuegt fuer ein Polling-Modell (Plugin fragt Befehle beim Server ab).
 - **S3 bestanden:** `curScore.newCursor()`, `startCmd()`, `cursor.addNote(72)`, `endCmd()` aendert die offene Partitur sichtbar (erste Note C4 -> C5). **Ein** Strg+Z stellte den Zustand komplett wieder her (C4, Liedtext, Akkordsymbol). Befund: `addNote` am Anfang **ersetzt** die vorhandene Note statt einzufuegen.
-- **S4 offen:** Autostart ohne Klick ungeprueft. Plugins laufen nicht von allein; Kandidat ist ein `dock`/`dialog`-Plugin mit QML-`Timer`, das dauerhaft den Server abfragt (einmal pro Sitzung zu starten). Noch nicht getestet.
+- **S4 bestanden (Dauerbetrieb), kein Autostart:** `spikes/plugin/mcp_poll.qml` (`pluginType: "dock"`, QML-`Timer` 1 s) fragt `spikes/plugin/poll_srv.py` ab (Port 8766). Nach dem Start per Menue lief das Polling ueber 70 s ununterbrochen; ein Befehl `info` (Partitur-Name, Takte) und `addnote` wurden binnen 1 s ausgefuehrt, das Ergebnis ging per `/result` zurueck, die Note erschien in der GUI. Das Plugin oeffnet ein kleines schwebendes Fenster. Befunde: (1) Plugins starten **nie von allein**, der Benutzer muss das Plugin pro MuseScore-Sitzung einmal im Menue starten; (2) das Polling laeuft nach Schliessen des Fensters und sogar nach "Deaktivieren" weiter, bis MuseScore beendet wird (Timer lebt in der Instanz); (3) bei fehlendem Server schlaegt der Aufruf still fehl (try/catch), MuseScore bleibt bedienbar. Latenz 0-1 s je Befehl (Polling-Intervall).
 - Nebenwirkung: Das Plugin `MCP Spike` bleibt in Ihrer MuseScore-Installation aktiviert (Plug-ins-Seite > Deaktivieren, oder Ordner `Documents\MuseScore4\Plugins\mcp_spike` loeschen).
 
 ## Konsequenzen fuer die Phasen
 
 - **P1 kann starten:** `score_info` (`--score-meta`), `list_elements` (`--score-elements`, mit Reparatur des JSON), Export (PDF/MIDI/MusicXML/PNG), Batch.
 - **P2-Teile sind belegt:** Transponieren (`by_key`), Parts, MusicXML-Import/-Rundlauf.
-- **Bearbeiten einzelner Noten:** Live-Backend per Plugin ist machbar (S2, S3 bestanden); Architektur: Server oeffnet lokalen HTTP-Port, Plugin pollt Befehle. Offen: S4 (Dauerbetrieb/Autostart), Befehlsumfang der Plugin-API, Lizenz (L1).
+- **Bearbeiten einzelner Noten:** Live-Backend per Plugin ist machbar (S2, S3 bestanden); Architektur: Server oeffnet lokalen HTTP-Port, Plugin pollt Befehle. Offen: Autostart (nicht vorhanden), Befehlsumfang der Plugin-API (Noten setzen/loeschen, Text, Takte), Mehrfach-Partituren, Lizenz (L1).

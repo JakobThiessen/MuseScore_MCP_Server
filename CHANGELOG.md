@@ -2,9 +2,9 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
-## 2026-12-09 - Spikes S2/S3 (Live-Plugin) bestanden
+## 2026-12-09 - Spikes S2-S4 (Live-Plugin) bestanden
 
-- Plugin-Verbindung per HTTP und Note schreiben mit einem Undo-Schritt auf MuseScore 4.6.5 belegt (`spikes/plugin/mcp_spike.qml`, `docs/SPIKES.md`). S4 und WebSocket offen. Kein Servercode geaendert.
+- Plugin-Verbindung per HTTP, Note schreiben mit einem Undo-Schritt und Dauerbetrieb mit Befehls-Polling auf MuseScore 4.6.5 belegt (`spikes/plugin/`, `docs/SPIKES.md`). Kein Autostart moeglich; WebSocket ungetestet. Kein Servercode geaendert.
 
 ## 2026-12-09 - Phase 2: Datei-Backend bearbeitend (0.2.0, nicht released)
 
