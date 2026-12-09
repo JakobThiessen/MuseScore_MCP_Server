@@ -65,6 +65,8 @@ Vor dem Bau lohnt ein Blick in zwei dieser Projekte (Lizenz, Protokoll, Lernpunk
 4. S4: Kann der Server das Plugin selbst (nach-)starten oder braucht der Benutzer immer einen Klick? Gibt es einen automatischen Start (Extension-Autostart)?
 5. S5: Rundlauf MusicXML (Import/Export) und MSCZ-Lesen als Verlust-/Treuetest mit den Benutzerscores.
 
+6. L1 (Lizenz): MuseScore steht unter GPL. Der Python-Server laeuft als eigener Prozess (CLI/WebSocket) und ist MIT; **vor einer Veroeffentlichung die Lizenzhinweise von MuseScore zu Plugins/Extensions nachlesen**, weil das QML-Plugin im MuseScore-Prozess laeuft (**ungeprueft**).
+
 ## Quellen
 
 - [Command line usage (MuseScore 4 Handbuch)](https://handbook.musescore.org/appendix/command-line-usage)

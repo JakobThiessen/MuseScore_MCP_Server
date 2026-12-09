@@ -1,15 +1,62 @@
 # MuseScore MCP Server
 
-Geplant: ein MCP-Server, der einem KI-Assistenten (z. B. Claude) strukturierten Zugriff auf MuseScore Studio gibt.
+<p align="center">
+  <a href="https://paypal.me/jthiessen80"><img src="https://img.shields.io/badge/PayPal-Donate-blue?style=for-the-badge&logo=paypal" alt="PayPal"></a>
+  <a href="https://x.com/JakobThiessen"><img src="https://img.shields.io/badge/X-Follow-000000?style=for-the-badge&logo=x&logoColor=white" alt="X"></a>
+  <a href="https://www.linkedin.com/in/jakob-thie%C3%9Fen-06369038a"><img src="https://img.shields.io/badge/LinkedIn-Profile-blue?style=for-the-badge" alt="LinkedIn"></a>
+  <a href="#status"><img src="https://img.shields.io/badge/status-planning-orange?style=for-the-badge" alt="Status: planning"></a>
+  <img src="https://img.shields.io/badge/MuseScore-4.6.5%20%2F%204.7.x-1A70B8?style=for-the-badge" alt="MuseScore 4.6.5 / 4.7.x">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT license"></a>
+  <a href="#status"><img src="https://img.shields.io/badge/Windows-reference%20(planned)-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows"></a>
+</p>
+<!-- Add when applicable: release / downloads / clones / license badges (as in the FreeCAD MCP Server README) once there is a public release. Linux badge only after Linux has been tested. -->
 
-**Status (2026-12-09): Konzept- und Recherchephase, noch kein Code.**
-Lokal vorhanden: MuseScore Studio 4.6.5 (Windows). Die Recherche und der Konzeptentwurf liegen in `docs/`:
+**English** | [Deutsch](README.de.md)
 
-- [docs/RESEARCH.md](docs/RESEARCH.md): Schnittstellen (CLI, Plugin-API, Extensions, Dateiformate), bestehende MCP-Server, offene Pruefpunkte
-- [docs/CONCEPT.md](docs/CONCEPT.md): Architekturvarianten, Empfehlung (Hybrid aus Datei- und Live-Backend, Skripte nur opt-in), Phasen, offene Entscheidungen E1-E6
-- [docs/COVERAGE.md](docs/COVERAGE.md): Funktionsmatrix (105 Zeilen, Konkurrenzvergleich, Abschaetzung 110-140 Tools, theoretisch 170-200)
-- [docs/PUBLISHING.md](docs/PUBLISHING.md): Veroeffentlichung und Reichweite (Entwurf)
-- [memory.md](memory.md): Fortschritt und naechster Einstieg
-- [AGENTS.md](AGENTS.md): Projektregeln
+An MCP server that gives AI assistants (e.g. Claude) structured access to [MuseScore Studio](https://musescore.org): reading, analysing, converting **and** editing scores, with tested tools instead of free-form code.
 
-Nichts davon ist beschlossen, bis die Entscheidungen E1-E6 in `docs/CONCEPT.md` bestaetigt sind.
+## Status
+
+**Planning phase (2026-12-09): research, concept and function matrix are written, there is no server code yet.** The architecture decisions E1-E6 are confirmed (see below).
+Local reference: MuseScore Studio 4.6.5 on Windows 11. Everything marked *unverified* in the documents has not been run yet.
+
+## Goal
+
+"All-encompassing" instead of basics only: the four existing MuseScore MCP servers offer between 5 and 73 tools and each uses a single approach (file/CLI **or** live plugin).
+This project plans both in one tool layer, with a function matrix of about 105 entries (an estimated 110-140 bundled tools, up to roughly 170-200 when split finely), verified step by step.
+
+## Architecture (decided)
+
+- **Hybrid, two backends behind one tool layer:** a *file backend* (MuseScore command line, headless, reproducible: info, export, transpose, parts, conversion) first, then a *live backend* (plugin in the running MuseScore: read and edit the open score, undo) after a feasibility spike.
+- **Structured tools are the normal mode** (typed arguments, explicit references measure/beat/staff/voice, structured errors). Script execution exists only as an opt-in toolset `script`, is not part of normal operation or acceptance, and claims no sandbox.
+- **Toolsets from the start** (`core`, read, edit, layout, convert, ...) so the tool list does not overload the assistant's context. `get_capabilities` reports which backends are available.
+- Targets MuseScore **4.6.5 and 4.7.x**; MuseScore 3 is out of scope. Tools and schemas are English, project documents are German, READMEs are bilingual.
+- User files are never modified in place: work happens on copies, output is atomic.
+
+## Phases
+
+| Phase | Content |
+|---|---|
+| P0 | Feasibility spikes S1-S5 (CLI batch, plugin WebSocket, writing notes, plugin start, MusicXML round trip) |
+| P1 | File backend, read-only: capabilities, score info, elements, export |
+| P2 | File backend, editing: transpose, parts, import, batch, generation |
+| P3 | Live backend (if the spikes pass): connect, read, write notes/measures/text with undo |
+| P4 | Opt-in script toolset |
+
+## Documents
+
+- [docs/RESEARCH.md](docs/RESEARCH.md): interfaces (CLI, plugin API, extensions, file formats), existing MCP servers, open checks
+- [docs/CONCEPT.md](docs/CONCEPT.md): architecture options, recommendation, phases, decisions E1-E6
+- [docs/COVERAGE.md](docs/COVERAGE.md): function matrix (105 rows) with competitor comparison and tool-count estimate
+- [docs/PUBLISHING.md](docs/PUBLISHING.md): publication and reach (draft, nothing published)
+- [memory.md](memory.md), [AGENTS.md](AGENTS.md), [CHANGELOG.md](CHANGELOG.md): progress, project rules, history
+
+## Related projects
+
+Existing MuseScore MCP servers were only evaluated from their public descriptions (not built or tested here): [ghchen99/mcp-musescore](https://github.com/ghchen99/mcp-musescore),
+[tskovlund/mcp-score](https://github.com/tskovlund/mcp-score), [strongbeen04/musescore-mcp](https://github.com/strongbeen04/musescore-mcp), [JordanSucher/musescore-mcp](https://github.com/JordanSucher/musescore-mcp).
+The sister project is the [FreeCAD MCP Server](https://github.com/JakobThiessen/FreeCad_MCP_Server), whose working method (staged acceptance, tests over the real MCP transport) this project follows.
+
+## License
+
+[MIT](LICENSE). Implementation language: Python (MCP SDK 2.x) for the server; the optional live plugin inside MuseScore is QML/JavaScript, as MuseScore requires.

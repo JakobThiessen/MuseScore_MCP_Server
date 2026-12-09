@@ -1,6 +1,6 @@
 # Konzept (Entwurf, zur Entscheidung)
 
-Stand: 2026-12-09. Grundlage: [RESEARCH.md](RESEARCH.md). Status: **Vorschlag, nicht beschlossen.** Entscheidungen E1-E6 am Ende.
+Stand: 2026-12-09. Grundlage: [RESEARCH.md](RESEARCH.md). Status: **Entscheidungen E1-E6 am 2026-12-09 vom Benutzer bestaetigt** (jeweils wie empfohlen, E6 = (c) beides gleich wichtig); Details am Ende.
 
 ## 1. Frage: Welche Art MCP-Server?
 
@@ -59,11 +59,15 @@ Regeln (aus dem FreeCAD-Projekt uebernommen und angepasst):
 | P3 | Live-Backend (falls S2-S4 positiv): Verbinden, Partitur lesen, Noten/Takte/Text setzen mit Undo | Aenderung sichtbar in der GUI, Undo stellt Zustand her, Fehlerfaelle (kein Plugin, getrennt) strukturiert |
 | P4 | Skript-Toolset (opt-in) | Standardlauf ohne Skripte besteht; mit Flag nur ausdruecklich erreichbar; dokumentiert, keine Sandbox behauptet |
 
-## 5. Entscheidungen, die ich von Ihnen brauche
+## 5. Entscheidungen (bestaetigt am 2026-12-09)
 
 - **E1** Variante C (Hybrid, Datei zuerst) so beschliessen? (Empfehlung: ja)
 - **E2** Reihenfolge: erst Spikes P0, dann P1? (Empfehlung: ja)
 - **E3** Zielversionen: MuseScore 4.6.5 (lokal) und 4.7.x, 3.x ausgeschlossen? (Empfehlung: ja)
 - **E4** Sprache der Tools/Doku: Tools und Schemas englisch (wie FreeCAD), Projektdoku deutsch, README zweisprachig? (Empfehlung: ja)
 - **E5** Skript-Toolset: nur opt-in, Umfang spaeter? (Empfehlung: ja)
-- **E6** Was ist der Hauptnutzen fuer Sie: Noten **analysieren/konvertieren** oder Noten **komponieren/editieren**? Davon haengt ab, wie frueh P3 kommen muss.
+- **E6** Hauptnutzen: **(c) beides gleich wichtig** (Analysieren/Konvertieren und Komponieren/Editieren). Folge: Phasen wie vorgeschlagen, Live-Spikes S2-S4 mit hoher Prioritaet.
+
+- **E7** (am 2026-12-09 ergaenzt und bestaetigt): Lizenz **MIT** (wie FreeCAD-Projekt, Konkurrenz ueberwiegend MIT); Umsetzungssprache **Python** (MCP SDK 2.x, wie FreeCAD-Projekt) fuer den Server, QML/JavaScript nur fuer das optionale Live-Plugin (von MuseScore vorgegeben). Alternative TypeScript verworfen (kein Vorteil, Erfahrung aus FreeCAD nicht nutzbar).
+
+Alle Empfehlungen E1-E5 wurden uebernommen; zusaetzlich: README zweisprachig (EN/DE) mit Badges wie im FreeCAD-Projekt.

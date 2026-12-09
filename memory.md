@@ -2,6 +2,10 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-09 (spaeter) E7 Lizenz und Sprache:** MIT (`LICENSE` kopiert aus dem FreeCAD-Projekt, Copyright 2026 JakobThiessen), Python-Server (MCP SDK 2.x), QML/JS nur fuer das Live-Plugin; README-Lizenzbadge (statisch) ergaenzt. Offen: Pruefpunkt L1 (GPL von MuseScore vs. Plugin) vor Veroeffentlichung.
+
+**2026-12-09 (spaeter) Entscheidungen E1-E6 bestaetigt:** alle Empfehlungen uebernommen, E6 = (c) beides. README zweisprachig (`README.md` EN, `README.de.md` DE) mit Badges (PayPal, X, LinkedIn, Status, MuseScore-Version, Windows); Release-/Downloads-/Clones-/Lizenz-Badges erst nach erster oeffentlicher Version und LICENSE, Linux-Badge erst nach Linux-Test. Naechster Einstieg: Spikes S1 (CLI-Batch/Transponieren/Parts/Import) und S5 (MusicXML-Rundlauf) headless auf Kopien in Temp; S2-S4 (Live-Plugin) nur mit Benutzer am PC.
+
 **2026-12-09 (spaeter) Funktionsmatrix und Veroeffentlichungsentwurf:** `docs/COVERAGE.md` (105 Matrixzeilen A-L, Spalten Backend/Konkurrenz/Phase/Machbarkeit; Abschaetzung 110-140 Tools gebuendelt, theoretisch 170-200; alles Plan, nichts getestet), `docs/PUBLISHING.md` (Kanaele und Zeitpunkt, Registry-Details ungeprueft). Konkurrenz-Toolzahlen (ghchen99 73, tskovlund 23, strongbeen04 20, JordanSucher 5 aktiv) aus Docs gezaehlt, nicht aus dem Code. Weiter offen: E1-E6.
 
 **2026-12-09 Projekt angelegt, Recherche und Konzeptentwurf (keine Code-Arbeit):**
