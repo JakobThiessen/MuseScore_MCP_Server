@@ -21,39 +21,50 @@ MuseScore {
     property string coreVersion: ""
     property string note: "starting"
 
-    function fetch(path) {
+    function fetchAsync(path, done) {
         var x = new XMLHttpRequest()
-        x.open("GET", base + path, false)
-        try { x.send(); return x.status === 200 ? x.responseText : null } catch (e) { return null }
+        x.onreadystatechange = function () {
+            if (x.readyState === XMLHttpRequest.DONE) done(x.status === 200 ? x.responseText : null)
+        }
+        try { x.open("GET", base + path, true); x.send() } catch (e) { done(null) }
     }
 
     function report() {
         var x = new XMLHttpRequest()
-        x.open("POST", base + "/shim", false)
-        try { x.setRequestHeader("Content-Type", "application/json"); x.send(JSON.stringify({ version: coreVersion, note: note })) } catch (e) { }
+        try {
+            x.open("POST", base + "/shim", true)
+            x.setRequestHeader("Content-Type", "application/json")
+            x.send(JSON.stringify({ version: coreVersion, note: note }))
+        } catch (e) { }
     }
 
     property string failedVersion: ""
     property int reloads: 0
+    property bool loading: false
 
     function load() {
-        var v = fetch("/core/version")
-        if (v === null) { if (!core) note = "server not reachable"; return }
-        if ((core && v === coreVersion) || v === failedVersion) return
-        var src = fetch("/core")
-        if (src === null) { note = "core not served (start the server with MUSESCORE_MCP_DEV_RELOAD=1)"; report(); return }
-        try {
-            var fresh = Qt.createQmlObject(src, root, "mcp_core.qml")
-            if (core) core.destroy()   // only after the new code compiled: a syntax error keeps the old core running
-            core = fresh
-            coreVersion = v
-            reloads++
-            note = "core " + v.substring(0, 8) + " (reload " + reloads + ")"
-        } catch (e) {
-            failedVersion = v
-            note = "core error (old core kept): " + String(e).substring(0, 160)
-        }
-        report()
+        if (loading) return
+        loading = true
+        fetchAsync("/core/version", function (v) {
+            if (v === null) { if (!core) note = "server not reachable"; loading = false; return }
+            if ((core && v === coreVersion) || v === failedVersion) { loading = false; return }
+            fetchAsync("/core", function (src) {
+                loading = false
+                if (src === null) { note = "core not served (start the server with MUSESCORE_MCP_DEV_RELOAD=1)"; report(); return }
+                try {
+                    var fresh = Qt.createQmlObject(src, root, "mcp_core.qml")
+                    if (core) core.destroy()   // only after the new code compiled: a syntax error keeps the old core running
+                    core = fresh
+                    coreVersion = v
+                    reloads++
+                    note = "core " + v.substring(0, 8) + " (reload " + reloads + ")"
+                } catch (e) {
+                    failedVersion = v
+                    note = "core error (old core kept): " + String(e).substring(0, 160)
+                }
+                report()
+            })
+        })
     }
 
     id: root

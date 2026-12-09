@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Plugin-Haertung: asynchrone HTTP-Abfragen, Fokus-Hinweis (0.17.2)
+
+- **Fix:** Plugin und Lade-Plugin fragen den Server jetzt asynchron ab (`XMLHttpRequest` ohne `false`); bisher fror MuseScore bei fehlendem oder haengendem Server ein ('reagiert nicht', Klicks gingen verloren). Belegt in 4.7.8: ohne Server laesst sich MuseScore bedienen, mit Server verbindet das Plugin; Tie, Vorschlagsnote, Slur, Rahmen und Krebs liefen danach fehlerfrei; Hot-Reload plus Syntaxfehler (alter Kern bleibt) erneut getestet, 29 Befehle ohne Fehler. Ein haengender Poll wird nach 15 s verworfen.
+- Fehlermeldungen von `live_add_connection` (kein Tie/keine Vorschlagsnote erzeugt) nennen jetzt den Fokus-Hinweis (Reiter Partitur, Note anklicken).
+
 ## 2026-12-09 - Live-/Bildpruefung Transposition, Transformationen, Stimmen (nur Tests/Doku)
 
 - **E05 live:** Klarinette in B (`bb-clarinet`) mit klingend C4 D4 E4 F#4: `live_read.written_spelling` D E F# G#; `live_set_style concertPitch` schaltet um, `live_info.concert_pitch` folgt; im Screenshot zeigt die Klarinette im Konzerttonmodus C D E F#, sonst D E F# G#.

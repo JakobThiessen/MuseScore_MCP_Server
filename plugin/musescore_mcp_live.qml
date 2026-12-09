@@ -19,13 +19,16 @@ MuseScore {
     property string status: "waiting"
     property int ticksPerQuarter: 480
 
-    function http(method, path, body) {
+    // Asynchronous HTTP: a synchronous request would freeze MuseScore's window while the server is down or slow.
+    function httpAsync(method, path, body, done) {
         var x = new XMLHttpRequest()
-        x.open(method, base + path, false)
+        x.onreadystatechange = function () {
+            if (x.readyState === XMLHttpRequest.DONE) done(x.status === 200 ? x.responseText : null)
+        }
         try {
+            x.open(method, base + path, true)
             if (method === "POST") { x.setRequestHeader("Content-Type", "application/json"); x.send(body) } else { x.send() }
-            return x.status === 200 ? x.responseText : null
-        } catch (e) { return null }
+        } catch (e) { done(null) }
     }
 
     function durationOf(name, dots) {
@@ -455,7 +458,7 @@ MuseScore {
             curScore.selection.clear()
             var tied = 0
             for (var i = 0; i < chord.notes.length; i++) if (chord.notes[i].tieForward) tied++
-            if (tied === 0) throw "no tie was created (the next chord needs a note with the same pitch)"
+            if (tied === 0) throw "no tie was created (the next chord needs a note with the same pitch)" + " (MuseScore commands need the main window in front: click the Score tab and a note once)"
             return { kind: "tie", tied_notes: tied }
         }
         if (a.kind === "acciaccatura" || a.kind === "appoggiatura") {
@@ -465,7 +468,7 @@ MuseScore {
             curScore.selection.clear()
             var after = voiceCursor(a.staff, a.voice, tick).element
             var count = after && after.type === Element.CHORD ? after.graceNotes.length : 0
-            if (count <= before) throw "no grace note was created"
+            if (count <= before) throw "no grace note was created" + " (MuseScore commands need the main window in front: click the Score tab and a note once)"
             return { kind: a.kind, grace_notes: count }
         }
         if (a.kind === "slur") {
@@ -920,19 +923,27 @@ MuseScore {
         throw "unknown operation " + op
     }
 
+    property bool polling: false
+    property double pollingSince: 0
+
     Timer {
+        id: pollTimer
         interval: 500; running: true; repeat: true
         onTriggered: {
+            if (polling && Date.now() - pollingSince < 15000) return   // a request is still in flight
+            polling = true
+            pollingSince = Date.now()
             polls++
-            var raw = http("POST", "/poll", JSON.stringify({ api: mscoreVersion, score: curScore ? curScore.scoreName : null, polls: polls }))
-            if (raw === null) { status = "server not reachable"; interval = 5000; return }
-            interval = 500
-            status = "connected"
-            if (raw === "" || raw === "{}") return
-            var command = JSON.parse(raw), reply
-            try { reply = { id: command.id, ok: true, data: run(command.op, command.args || {}) } }
-            catch (e) { reply = { id: command.id, ok: false, error: String(e) } }
-            http("POST", "/result", JSON.stringify(reply))
+            httpAsync("POST", "/poll", JSON.stringify({ api: mscoreVersion, score: curScore ? curScore.scoreName : null, polls: polls }), function (raw) {
+                if (raw === null) { status = "server not reachable"; pollTimer.interval = 5000; polling = false; return }
+                pollTimer.interval = 500
+                status = "connected"
+                if (raw === "" || raw === "{}") { polling = false; return }
+                var command = JSON.parse(raw), reply
+                try { reply = { id: command.id, ok: true, data: run(command.op, command.args || {}) } }
+                catch (e) { reply = { id: command.id, ok: false, error: String(e) } }
+                httpAsync("POST", "/result", JSON.stringify(reply), function () { polling = false })
+            })
         }
     }
 

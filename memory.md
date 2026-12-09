@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-09 Plugin-Haertung (0.17.2):** HTTP im Plugin und im Lader asynchron (kein UI-Blockieren mehr bei fehlendem Server, belegt: Klicks gehen ohne Server durch); Poll-Wachhund 15 s; Fokus-Hinweis in den Tie/Grace-Fehlern. Nach MuseScore-Neustart muss der Lader (neue Datei) neu gestartet werden; normales Plugin braucht ebenfalls Neustart fuer die Aenderung (Hot-Reload nur ueber den Lader). Offen: Release-Frage (PyPI/GitHub Release), Langzeitbetrieb ueber Stunden.
+
 **2026-12-09 Live-/Bildpruefung E05 und Transformationen:** E05 (Klarinette in B, `concertPitch`, `written_spelling`) und die Transformations-/Stimmen-Tools sind live und im Screenshot belegt; `tests/live_transform_gui_check.py` ergaenzt (Argument: Sekunden, die der Server fuer Screenshots weiterlaeuft). Plugin-Fenster lag ueber der Partitur: per Ziehen der Titelleiste nach unten (Ziel im MuseScore-Fenster, nicht auf dem Desktop). Naechster Einstieg: Plugin-Haertung (laengeres Poll-Intervall bei Serverausfall, Fokus-Hinweis), Release-Frage.
 
 **2026-12-09 Hot-Reload-Lader getestet (0.17.1):** Lader erzeugt den neuen Kern vor dem Zerstoeren des alten (Syntaxfehler -> alter Kern bleibt, Meldung 'core error (old core kept)'). 31 Reloads + Syntaxfehler in 130 s, 100 Befehle fehlerfrei, Speicher stabil (~612 MB). Test: Skript `mon.py` (Hintergrund-Server mit `MUSESCORE_MCP_DEV_RELOAD=1`, pollt `live_status` und `live_run_script`), QML-Datei per Shell veraendert und danach aus Sicherung zurueckgesetzt. Praxis: nach MuseScore-Neustart zeigte MuseScore die Datei 'spike' statt 'live' (Sitzung), fuer Lesetests egal. Offen: Langzeitbetrieb ueber Stunden.
