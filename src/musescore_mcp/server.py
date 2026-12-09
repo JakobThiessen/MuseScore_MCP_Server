@@ -321,6 +321,54 @@ def live_insert_measures(
     return _guard(live.insert_measures, measure, count)
 
 
+class TupletEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    pitches: list[str] | None = Field(default=None, max_length=8, description="Pitches such as C4, F#5; several make a chord.")
+    rest: bool = Field(default=False, description="True for a rest.")
+
+
+@mcp.tool()
+def live_write_tuplet(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    beat: Annotated[float, Field(ge=0, lt=64, description="Quarter notes from the measure start; must hit a note or rest. Existing content there is replaced.")],
+    actual: Annotated[int, Field(ge=2, le=16, description="Number of notes in the group, e.g. 3 for a triplet.")],
+    normal: Annotated[int, Field(ge=1, le=16, description="Normal notes the group replaces, e.g. 2 for a triplet (3:2).")],
+    base: Annotated[Literal["half", "quarter", "eighth", "16th", "32nd"], Field(description="Written note value inside the group, e.g. eighth.")],
+    events: Annotated[list[TupletEvent], Field(min_length=2, max_length=16, description="Exactly `actual` notes/chords/rests.")],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Write a tuplet (triplet, quintuplet, ...) at a beat of the open score (live). Example: actual=3, normal=2, base=eighth = an eighth-note triplet filling one quarter. One undo step."""
+    return _guard(live.write_tuplet, measure, beat, actual, normal, base, [e.model_dump() for e in events], staff, voice)
+
+
+class ArticulationItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["staccato", "accent", "tenuto", "marcato", "staccatissimo", "fermata"]
+    beat: float = Field(ge=0, lt=64, description="Quarter notes from the measure start; must hit a note (a fermata may also sit on a rest).")
+
+
+@mcp.tool()
+def live_add_articulations(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    items: Annotated[list[ArticulationItem], Field(min_length=1, max_length=32)],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Add staccato, accent, tenuto, marcato, staccatissimo or fermata marks to notes of a measure (live). One undo step; the whole call is rejected if a beat has no note."""
+    return _guard(live.add_articulations, measure, [i.model_dump() for i in items], staff, voice)
+
+
+@mcp.tool()
+def live_set_clef(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    clef: Annotated[Literal["treble", "bass", "alto", "tenor", "soprano", "mezzo_soprano"], Field(description="Clef that starts at this measure.")],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+) -> dict[str, Any]:
+    """Insert a clef change at a measure (live). Notes keep their pitch. One undo step."""
+    return _guard(live.set_clef, measure, clef, staff)
+
+
 @mcp.tool()
 def live_set_repeats(
     measure: Annotated[int, Field(ge=1, le=100000)],

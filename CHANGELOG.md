@@ -2,6 +2,12 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Triolen, Artikulationen, Fermate, Schluessel (0.7.0)
+
+- **Neu:** `live_write_tuplet`, `live_add_articulations`, `live_set_clef`; `live_read` zeigt `articulations`; Skripte erhalten `SymId`, `Placement`, `Direction`, `NoteType`.
+- **Behoben (vor Auslieferung):** Triolen-Tonhoehen wurden nicht in MIDI umgerechnet.
+- **Tests:** Bridge-Tests erweitert, drei GUI-Tests bestanden, Schluessel visuell geprueft.
+
 ## 2026-12-09 - Wiederholungen, Instrumente, Lizenzpruefung (0.6.0)
 
 - **Neu:** `live_set_repeats`, `live_add_instrument` (unbekannte ID wird zurueckgenommen); `docs/LICENSES.md` (Pruefpunkt L1), Marken-Hinweis in den READMEs, SPDX-Kopf im Plugin.

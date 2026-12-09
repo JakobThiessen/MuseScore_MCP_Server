@@ -299,3 +299,40 @@ def add_instrument(instrument_id: str) -> dict:
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", instrument_id):
         raise MuseScoreError("invalid_arguments", "instrument_id must be a MuseScore instrument id such as piano, violin, flute, voice, bass-guitar.")
     return BRIDGE.call("instrument", {"instrument_id": instrument_id})
+
+
+def write_tuplet(measure: int, beat: float, actual: int, normal: int, base: str, events: list[dict], staff: int, voice: int) -> dict:
+    if base not in ("half", "quarter", "eighth", "16th", "32nd"):
+        raise MuseScoreError("invalid_arguments", "base must be half, quarter, eighth, 16th or 32nd.")
+    if not 2 <= actual <= 16 or not 1 <= normal <= 16 or actual == normal:
+        raise MuseScoreError("invalid_arguments", "actual 2..16 and normal 1..16 (e.g. 3 in the time of 2 for a triplet), not equal.")
+    if len(events) != actual:
+        raise MuseScoreError("invalid_arguments", f"events must contain exactly {actual} entries (notes or rests), got {len(events)}.")
+    payload = []
+    for index, event in enumerate(events):
+        pitches = event.get("pitches") or []
+        if event.get("rest") == bool(pitches):
+            raise MuseScoreError("invalid_arguments", f"events[{index}]: give pitches or rest=true (not both, not neither).")
+        payload.append({"rest": bool(event.get("rest")), "pitches": [pitch_to_midi(p) for p in pitches]})
+    return BRIDGE.call("tuplet", {"measure": measure, "beat": beat, "actual": actual, "normal": normal, "base": base, "events": payload, "staff": staff, "voice": voice})
+
+
+ARTICULATIONS = ("staccato", "accent", "tenuto", "marcato", "staccatissimo", "fermata")
+CLEFS = ("treble", "bass", "alto", "tenor", "soprano", "mezzo_soprano")
+
+
+def add_articulations(measure: int, items: list[dict], staff: int, voice: int) -> dict:
+    if not 1 <= len(items) <= 32:
+        raise MuseScoreError("invalid_arguments", "items must contain 1..32 entries.")
+    for index, item in enumerate(items):
+        if item.get("kind") not in ARTICULATIONS:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].kind must be one of {', '.join(ARTICULATIONS)}.")
+        if not isinstance(item.get("beat"), (int, float)) or not 0 <= item["beat"] < 64:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].beat must be 0..64.")
+    return BRIDGE.call("articulations", {"measure": measure, "items": items, "staff": staff, "voice": voice})
+
+
+def set_clef(measure: int, clef: str, staff: int) -> dict:
+    if clef not in CLEFS:
+        raise MuseScoreError("invalid_arguments", f"clef must be one of {', '.join(CLEFS)}.")
+    return BRIDGE.call("clef", {"measure": measure, "clef": clef, "staff": staff})

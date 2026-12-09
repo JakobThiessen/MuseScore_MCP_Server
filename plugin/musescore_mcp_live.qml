@@ -63,6 +63,7 @@ MuseScore {
                     for (var i = 0; i < e.notes.length; i++) pitches.push(e.notes[i].pitch)
                     var item = { measure: index, beat: (seg.tick - start) / ticksPerQuarter, type: "chord", pitches: pitches,
                                  ticks: e.duration.ticks }
+                    if (e.articulations && e.articulations.length > 0) item.articulations = e.articulations.length
                     if (e.lyrics && e.lyrics.length > 0) {
                         item.lyrics = []
                         for (var l = 0; l < e.lyrics.length; l++) item.lyrics.push({ verse: e.lyrics[l].verse + 1, text: e.lyrics[l].text })
@@ -201,6 +202,72 @@ MuseScore {
         cursor.rewindToTick(want)
         if (!cursor.segment || cursor.tick !== want || cursor.tick >= r.end) throw "no note or rest starts at measure " + measureIndex + " beat " + beat
         return cursor
+    }
+
+    function opTuplet(a) {
+        if (!curScore) throw "no score open"
+        var cursor = exactCursor(a.measure, a.beat, a.staff, a.voice)
+        var base = durationOf(a.base, 0)
+        var startTick = cursor.tick
+        curScore.startCmd()
+        try {
+            // the group occupies `normal` notes of the base value, e.g. 3 eighths in the time of 2 (a triplet) = a quarter
+            cursor.addTuplet(fraction(a.actual, a.normal), fraction(base.n * a.normal, base.d))
+            cursor.rewindToTick(startTick)
+            for (var i = 0; i < a.events.length; i++) {
+                var ev = a.events[i]
+                cursor.setDuration(base.n, base.d)
+                if (ev.rest || !ev.pitches || ev.pitches.length === 0) cursor.addRest()
+                else {
+                    cursor.addNote(ev.pitches[0], false)
+                    for (var p = 1; p < ev.pitches.length; p++) { cursor.prev(); cursor.addNote(ev.pitches[p], true) }
+                }
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { tuplet: a.actual + ":" + a.normal, notes: a.events.length }
+    }
+
+    function opArticulations(a) {
+        if (!curScore) throw "no score open"
+        var syms = { staccato: SymId.articStaccatoAbove, accent: SymId.articAccentAbove, tenuto: SymId.articTenutoAbove,
+                     marcato: SymId.articMarcatoAbove, staccatissimo: SymId.articStaccatissimoAbove, fermata: SymId.fermataAbove }
+        curScore.startCmd()
+        try {
+            for (var i = 0; i < a.items.length; i++) {
+                var it = a.items[i]
+                if (syms[it.kind] === undefined) throw "unknown articulation " + it.kind
+                var cursor = exactCursor(a.measure, it.beat, a.staff, a.voice)
+                if (it.kind === "fermata") {
+                    var f = newElement(Element.FERMATA)
+                    cursor.add(f)   // add first, then set the symbol
+                    f.symbol = syms.fermata
+                } else {
+                    if (!cursor.element || cursor.element.type !== Element.CHORD) throw "no note at beat " + it.beat + " (articulations need a note)"
+                    var art = newElement(Element.ARTICULATION)
+                    cursor.add(art)
+                    art.symbol = syms[it.kind]
+                }
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { added: a.items.length }
+    }
+
+    function opClef(a) {
+        if (!curScore) throw "no score open"
+        var types = { treble: 0, soprano: 8, mezzo_soprano: 9, alto: 10, tenor: 11, bass: 17 }
+        if (types[a.clef] === undefined) throw "unknown clef " + a.clef
+        var cursor = exactCursor(a.measure, 0, a.staff, 1)
+        curScore.startCmd()
+        try {
+            var cl = newElement(Element.CLEF)
+            cursor.add(cl)
+            cl.concertClefType = types[a.clef]
+            cl.transposingClefType = types[a.clef]
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { measure: a.measure, clef: a.clef }
     }
 
     function opAppend(a) {
@@ -346,7 +413,10 @@ MuseScore {
     // The code is the BODY of a function; it can use curScore, cmd(), Element, ... and may return a JSON-serializable value.
     // Changes must be wrapped in curScore.startCmd() ... curScore.endCmd() by the script itself.
     function runScript(scriptSource) {
-        var value = (new Function("curScore", "cmd", "Element", "mscoreVersion", "newElement", "fraction", scriptSource))(curScore, cmd, Element, mscoreVersion, newElement, fraction)
+        var value = (new Function("curScore", "cmd", "Element", "mscoreVersion", "newElement", "fraction", "SymId", "Placement", "Direction", "NoteType", scriptSource))(
+            curScore, cmd, Element, mscoreVersion, newElement, fraction,
+            typeof SymId !== "undefined" ? SymId : undefined, typeof Placement !== "undefined" ? Placement : undefined,
+            typeof Direction !== "undefined" ? Direction : undefined, typeof NoteType !== "undefined" ? NoteType : undefined)
         return { value: value === undefined ? null : value }
     }
 
@@ -358,6 +428,9 @@ MuseScore {
         if (op === "chords") return opChords(args)
         if (op === "key") return opKey(args)
         if (op === "append") return opAppend(args)
+        if (op === "tuplet") return opTuplet(args)
+        if (op === "articulations") return opArticulations(args)
+        if (op === "clef") return opClef(args)
         if (op === "delete") return opDelete(args)
         if (op === "insert") return opInsert(args)
         if (op === "repeats") return opRepeats(args)
