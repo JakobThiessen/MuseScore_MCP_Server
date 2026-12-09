@@ -102,9 +102,16 @@ def score_structure(path: str, part: int = 1) -> dict:
                 entry["number"] = measure.get("number")
             items.append(entry)
     total = len(selected.findall("measure"))
-    return {"path": str(scores.resolve_score(path)), "part": part, "measures_total": total, "measures": items,
+    transposition = None
+    for transpose in selected.iter("transpose"):
+        transposition = {"chromatic": int(_text(transpose.find("chromatic")) or 0), "diatonic": int(_text(transpose.find("diatonic")) or 0)}
+        if transpose.find("octave-change") is not None:
+            transposition["octave_change"] = int(_text(transpose.find("octave-change")))
+        break
+    entry_part = {"transposition": transposition} if transposition else {}
+    return {"path": str(scores.resolve_score(path)), "part": part, "measures_total": total, **entry_part, "measures": items,
             "summary": {"measures_with_structure": len(items), **counts},
-            "note": "Read from the MusicXML export; only features MuseScore writes to MusicXML appear."}
+            "note": "Read from the MusicXML export; only features MuseScore writes to MusicXML appear. transposition (only for transposing instruments): chromatic = semitones from written to sounding pitch, e.g. -2 for Bb clarinet."}
 
 
 def _signature(measure: ET.Element) -> tuple:

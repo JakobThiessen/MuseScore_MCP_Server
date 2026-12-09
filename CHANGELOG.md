@@ -2,6 +2,12 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Sektionen, Staff ausblenden, Transformationen, Stimmen (0.15.0)
+
+- **Neu (live):** `live_mark_sections`, `live_clear_voice`, `live_transform_measures` (Krebs, Umkehrung, Augmentation, Diminution), `live_rearrange_voices` (merge/split); `live_set_layout` `section`; `live_set_staff` `visible`; `live_info.concert_pitch`, `live_read.written_spelling`; `score_structure.transposition`.
+- **Live in MuseScore 4.7.8 geprueft** (Lese-Rueckgabe): alle neuen Tools; Darstellung im Bild **ungeprueft**.
+- **Nicht moeglich:** Instrumentenreihenfolge/Klammern (E06); Quantisieren nicht anwendbar. Neue Tests: `tests/test_transform.py`.
+
 ## 2026-12-09 - Navigation, Annotationen entfernen/verschieben, Struktur (0.14.0, MuseScore 4.7.8)
 
 - **Neu (live):** `live_add_navigation` (Segno/Coda/To Coda/Fine/D.C./D.S.), `live_remove_annotations`, `live_move_annotation`; Auf-/Abstrich und Flageolett in `live_add_articulations`; `live_read` liefert `structure`.

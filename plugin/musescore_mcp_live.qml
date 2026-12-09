@@ -50,7 +50,7 @@ MuseScore {
                          volume: ch ? ch.volume : null, pan: ch ? ch.pan : null })
         }
         return { api: mscoreVersion, score: curScore ? curScore.scoreName : null, measures: curScore ? curScore.nmeasures : 0,
-                 staves: curScore ? curScore.nstaves : 0, parts: parts }
+                 staves: curScore ? curScore.nstaves : 0, parts: parts, concert_pitch: curScore ? curScore.style.value("concertPitch") : null }
     }
 
     function opRead(a) {
@@ -85,6 +85,16 @@ MuseScore {
                     }
                     var item = { measure: index, beat: (seg.tick - start) / ticksPerQuarter, type: "chord", pitches: pitches, spelling: spell,
                                  ticks: e.duration.ticks }
+                    // transposing instruments: pitches are SOUNDING (concert) pitches; tpc2 is the written spelling
+                    var written = [], differs = false
+                    for (var wn = 0; wn < e.notes.length; wn++) {
+                        var wl = e.notes[wn].tpc2 - 14, wa = Math.floor((wl + 1) / 7), wk = "FCGDAEB".charAt(((wl + 1) % 7 + 7) % 7)
+                        var wm = wa > 0 ? (wa === 2 ? "x" : "#") : ""
+                        if (wa < 0) wm = wa === -2 ? "bb" : "b"
+                        written.push(wk + wm)
+                        if (e.notes[wn].tpc2 !== e.notes[wn].tpc1) differs = true
+                    }
+                    if (differs) item.written_spelling = written
                     var fmt = {}
                     if (e.notes.length > 0 && ("" + e.notes[0].color) !== "#000000") fmt.color = "" + e.notes[0].color
                     if (e.notes.length > 0 && !e.notes[0].visible) fmt.visible = false
@@ -429,7 +439,7 @@ MuseScore {
                 for (var j = m.elements.length - 1; j >= 0; j--) if (m.elements[j].type === Element.LAYOUT_BREAK) m.remove(m.elements[j])
                 if (a.line_break !== "none") {
                     var lb = newElement(Element.LAYOUT_BREAK)
-                    lb.layoutBreakType = a.line_break === "page" ? 0 : 1
+                    lb.layoutBreakType = a.line_break === "page" ? 0 : (a.line_break === "section" ? 2 : 1)
                     var c = voiceCursor(1, 1, m.firstSegment.tick)
                     c.add(lb)
                 }
@@ -438,7 +448,7 @@ MuseScore {
         } catch (e) { curScore.endCmd(true); throw e }
         curScore.endCmd()
         var br = "none"
-        for (var k = 0; k < m.elements.length; k++) if (m.elements[k].type === Element.LAYOUT_BREAK) br = m.elements[k].layoutBreakType === 0 ? "page" : "line"
+        for (var k = 0; k < m.elements.length; k++) if (m.elements[k].type === Element.LAYOUT_BREAK) br = m.elements[k].layoutBreakType === 0 ? "page" : (m.elements[k].layoutBreakType === 2 ? "section" : "line")
         return { measure: a.measure, break: br, stretch: m.userStretch }
     }
 
@@ -601,6 +611,33 @@ MuseScore {
         return { added: a.items.length }
     }
 
+    // Remove everything of one voice (2-4) in a measure range: notes first (they turn into rests), then the rests
+    function opClearVoice(a) {
+        if (!curScore) throw "no score open"
+        var from = measureRange(a.measure_from), to = measureRange(a.measure_to)
+        var end = to.end
+        var removed = 0
+        for (var pass = 0; pass < 2; pass++) {
+            var cursor = voiceCursor(a.staff, a.voice, from.start)
+            var els = []
+            while (cursor.segment && cursor.tick < end) {
+                var e = cursor.element
+                if (e) {
+                    if (pass === 0 && e.type === Element.CHORD) for (var k = 0; k < e.notes.length; k++) els.push(e.notes[k])
+                    if (pass === 1 && e.type === Element.REST) els.push(e)
+                }
+                cursor.next()
+            }
+            if (els.length === 0) continue
+            curScore.selection.clear()
+            for (var i = 0; i < els.length; i++) curScore.selection.select(els[i], i > 0)
+            cmd("delete")
+            curScore.selection.clear()
+            removed += els.length
+        }
+        return { removed: removed }
+    }
+
     function opMeasure(a) {
         if (!curScore) throw "no score open"
         var m = measureRange(a.measure).m
@@ -621,9 +658,10 @@ MuseScore {
         try {
             if (a.small !== undefined && a.small !== null) s.small = a.small
             if (a.color !== undefined && a.color !== null) s.color = a.color
+            if (a.visible !== undefined && a.visible !== null) s.visible = a.visible
         } catch (e) { curScore.endCmd(true); throw e }
         curScore.endCmd()
-        return { staff: a.staff, small: s.small, color: "" + s.color }
+        return { staff: a.staff, small: s.small, color: "" + s.color, visible: s.visible }
     }
 
     function opAppend(a) {
@@ -793,6 +831,7 @@ MuseScore {
         if (op === "remove_annotations") return opRemoveAnnotations(args)
         if (op === "move_annotation") return opMoveAnnotation(args)
         if (op === "navigation") return opNavigation(args)
+        if (op === "clear_voice") return opClearVoice(args)
         if (op === "layout") return opLayout(args)
         if (op === "part") return opPart(args)
         if (op === "ornaments") return opOrnaments(args)

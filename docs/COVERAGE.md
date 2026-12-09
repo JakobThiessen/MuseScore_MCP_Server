@@ -74,7 +74,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | D09 | Mehrtaktpausen, Takt-Wiederholungszeichen | L | G | P3 | ok (live, 4.6.5, GUI) (Stil `createMultiMeasureRests`) |
 | D10 | Taktbreite (Stretch) | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_layout` stretch) |
 | D11 | Doppel-/Schlussstrich, Barlinie setzen | L | T G | P3 | teilweise (Wiederholungsstriche) |
-| D12 | Songform/Sektionen markieren | L | G | P3 | ? |
+| D12 | Songform/Sektionen markieren | L | G | P3 | `live_mark_sections` (Probenziffer + optional Sektionsumbruch), `live_set_layout` `section` (4.7.8 live geprueft) |
 
 ## E. Instrumente, Staves, Parts
 
@@ -84,8 +84,8 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | E02 | Staff-Eigenschaften (Schluessel, Linien, Tab, Schlagzeug) | L | - | P3 | teilweise (Schluessel ok; Linien/Tab nicht moeglich) |
 | E03 | Stimme stumm/Solo, Instrumentenklang | L | G | P3 | teilweise (`live_set_part` volume/pan; Mute/Solo nicht moeglich) |
 | E04 | Parts (Einzelstimmen) erzeugen/exportieren | F | S G | P2 | ok (`--score-parts`) |
-| E05 | Transponierende Instrumente (Klingend/Notiert) | F+L | S | P2 | offen |
-| E06 | Instrumentenreihenfolge, Klammern | L | - | P3 | ? |
+| E05 | Transponierende Instrumente (Klingend/Notiert) | F+L | G | P2 | Live: Stil `concertPitch` (`live_set_style`), `live_info.concert_pitch`, `live_read.written_spelling`; Datei: `score_structure.transposition`. Darstellung im Bild **ungeprueft** |
+| E06 | Instrumentenreihenfolge, Klammern | L | - | P3 | nicht moeglich (4.7.8: `newElement(BRACKET_ITEM)` liefert null, keine Reihenfolge-API), siehe LIMITS.md |
 | E07 | Kopf-Info: Titel, Komponist, Text, Fussnote | F+L | G S | P2/P3 | ok live (`live_set_metadata`) |
 
 ## F. Text und Beschriftung
@@ -109,7 +109,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | G03 | Seitenformat, Raender, Skalierung | L | - | P3 | ok (live, 4.6.5, GUI) (Stil `pageWidth` u. a.) |
 | G04 | Abstaende, Zeilenhoehen, Schriftarten | L | - | P3 | ok (live, 4.6.5, GUI) (Stil-Schluessel) |
 | G05 | Rahmen (Frames) und Textblocks | L | - | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
-| G06 | Notenzeilen verbergen/anzeigen | L | - | P3 | offen |
+| G06 | Notenzeilen verbergen/anzeigen | L | G | P3 | `live_set_staff` `visible` (4.7.8 live geprueft); Darstellung im Bild **ungeprueft** |
 
 ## H. Wiedergabe und Klang
 
@@ -141,9 +141,9 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
 | J01 | Transponieren (Tonart, Intervall, Instrument, Passage) | F+L | S T | P2 | ok (`--score-transpose`, ungeprueft) |
-| J02 | Rhythmus verdoppeln/halbieren, Quantisieren | L | - | P3 | ? |
-| J03 | Umkehrung, Krebs, Retrograde | L | - | P3 | ? (Beispielplugin `new_retrograde` vorhanden) |
-| J04 | Stimmen zusammenfuehren/trennen | L | - | P3 | ? |
+| J02 | Rhythmus verdoppeln/halbieren, Quantisieren | L | G | P3 | `live_transform_measures` augment/diminish (live geprueft); Quantisieren nicht anwendbar (Notation ist bereits quantisiert) |
+| J03 | Umkehrung, Krebs, Retrograde | L | G | P3 | `live_transform_measures` retrograde/invert (live geprueft) |
+| J04 | Stimmen zusammenfuehren/trennen | L | G | P3 | `live_rearrange_voices` merge/split, `live_clear_voice` (live geprueft) |
 | J05 | Harmonie-/Akkordanalyse | F | S | P2 | ok (aus B03) |
 | J06 | Tonart-/Tonleiter-Erkennung | F | S | P2 | ok |
 | J07 | Intervall- und Stimmfuehrungs-Check | F | - | P2 | ok |

@@ -56,6 +56,11 @@ class StructureTests(unittest.TestCase):
         self.assertTrue(by_measure[2]["repeat_end"])
         self.assertEqual(by_measure[2]["repeat_times"], 3)
 
+    def test_transposition_of_part(self):
+        path = write(measure(1, note("C"), "<attributes><transpose><diatonic>-1</diatonic><chromatic>-2</chromatic></transpose></attributes>"))
+        self.assertEqual(structure.score_structure(path)["transposition"], {"chromatic": -2, "diatonic": -1})
+        self.assertNotIn("transposition", structure.score_structure(write(measure(1, note("C")))))
+
     def test_repeated_blocks_and_identical_measures(self):
         a, b, c = note("C"), note("D"), note("E")
         # A B A B C C C D(rest) -> block AB x2 at 1-4, block C x3 at 5-7

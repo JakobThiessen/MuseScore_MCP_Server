@@ -58,11 +58,15 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `live_format_notes` | Farbe (`#rrggbb`), Sichtbarkeit, Notenkopf (normal, cross, plus, xcircle, withx, triangle_up/down, diamond), Hals (auto/up/down), Balkung (auto/begin/middle/end/none; Balkung nicht visuell geprueft); `live_read` zeigt `format` nur bei Abweichungen |
 | `live_add_ornaments` | Einzel-Tremolo (1-4 Balken: eighth/16th/32nd/64th, buzz) und Arpeggio (arpeggio, _up, _down; mind. 2 Noten) an Noten; ganzer Aufruf wird abgelehnt, wenn ein Beat nicht passt; Strichanzahl visuell zugeordnet (1 Balken = eighth, ..., 4 = 64th, buzz = Z-Roll) |
 | `live_copy_measures` | Takte kopieren durch Lesen und Neuschreiben (nur Noten, Akkorde, Pausen; keine Texte/Artikulationen/Formatierung, keine Triolen; Ziel muss existieren, Bereiche duerfen nicht ueberlappen) |
-| `live_set_layout` | Zeilen-/Seitenumbruch nach einem Takt (`line`/`page`/`none` entfernt bestehende) und/oder Breitenfaktor `stretch` (0,1..4); liefert den Ist-Zustand |
+| `live_set_layout` | Zeilen-/Seitenumbruch nach einem Takt (`line`/`page`/`section`/`none` entfernt bestehende) und/oder Breitenfaktor `stretch` (0,1..4); liefert den Ist-Zustand |
 | `live_set_part` | Part ein-/ausblenden (`show`), Lautstaerke und Pan aller seiner Kanaele (0..127); stumm nur ueber `volume=0`; startet keine Wiedergabe |
 | `live_add_fingering` | Fingersatz-Text (1-8 Zeichen) an Noten, bei Akkorden waehlbar welche Note; `live_read` zeigt `fingering`; ganzer Aufruf wird abgelehnt, wenn ein Beat keine Note hat |
 | `live_set_measure` | Taktnummerierung: `number_offset` und `exclude_from_count` (Auftakt) |
-| `live_set_staff` | Staff klein (Cue/Ossia) und Linienfarbe; Mehrtaktpausen/leere Systeme ausblenden/Taktnummern sind Stil (`live_set_style`: `createMultiMeasureRests`, `hideEmptyStaves`, `showMeasureNumber`, `measureNumberInterval`; Schluessel per GUI geprueft) |
+| `live_mark_sections` | Probenziffern mit Namen auf Takt 1 der Sektionen, optional Sektionsumbruch |
+| `live_clear_voice` | Stimme 2-4 in einem Taktbereich leeren (Noten, dann Pausen) |
+| `live_transform_measures` | Krebs, Umkehrung (um Achse/ersten Ton), Augmentation (x2), Diminution (/2) per Lesen und Neuschreiben; keine Triolen, keine taktueberschreitenden Ereignisse |
+| `live_rearrange_voices` | Stimmen zusammenfuehren (gleicher Rhythmus) oder Akkorde in zwei Stimmen trennen |
+| `live_set_staff` | Staff klein (Cue/Ossia), Linienfarbe und `visible` (ein-/ausblenden); Mehrtaktpausen/leere Systeme ausblenden/Taktnummern sind Stil (`live_set_style`: `createMultiMeasureRests`, `hideEmptyStaves`, `showMeasureNumber`, `measureNumberInterval`; Schluessel per GUI geprueft) |
 | `live_add_navigation` | Segno, Coda, 'To Coda', Fine, Codetta und Sprungtexte D.C./D.S. (`dc`, `dc_al_fine`, `dc_al_coda`, `ds`, `ds_al_fine`, `ds_al_coda`) am Taktanfang; Marker = `Element.MARKER` (`markerType` 0 segno, 1 varsegno, 2 coda, 3 varcoda, 4 codetta, 5 fine, 6 to_coda), Sprung = `Element.JUMP` mit `text/jumpTo/playUntil/continueAt`; Darstellung in 4.7.8 geprueft |
 | `live_remove_annotations` | Entfernt Akkordsymbole, Dynamik, Tempo-/Staff-/Systemtext, Probenziffern (je Takt/Staff, optional Beat) per Auswahl + `cmd('delete')` (ein Undo-Schritt je Marke) und Marker/Sprung per `measure.remove(element)`; liefert die entfernten Marken |
 | `live_move_annotation` | Verschiebt eine Marke (loescht und legt mit gleichem Text neu an; Tempo behaelt den Wert); Ziel wird vorher geprueft, mehrdeutige Quelle wird abgelehnt |

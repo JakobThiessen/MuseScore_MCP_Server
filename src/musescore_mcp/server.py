@@ -423,6 +423,59 @@ def live_move_annotation(
     return _guard(live.move_annotation, measure, beat, kind, to_measure, to_beat, staff)
 
 
+class SectionItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    measure: int = Field(ge=1, le=100000, description="First measure of the section.")
+    name: str = Field(min_length=1, max_length=40, description="Section name shown as rehearsal mark, e.g. Intro, Verse, Chorus.")
+    section_break: bool = Field(default=False, description="Also set a section break after the previous measure.")
+
+
+@mcp.tool()
+def live_mark_sections(items: Annotated[list[SectionItem], Field(min_length=1, max_length=32)]) -> dict[str, Any]:
+    """Mark the song form of the open score (live): a rehearsal mark with the section name at the start of each section and, optionally, a section break before it. One undo step per mark."""
+    return _guard(live.mark_sections, [i.model_dump() for i in items])
+
+
+@mcp.tool()
+def live_clear_voice(
+    measure_from: Annotated[int, Field(ge=1, le=100000)],
+    measure_to: Annotated[int, Field(ge=1, le=100000)],
+    voice: Annotated[int, Field(ge=2, le=4, description="Voice 2-4 (voice 1 always keeps its rests).")],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+) -> dict[str, Any]:
+    """Remove all notes and rests of one voice (2-4) in a measure range (live; selection + delete, two undo steps)."""
+    return _guard(live.clear_voice, measure_from, measure_to, staff, voice)
+
+
+@mcp.tool()
+def live_transform_measures(
+    measure_from: Annotated[int, Field(ge=1, le=100000)],
+    measure_to: Annotated[int, Field(ge=1, le=100000)],
+    operation: Annotated[Literal["retrograde", "invert", "augment", "diminish"], Field(description="retrograde = play backwards (equal complete measures), invert = mirror the pitches around an axis, augment = all lengths x2, diminish = all lengths x0.5.")],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+    axis: Annotated[str | None, Field(description="invert only: axis pitch such as D4; default = the first note of the range.")] = None,
+    target_start: Annotated[int | None, Field(ge=1, le=100000, description="First measure to write the result to (default: in place). Existing content there is replaced; measures are appended if needed.")] = None,
+) -> dict[str, Any]:
+    """Transform a range of the open score (live) by reading and rewriting its notes, chords and rests: retrograde, inversion, augmentation or diminution (rhythm x2 or x0.5, re-barred into measures of the source length).
+
+    Only notes, chords and rests: lyrics, chord symbols, markings, articulations and formatting are not carried over; tuplets and events that would cross a barline (needs ties) are rejected before anything is written. Quantizing is not offered (notation is already quantized). One undo step per measure."""
+    return _guard(live.transform_measures, measure_from, measure_to, operation, staff, voice, axis, target_start)
+
+
+@mcp.tool()
+def live_rearrange_voices(
+    measure_from: Annotated[int, Field(ge=1, le=100000)],
+    measure_to: Annotated[int, Field(ge=1, le=100000)],
+    mode: Annotated[Literal["merge", "split"], Field(description="merge = notes of other_voice become chord notes of voice (same rhythm required), other_voice is emptied; split = the lowest notes of the chords of voice move to other_voice.")],
+    voice: Annotated[int, Field(ge=1, le=4, description="The main voice.")] = 1,
+    other_voice: Annotated[int, Field(ge=2, le=4)] = 2,
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+) -> dict[str, Any]:
+    """Merge two voices into chords or split chords into two voices in the open score (live), by reading and rewriting notes. Notes only (no lyrics/markings); tuplets are rejected. Undo steps: one per measure written plus the clearing of the emptied voice."""
+    return _guard(live.rearrange_voices, measure_from, measure_to, staff, mode, voice, other_voice)
+
+
 @mcp.tool()
 def live_set_clef(
     measure: Annotated[int, Field(ge=1, le=100000)],
@@ -515,10 +568,10 @@ def live_copy_measures(
 @mcp.tool()
 def live_set_layout(
     measure: Annotated[int, Field(ge=1, le=100000)],
-    line_break: Annotated[Literal["none", "line", "page"] | None, Field(description="Break after this measure: line (system break), page, or none to remove existing breaks.")] = None,
+    line_break: Annotated[Literal["none", "line", "page", "section"] | None, Field(description="Break after this measure: line (system break), page, section (section break), or none to remove existing breaks.")] = None,
     stretch: Annotated[float | None, Field(ge=0.1, le=4, description="Relative width of this measure (1 = automatic).")] = None,
 ) -> dict[str, Any]:
-    """Set a line/page break and/or the width stretch of a measure in the open score (live). One undo step. Frames/text blocks are not supported (see docs/LIMITS.md)."""
+    """Set a line/page/section break and/or the width stretch of a measure in the open score (live). One undo step. Frames/text blocks are not supported (see docs/LIMITS.md)."""
     return _guard(live.set_layout, measure, line_break, stretch)
 
 
@@ -566,9 +619,10 @@ def live_set_staff(
     staff: Annotated[int, Field(ge=1, le=64)],
     small: Annotated[bool | None, Field(description="Show the staff in small size (cue / ossia).")] = None,
     color: Annotated[str | None, Field(pattern=r"^#[0-9a-fA-F]{6}$", description="Staff line color, e.g. #336699.")] = None,
+    visible: Annotated[bool | None, Field(description="Show or hide this staff in the score (not the whole part: see live_set_part).")] = None,
 ) -> dict[str, Any]:
-    """Change staff properties (small size, line color) in the open score (live). One undo step. Line count, tablature and hiding a staff are not available through the plugin API (see docs/LIMITS.md); multi-measure rests and hiding empty staves are style settings (live_set_style)."""
-    return _guard(live.set_staff, staff, small, color)
+    """Change staff properties (small size, line color, visibility) in the open score (live). One undo step. Line count and tablature are not available through the plugin API (see docs/LIMITS.md); multi-measure rests and hiding empty staves are style settings (live_set_style)."""
+    return _guard(live.set_staff, staff, small, color, visible)
 
 
 @mcp.tool()

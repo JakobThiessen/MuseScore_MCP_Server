@@ -24,7 +24,8 @@ dort, kommt der Wechsel in `CHANGELOG.md` und die Spalte hier wird aktualisiert.
 | Part-Namen aendern | `longName`/`shortName` schreibgeschuetzt | von Hand | ungeprueft |
 | Rahmen (VBox/HBox/TBox), Textblock | kein API-Weg gefunden (`insertMeasure` fehlt; Einfuegen per Befehl nicht versucht wegen Absturzrisiko) | von Hand | ungeprueft |
 | `Measure.lineBreak`/`pageBreak`-Eigenschaften | nicht echt (JS-Wrapper nimmt Zuweisungen an, MuseScore ignoriert sie) | Layout-Break-Element (`live_set_layout`) | ungeprueft |
-| Staff-Linienzahl, Tabulatur, Staff ausblenden | `Staff.lines()` braucht ein Fraction-Argument und ist nur lesend, `show` schreibgeschuetzt, kein Setter fuer den Stafftyp | von Hand | ungeprueft |
+| Instrumentenreihenfolge, Klammern | in 4.7.8: `newElement(BRACKET_ITEM)` liefert null, keine Reihenfolge-API | von Hand | in 4.7.8 nicht moeglich |
+| Staff-Linienzahl, Tabulatur, Staff ausblenden | `Staff.lines()` braucht ein Fraction-Argument und ist nur lesend, `show` schreibgeschuetzt, kein Setter fuer den Stafftyp (4.7.8: `Staff.visible` ist schreibbar, siehe `live_set_staff`) | von Hand | Ausblenden in 4.7.8 moeglich, Rest ungeprueft |
 | Gitarrengriffbilder (FRET_DIAGRAM) | Element anlegbar, aber Punkte/Barre/Saiten nicht setzbar (`setDot` fehlt) | von Hand | ungeprueft |
 | Takte loeschen | in 4.7.8: `cmd('time-delete')` und vier weitere Befehlsnamen mit Bereichsauswahl ohne Wirkung (Taktzahl bleibt); keine Lösch-Funktion am Score-Objekt (`removeMeasures` o. ae. fehlen) | Inhalt leeren (`live_delete_range`), von Hand loeschen | in 4.7.8 nicht moeglich (4.6.5 nicht erneut geprueft) |
 | Hairpins (Crescendo/Decrescendo-Gabeln) | in 4.7.8: `cmd('add-hairpin')` ohne Wirkung, `cursor.add(newElement(HAIRPIN))` (auch mit `spannerTicks`) erzeugt nichts Sichtbares, kein Absturz | Dynamikzeichen (`live_add_markings`), Text 'cresc.' als Staff-Text | in 4.7.8 nicht moeglich |

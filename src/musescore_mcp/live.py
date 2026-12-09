@@ -444,8 +444,8 @@ def copy_measures(source_from: int, source_to: int, target_start: int, staff: in
 def set_layout(measure: int, line_break: str | None, stretch: float | None) -> dict:
     if line_break is None and stretch is None:
         raise MuseScoreError("invalid_arguments", "Give line_break and/or stretch.")
-    if line_break not in (None, "none", "line", "page"):
-        raise MuseScoreError("invalid_arguments", "line_break must be none, line or page.")
+    if line_break not in (None, "none", "line", "page", "section"):
+        raise MuseScoreError("invalid_arguments", "line_break must be none, line, page or section.")
     if stretch is not None and not 0.1 <= stretch <= 4:
         raise MuseScoreError("invalid_arguments", "stretch must be 0.1..4 (1 = normal width).")
     return BRIDGE.call("layout", {"measure": measure, "line_break": line_break, "stretch": stretch})
@@ -481,13 +481,13 @@ def set_measure(measure: int, number_offset: int | None, exclude_from_count: boo
     return BRIDGE.call("measure", {"measure": measure, "number_offset": number_offset, "exclude_from_count": exclude_from_count})
 
 
-def set_staff(staff: int, small: bool | None, color: str | None) -> dict:
+def set_staff(staff: int, small: bool | None, color: str | None, visible: bool | None = None) -> dict:
     import re
-    if small is None and color is None:
-        raise MuseScoreError("invalid_arguments", "Give small and/or color.")
+    if small is None and color is None and visible is None:
+        raise MuseScoreError("invalid_arguments", "Give small, color and/or visible.")
     if color is not None and not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
         raise MuseScoreError("invalid_arguments", "color must look like #336699.")
-    return BRIDGE.call("staff", {"staff": staff, "small": small, "color": color})
+    return BRIDGE.call("staff", {"staff": staff, "small": small, "color": color, "visible": visible})
 
 
 ANNOTATION_KINDS = ("chord_symbol", "dynamic", "tempo", "staff_text", "system_text", "rehearsal_mark")
@@ -523,3 +523,217 @@ def add_navigation(items: list[dict]) -> dict:
         if item.get("kind") not in NAVIGATION_KINDS:
             raise MuseScoreError("invalid_arguments", f"items[{index}].kind must be one of {', '.join(NAVIGATION_KINDS)}.")
     return BRIDGE.call("navigation", {"items": items})
+
+
+def mark_sections(items: list[dict]) -> dict:
+    """Song form: a rehearsal mark with the section name at the start of each section, optionally a section break before it."""
+    if not 1 <= len(items) <= 32:
+        raise MuseScoreError("invalid_arguments", "items must contain 1..32 entries.")
+    for index, item in enumerate(items):
+        if not isinstance(item.get("name"), str) or not 1 <= len(item["name"]) <= 40:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].name must be 1..40 characters.")
+        if item.get("section_break") and item.get("measure", 0) < 2:
+            raise MuseScoreError("invalid_arguments", f"items[{index}]: a section break needs a previous measure (measure >= 2).")
+    done = []
+    for item in items:
+        add_markings(item["measure"], [{"kind": "rehearsal_mark", "beat": 0, "text": item["name"]}], 1)
+        if item.get("section_break"):
+            set_layout(item["measure"] - 1, "section", None)
+        done.append({"measure": item["measure"], "name": item["name"], "section_break": bool(item.get("section_break"))})
+    return {"sections": done}
+
+
+def clear_voice(measure_from: int, measure_to: int, staff: int, voice: int) -> dict:
+    if not 2 <= voice <= 4:
+        raise MuseScoreError("invalid_arguments", "Only voices 2-4 can be cleared (voice 1 always keeps its rests; use live_delete_range).")
+    if measure_to < measure_from:
+        raise MuseScoreError("invalid_arguments", "measure_to must not be smaller than measure_from.")
+    return BRIDGE.call("clear_voice", {"measure_from": measure_from, "measure_to": measure_to, "staff": staff, "voice": voice})
+
+
+# ---- transformations done by reading and rewriting (J02-J04) ----
+
+def _piece_events(quarters: float) -> list[tuple[str, int]]:
+    """Split a length into writable note values, longest first (e.g. 2.5 -> half + eighth)."""
+    pieces, remaining = [], round(quarters, 4)
+    while remaining > 0.0001:
+        for value in sorted(_QUARTERS_TO_DURATION, reverse=True):
+            if value <= remaining + 0.0001:
+                pieces.append(_QUARTERS_TO_DURATION[value])
+                remaining = round(remaining - value, 4)
+                break
+        else:
+            raise MuseScoreError("unsupported_content", f"A gap of {quarters} quarters cannot be filled with rests.")
+    return pieces
+
+
+def _measure_events(data: dict) -> dict[int, list[dict]]:
+    """Group read events by measure; reject lengths that are not plain note values (tuplets)."""
+    grouped: dict[int, list[dict]] = {}
+    for event in data["events"]:
+        quarters = round(float(event["quarters"]), 4)
+        if quarters not in _QUARTERS_TO_DURATION:
+            raise MuseScoreError("unsupported_content", f"Measure {event['measure']} beat {event['beat']}: a note of {quarters} quarters (tuplet or unusual length) is not supported here.")
+        grouped.setdefault(event["measure"], []).append({"beat": float(event["beat"]), "quarters": quarters, "rest": event["type"] == "rest",
+                                                         "pitches": list(event.get("pitches", []))})
+    return grouped
+
+
+def _writable(events: list[dict], with_trailing: float = 0.0) -> list[dict]:
+    """Events -> write_measure payload (pitches as names); gaps between events (empty stretches of voices 2-4) become rests."""
+    out, position = [], 0.0
+    def rests(length):
+        for duration, dots in _piece_events(length):
+            out.append({"duration": duration, "dots": dots, "rest": True})
+    for event in events:
+        if event["beat"] - position > 0.0001:
+            rests(event["beat"] - position)
+        duration, dots = _QUARTERS_TO_DURATION[event["quarters"]]
+        entry = {"duration": duration, "dots": dots}
+        if event["rest"] or not event["pitches"]:
+            entry["rest"] = True
+        else:
+            entry["pitches"] = [midi_to_name(p) for p in event["pitches"]]
+        out.append(entry)
+        position = event["beat"] + event["quarters"]
+    if with_trailing - position > 0.0001:
+        rests(with_trailing - position)
+    return out
+
+
+def _write_all(measure: int, events: list[dict], staff: int, voice: int, capacity: float | None = None) -> None:
+    write_measure(measure, _writable(events, capacity or 0.0), staff, voice)
+
+
+def transform_measures(measure_from: int, measure_to: int, operation: str, staff: int, voice: int, axis: str | None, target_start: int | None) -> dict:
+    """Retrograde, inversion, augmentation (x2) or diminution (/2) of a range, by reading and rewriting notes, chords and rests."""
+    if operation not in ("retrograde", "invert", "augment", "diminish"):
+        raise MuseScoreError("invalid_arguments", "operation must be retrograde, invert, augment or diminish.")
+    if measure_to < measure_from or measure_to - measure_from + 1 > 64:
+        raise MuseScoreError("invalid_arguments", "measure_to must be >= measure_from and the range at most 64 measures.")
+    if axis is not None and operation != "invert":
+        raise MuseScoreError("invalid_arguments", "axis applies to invert only.")
+    axis_value = pitch_to_midi(axis) if axis is not None else None
+    target = target_start if target_start is not None else measure_from
+    data = read_measures(measure_from, measure_to, staff, voice)
+    grouped = _measure_events(data)
+    numbers = list(range(measure_from, measure_to + 1))
+    lengths = {n: round(sum(e["quarters"] for e in grouped.get(n, [])), 4) for n in numbers}
+    full = {n: lengths[n] for n in numbers if lengths[n] > 0}
+    if not full:
+        raise MuseScoreError("invalid_arguments", "The range contains no notes or rests in this voice.")
+    if operation == "retrograde":
+        if len(set(full.values())) > 1 or len(full) != len(numbers):
+            raise MuseScoreError("unsupported_content", "Retrograde needs complete measures of equal length in the whole range.")
+        plan = {}
+        for index, n in enumerate(numbers):
+            mirrored = grouped[numbers[-1 - index]]
+            position, reversed_events = 0.0, []
+            for event in reversed(mirrored):
+                reversed_events.append({**event, "beat": position})
+                position += event["quarters"]
+            plan[target + index] = reversed_events
+        capacity = list(full.values())[0]
+        for n, events in plan.items():
+            _write_all(n, events, staff, voice, capacity)
+        return {"operation": operation, "measures": [target, target + len(numbers) - 1]}
+    if operation == "invert":
+        pitched = [p for n in numbers for e in grouped.get(n, []) if not e["rest"] for p in e["pitches"]]
+        if not pitched:
+            raise MuseScoreError("invalid_arguments", "No notes to invert.")
+        center = axis_value if axis_value is not None else pitched[0]
+        for n in numbers:
+            events = []
+            for event in grouped.get(n, []):
+                moved = [2 * center - p for p in event["pitches"]]
+                if any(not 0 <= p <= 127 for p in moved):
+                    raise MuseScoreError("unsupported_content", f"Measure {n}: the inversion leaves the pitch range 0..127.")
+                events.append({**event, "pitches": moved})
+            _write_all(target + n - measure_from, events, staff, voice, full.get(n))
+        return {"operation": operation, "axis": midi_to_name(center), "measures": [target, target + len(numbers) - 1]}
+    # augment / diminish: stream of events, re-chunked into measures of the source length
+    factor = 2.0 if operation == "augment" else 0.5
+    capacity = list(full.values())[0]
+    if len(set(full.values())) > 1:
+        raise MuseScoreError("unsupported_content", f"{operation} needs measures of equal length in the range.")
+    stream = []
+    for n in numbers:
+        for event in grouped.get(n, []):
+            q = round(event["quarters"] * factor, 4)
+            if q not in _QUARTERS_TO_DURATION:
+                raise MuseScoreError("unsupported_content", f"Measure {n} beat {event['beat']}: the new length {q} quarters is not a plain note value.")
+            stream.append({**event, "quarters": q})
+    chunks, current, position = [], [], 0.0
+    for event in stream:
+        if position + event["quarters"] > capacity + 0.0001:
+            raise MuseScoreError("unsupported_content", f"A {event['quarters']}-quarter event would cross a barline (ties are not supported); try a different range.")
+        current.append({**event, "beat": position})
+        position = round(position + event["quarters"], 4)
+        if position >= capacity - 0.0001:
+            chunks.append(current)
+            current, position = [], 0.0
+    if current:
+        chunks.append(current)
+    needed = target + len(chunks) - 1
+    have = BRIDGE.call("info")["measures"]
+    if needed > have:
+        append_measures(needed - have)
+    for index, events in enumerate(chunks):
+        _write_all(target + index, events, staff, voice, capacity)
+    result = {"operation": operation, "measures": [target, needed]}
+    if needed < measure_to and target <= measure_from:
+        result["note"] = f"measures {needed + 1}-{measure_to} still hold the old content"
+    return result
+
+
+def rearrange_voices(measure_from: int, measure_to: int, staff: int, mode: str, voice: int, other_voice: int) -> dict:
+    """merge: notes of ``other_voice`` become chord notes of ``voice`` (same rhythm required); split: the lower notes of ``voice`` chords move to ``other_voice``."""
+    if mode not in ("merge", "split"):
+        raise MuseScoreError("invalid_arguments", "mode must be merge or split.")
+    if voice == other_voice:
+        raise MuseScoreError("invalid_arguments", "voice and other_voice must differ.")
+    if measure_to < measure_from or measure_to - measure_from + 1 > 64:
+        raise MuseScoreError("invalid_arguments", "measure_to must be >= measure_from and the range at most 64 measures.")
+    main = _measure_events(read_measures(measure_from, measure_to, staff, voice))
+    other = _measure_events(read_measures(measure_from, measure_to, staff, other_voice))
+    numbers = range(measure_from, measure_to + 1)
+    capacity = {n: round(sum(e["quarters"] for e in main.get(n, [])), 4) for n in numbers}
+    if mode == "merge":
+        if other_voice == 1:
+            raise MuseScoreError("invalid_arguments", "other_voice must be 2-4 for merge (it is emptied afterwards).")
+        merged = {}
+        for n in numbers:
+            events = [dict(e) for e in main.get(n, [])]
+            for add in other.get(n, []):
+                if add["rest"]:
+                    continue
+                match = next((e for e in events if abs(e["beat"] - add["beat"]) < 0.0001 and abs(e["quarters"] - add["quarters"]) < 0.0001), None)
+                if match is None:
+                    raise MuseScoreError("unsupported_content", f"Measure {n} beat {add['beat']}: voice {voice} has no note or rest of the same length at that beat; the rhythms differ.")
+                match["pitches"] = sorted(set(match["pitches"] + add["pitches"])) if not match["rest"] else list(add["pitches"])
+                match["rest"] = False
+            merged[n] = events
+        for n, events in merged.items():
+            if events:
+                _write_all(n, events, staff, voice, capacity[n] or None)
+        clear_voice(measure_from, measure_to, staff, other_voice)
+        return {"mode": mode, "measures": [measure_from, measure_to]}
+    if other_voice == 1:
+        raise MuseScoreError("invalid_arguments", "other_voice must be 2-4 for split.")
+    lower, upper = {}, {}
+    for n in numbers:
+        hi, lo = [], []
+        for e in main.get(n, []):
+            if e["rest"] or len(e["pitches"]) < 2:
+                hi.append(e)
+                lo.append({**e, "rest": True, "pitches": []})
+            else:
+                ordered = sorted(e["pitches"])
+                hi.append({**e, "pitches": [ordered[-1]]})
+                lo.append({**e, "pitches": ordered[:-1]})
+        upper[n], lower[n] = hi, lo
+    for n in numbers:
+        if main.get(n) and any(not e["rest"] and e["pitches"] for e in lower[n]):
+            _write_all(n, upper[n], staff, voice, capacity[n])
+            _write_all(n, lower[n], staff, other_voice, capacity[n])
+    return {"mode": mode, "measures": [measure_from, measure_to]}
