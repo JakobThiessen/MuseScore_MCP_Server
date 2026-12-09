@@ -1,0 +1,197 @@
+# Funktionsmatrix (Entwurf)
+
+Stand: 2026-12-09. Zweck: Umfang festlegen, bevor Code entsteht. Quellen: [RESEARCH.md](RESEARCH.md), Tool-Listen der vier bestehenden Server (aus deren Docs gezaehlt, nicht aus dem Code) und die MuseScore-Schnittstellen (CLI, Plugin-API 3.x/4.x).
+**Alle Zeilen sind Plan, nichts ist umgesetzt oder getestet.**
+
+Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = bei bestehenden Servern vorhanden (G ghchen99, T tskovlund, S strongbeen04, J JordanSucher); **P** = Zielphase aus [CONCEPT.md](CONCEPT.md) (P1 Datei lesend, P2 Datei aendernd, P3 Live, P4 Skript);
+**Machb.** = Machbarkeit nach heutigem Wissen: ok (belegt oder sehr wahrscheinlich), ? (Spike noetig), x (voraussichtlich nicht moeglich).
+
+## A. Verbindung, Faehigkeiten, Sicherheit
+
+| ID | Funktion | Bk | Konk. | P | Machb. |
+|---|---|---|---|---|---|
+| A01 | `get_capabilities`: MuseScore-Version/Pfad, Backends, Plugin verbunden, Toolsets | F+L | - | P1 | ok |
+| A02 | Live-Verbindung herstellen/trennen/pruefen (ping) | L | G T J | P3 | ? |
+| A03 | Plugin installieren/aktualisieren/Status pruefen | L | - | P3 | ? |
+| A04 | Konfiguration (Pfade, Timeouts, Temp-Ordner) anzeigen | F | S | P1 | ok |
+| A05 | Arbeitskopie-Verwaltung (Original nie veraendern, atomare Ausgabe) | F | - | P1 | ok |
+| A06 | Fehler-/Warnformat vereinheitlicht | F+L | - | P1 | ok |
+
+## B. Lesen und Auswerten
+
+| ID | Funktion | Bk | Konk. | P | Machb. |
+|---|---|---|---|---|---|
+| B01 | Score-Metadaten (Titel, Komponist, Takte, Dauer, Quellversion, Seiten) | F | S | P1 | ok (`--score-meta`) |
+| B02 | Teile/Instrumente/Staves auflisten | F | S | P1 | ok |
+| B03 | Elemente auflisten (Noten, Taktstriche, ...) mit Takt/Beat/Staff/Voice | F | - | P1 | ok (`--score-elements`) |
+| B04 | Passage/Taktbereich strukturiert lesen | F+L | T G J | P1/P3 | ok |
+| B05 | Einzelnen Takt lesen | F+L | T | P1 | ok |
+| B06 | Aktuelle Auswahl lesen | L | T G | P3 | ? |
+| B07 | Tonart-/Taktart-/Tempoverlauf lesen | F | - | P1 | ? |
+| B08 | Texte, Dynamik, Artikulation, Liedtext lesen | F+L | - | P1 | ? |
+| B09 | Akkordsymbole lesen | F+L | - | P1 | ? |
+| B10 | Stilparameter lesen | F+L | G | P1 | ? |
+| B11 | Partitur-Struktur (Wiederholungen, Voltas, Marken, Songform) | F | G | P1 | ? |
+| B12 | Elemente suchen (Filter: Typ, Tonhoehe, Takt, Staff, Stimme) | F | G | P1 | ok |
+| B13 | Tonumfang, Statistik, Notenwerte-Verteilung | F | - | P1 | ok (aus B03) |
+| B14 | Validierung (Taktlaenge, fehlende Pausen, Doppelungen) | F | - | P2 | ok |
+
+## C. Noten, Pausen, Akkorde
+
+| ID | Funktion | Bk | Konk. | P | Machb. |
+|---|---|---|---|---|---|
+| C01 | Note einfuegen (Takt/Beat/Staff/Voice, Tonhoehe, Dauer) | L | G T J | P3 | ? |
+| C02 | Akkord einfuegen | L | G | P3 | ? |
+| C03 | Pause einfuegen | L | G J | P3 | ? |
+| C04 | Triole/N-Tole | L | G J | P3 | ? |
+| C05 | Haltebogen (Tie) | L | G | P3 | ? |
+| C06 | Bindebogen (Slur), Phrasierung | L | - | P3 | ? |
+| C07 | Vorschlag/Nachschlag (Grace Notes) | L | - | P3 | ? |
+| C08 | Tonhoehe/Dauer einer vorhandenen Note aendern | L | - | P3 | ? |
+| C09 | Noten/Bereich loeschen | L | G T J | P3 | ? |
+| C10 | Stimmen (Voices) setzen/verschieben | L | - | P3 | ? |
+| C11 | Balkung, Notenhaelse-Richtung | L | G | P3 | ? |
+| C12 | Vorzeichen/Enharmonik | L | - | P3 | ? |
+| C13 | Artikulationen, Ornamente, Fermate | L | G | P3 | ? |
+| C14 | Tremolo, Arpeggio, Glissando | L | - | P3 | ? |
+| C15 | Notenkopf-Typ, Farbe, Sichtbarkeit | L | G | P3 | ? |
+| C16 | Ghost Notes (Schlagzeug) | L | G | P3 | ? |
+| C17 | Bereich kopieren/einfuegen/duplizieren | L | - | P3 | ? |
+| C18 | Rhythmus-/Pitch-Muster einfuegen (Mehrfach-Noten in einem Aufruf) | L | G | P3 | ? |
+
+## D. Takte und Struktur
+
+| ID | Funktion | Bk | Konk. | P | Machb. |
+|---|---|---|---|---|---|
+| D01 | Takt(e) einfuegen/anhaengen/loeschen | L | G T J | P3 | ? |
+| D02 | Taktart setzen | L | G S T | P2/P3 | ? |
+| D03 | Tonart setzen | L | T | P3 | ? |
+| D04 | Tempo setzen/aendern | F+L | G T S | P2/P3 | ? |
+| D05 | Wiederholungen, Voltas | L | G | P3 | ? |
+| D06 | Probenziffern, Marken (Segno/Coda), Dal Segno | L | G T | P3 | ? |
+| D07 | Zeilen-/Seitenumbruch, Systeme je Seite | L | G | P3 | ? |
+| D08 | Taktnummern, Auftakt | L | G | P3 | ? |
+| D09 | Mehrtaktpausen, Takt-Wiederholungszeichen | L | G | P3 | ? |
+| D10 | Taktbreite (Stretch) | L | G | P3 | ? |
+| D11 | Doppel-/Schlussstrich, Barlinie setzen | L | T G | P3 | ? |
+| D12 | Songform/Sektionen markieren | L | G | P3 | ? |
+
+## E. Instrumente, Staves, Parts
+
+| ID | Funktion | Bk | Konk. | P | Machb. |
+|---|---|---|---|---|---|
+| E01 | Instrument hinzufuegen/entfernen | L | G | P3 | ? |
+| E02 | Staff-Eigenschaften (Schluessel, Linien, Tab, Schlagzeug) | L | - | P3 | ? |
+| E03 | Stimme stumm/Solo, Instrumentenklang | L | G | P3 | ? |
+| E04 | Parts (Einzelstimmen) erzeugen/exportieren | F | S G | P2 | ok (`--score-parts`) |
+| E05 | Transponierende Instrumente (Klingend/Notiert) | F+L | S | P2 | ? |
+| E06 | Instrumentenreihenfolge, Klammern | L | - | P3 | ? |
+| E07 | Kopf-Info: Titel, Komponist, Text, Fussnote | F+L | G S | P2/P3 | ? |
+
+## F. Text und Beschriftung
+
+| ID | Funktion | Bk | Konk. | P | Machb. |
+|---|---|---|---|---|---|
+| F01 | Akkordsymbole setzen/verschieben | L | G T | P3 | ? |
+| F02 | Dynamik, Crescendo/Decrescendo | L | T | P3 | ? |
+| F03 | Liedtext (mehrere Strophen) | L | G | P3 | ? |
+| F04 | Staff-/System-Text, Spieltechnik, Expression | L | G | P3 | ? |
+| F05 | Gitarrengriffbilder (Fretboard Diagrams) | L | - | P3 | ? |
+| F06 | Text-Marken/Labels, Anmerkungen entfernen | L | G | P3 | ? |
+| F07 | Fingersatz, Bogenstriche | L | - | P3 | ? |
+
+## G. Layout und Stil
+
+| ID | Funktion | Bk | Konk. | P | Machb. |
+|---|---|---|---|---|---|
+| G01 | Stil lesen/setzen | F+L | G S | P2/P3 | ? |
+| G02 | Stildatei laden (`-S`) | F | S | P2 | ok |
+| G03 | Seitenformat, Raender, Skalierung | L | - | P3 | ? |
+| G04 | Abstaende, Zeilenhoehen, Schriftarten | L | - | P3 | ? |
+| G05 | Rahmen (Frames) und Textblocks | L | - | P3 | ? |
+| G06 | Notenzeilen verbergen/anzeigen | L | - | P3 | ? |
+
+## H. Wiedergabe und Klang
+
+| ID | Funktion | Bk | Konk. | P | Machb. |
+|---|---|---|---|---|---|
+| H01 | Klangprofil (Sound Profile), Instrumentklang | F+L | G | P2/P3 | ok (`--sound-profile`) |
+| H02 | Lautstaerke/Velocity, Pan | L | - | P3 | ? |
+| H03 | Wiedergabe starten/stoppen | L | - | P3 | ? |
+| H04 | MIDI-Export mit Optionen | F | - | P1 | ok |
+| H05 | MP3/WAV-Audioexport (Bitrate) | F | - | P1 | ok (`-b`) |
+
+## I. Import, Export, Konvertierung
+
+| ID | Funktion | Bk | Konk. | P | Machb. |
+|---|---|---|---|---|---|
+| I01 | Export PDF/PNG/SVG (Seitenbereich, Aufloesung, Trim) | F | S T | P1 | ok |
+| I02 | Export MusicXML/MXL | F | S | P1 | ok (geprueft) |
+| I03 | Export MIDI, MP3, MSCZ/MSCX | F | S | P1 | ok |
+| I04 | Import MusicXML, MIDI, Guitar Pro, ... nach MSCZ | F | S | P2 | ? |
+| I05 | Stapelkonvertierung (`-j`, Ordner) | F | S G | P2 | ? |
+| I06 | Parts als PDF/MSCZ, Score-Media (JSON) | F | S | P2 | ? |
+| I07 | Ordnerueberwachung/automatisches Konvertieren | F | S | P2 | ok |
+| I08 | MSCZ lesen/schreiben ohne MuseScore (MSCX-Parser) | F | - | P2 | ? (riskant) |
+| I09 | MusicXML-Rundlauf mit Verlustbericht | F | - | P2 | ok |
+| I10 | Vorschau-Rendering (Bild der Seite/Passage) | F+L | G T S | P1 | ok |
+
+## J. Transformation und Analyse
+
+| ID | Funktion | Bk | Konk. | P | Machb. |
+|---|---|---|---|---|---|
+| J01 | Transponieren (Tonart, Intervall, Instrument, Passage) | F+L | S T | P2 | ok (`--score-transpose`, ungeprueft) |
+| J02 | Rhythmus verdoppeln/halbieren, Quantisieren | L | - | P3 | ? |
+| J03 | Umkehrung, Krebs, Retrograde | L | - | P3 | ? (Beispielplugin `new_retrograde` vorhanden) |
+| J04 | Stimmen zusammenfuehren/trennen | L | - | P3 | ? |
+| J05 | Harmonie-/Akkordanalyse | F | S | P2 | ok (aus B03) |
+| J06 | Tonart-/Tonleiter-Erkennung | F | S | P2 | ok |
+| J07 | Intervall- und Stimmfuehrungs-Check | F | - | P2 | ok |
+| J08 | Wiederholte Takte erkennen, Wiederholungszeichen anwenden | F+L | G | P2/P3 | ? |
+| J09 | Vergleich zweier Partituren (Diff) | F | - | P2 | ok |
+
+## K. Generierung
+
+| ID | Funktion | Bk | Konk. | P | Machb. |
+|---|---|---|---|---|---|
+| K01 | Neue Partitur aus strukturierter Beschreibung (JSON/MusicXML) | F | T S | P2 | ok |
+| K02 | Neue Partitur aus Vorlage (Template) | F+L | - | P2/P3 | ? |
+| K03 | Lead-Sheet aus Akkordfolge | F | - | P2 | ok |
+| K04 | Schlagzeug-Chart/Grooves | L | G | P3 | ? |
+| K05 | Anleitung/Prompt fuer Partitur-Erzeugung (MCP-Prompt) | - | T | P1 | ok |
+
+## L. Sitzung, Undo, Stapel, Skript
+
+| ID | Funktion | Bk | Konk. | P | Machb. |
+|---|---|---|---|---|---|
+| L01 | Undo/Redo | L | G T J | P3 | ? |
+| L02 | Stapelauftrag mit Ergebnisreferenzen und Rollback | F+L | G J | P2/P3 | ok |
+| L03 | Backup/Wiederherstellung vor Aenderungen | F | G | P2 | ok |
+| L04 | Lange Auftraege (Jobs) mit Status | F | - | P2 | ok |
+| L05 | Skript ausfuehren (Plugin-JS im Live-Backend), opt-in | L | S (`run_plugin`) | P4 | ? |
+| L06 | Dateien/Plugins aus eigenem Ordner starten (`-p`), opt-in | F | S | P4 | ? |
+
+## Zusammenfassung und Abschaetzung
+
+| Gruppe | Zeilen |
+|---|---|
+| A Verbindung/Sicherheit | 6 |
+| B Lesen/Auswerten | 14 |
+| C Noten/Pausen/Akkorde | 18 |
+| D Takte/Struktur | 12 |
+| E Instrumente/Staves/Parts | 7 |
+| F Text/Beschriftung | 7 |
+| G Layout/Stil | 6 |
+| H Wiedergabe/Klang | 5 |
+| I Import/Export | 10 |
+| J Transformation/Analyse | 9 |
+| K Generierung | 5 |
+| L Sitzung/Undo/Skript | 6 |
+| **Summe Matrixzeilen** | **105** |
+
+**Abschaetzung (Schaetzung, nicht belegt):**
+- Jede Zeile wird je nach Zuschnitt zu 1 bis 3 Tools (z. B. Noten setzen/aendern/loeschen getrennt oder als ein Tool mit `action`). Mit sinnvoller Bündelung: **ca. 110-140 Tools** fuer die gesamte Matrix.
+- Theoretische Obergrenze mit feiner Aufteilung (wie bei ghchen99, das 73 Tools fuer weniger Matrixzeilen nutzt) und weiteren Spezialfeldern (Schlagzeug, Tabulatur, Gitarre, Orgel, Chor): **ca. 170-200 Tools**.
+- Realistisch pro Phase: P1 ca. 15-20, P2 ca. 30-40 weitere, P3 ca. 50-60 weitere, P4 2-3. Damit liegt die Marke von 73 (ghchen99) nach P2/P3 ueberschritten.
+- Zu viele Tools belasten den Kontext der KI (siehe FreeCAD: Toolsets `core`/opt-in). Empfehlung: Toolsets von Anfang an (`core`, `read`, `edit`, `layout`, `drums`, `convert`, `script`), nicht alles auf einmal anbieten.
+- Alle Live-Zeilen (Bk = L) haengen an Spike S2/S3: Ohne belegte Plugin-Schreibfaehigkeit auf 4.6.5/4.7 bleibt nur der Datei-Teil (ca. 40 Zeilen) sicher.
