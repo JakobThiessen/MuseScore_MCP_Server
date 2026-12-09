@@ -18,7 +18,10 @@ Stand: 2026-12-09, Paket `musescore-mcp-server` 0.13.0, getestet mit MuseScore 4
 | `transpose_score` | Ganze Partitur transponieren und in eine **neue** Datei schreiben. Modus `key` (`target_key` -7..7, Richtung up/down/closest), `interval` (`P1`..`P8`, z. B. `M2`, `m3`, `P5`; up/down), `diatonic` (`steps` 1..8); Optionen Tonart/Akkordnamen mittransponieren, Doppelvorzeichen | `--score-transpose` (JSON, Base64-MSCZ) |
 | `extract_parts` | Jeden Part als eigene Datei (`<score> - <part>.<format>`) in ein Verzeichnis schreiben; vorher auf Namenskonflikte geprueft | `--score-parts` |
 | `batch_export` | Mehrere Konvertierungen nacheinander (auch Import: `.musicxml`/`.mid`/`.gp*` nach `.mscz`); Ergebnis je Eintrag, Abbruch beim ersten Fehler oder `continue_on_error` | `-o` je Eintrag |
-| `create_score` | Neue Partitur aus strukturierter Beschreibung (Titel, Komponist, Tonart, Taktart, Tempo, Parts mit Takten aus Noten/Akkorden/Pausen/Liedtext/Akkordsymbolen); jede Taktlaenge wird gegen die Taktart geprueft | erzeugt MusicXML, dann `-o` |
+| `list_templates` | Vorlagen der MuseScore-Installation, `Documents\MuseScore4\Templates` und `MUSESCORE_MCP_TEMPLATES` | Dateisuche |
+| `create_score_from_template` | Neue leere Partitur aus einer Vorlage (Name oder Pfad; Vorlage unveraendert) | `-o` |
+| `create_drum_chart` | Schlagzeug-Groove aus Step-Muster (16tel-Raster, Instrumentnamen, Takte/Tempo/Titel) | erzeugt MusicXML, dann `-o` |
+| `create_score` | Neue Partitur aus strukturierter Beschreibung (Titel, Komponist, Tonart, Taktart, Tempo, `changes` fuer Tempo-/Taktart-/Tonartwechsel, Parts mit Takten aus Noten/Akkorden/Pausen/Liedtext/Akkordsymbolen); jede Taktlaenge wird gegen die Taktart geprueft | erzeugt MusicXML, dann `-o` |
 
 ## Fehler
 

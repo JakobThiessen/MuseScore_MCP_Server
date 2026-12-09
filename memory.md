@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-10 Release 0.19.0:** umgesetzt und je einzeln committet/gepusht: `create_score` `changes`, Vorlagen-Tools, `create_drum_chart`; nicht moeglich (4.7.8, geprueft): `-p` auf der Kommandozeile, `BarLine.subtype` (read-only), `Note.hasParentheses`. Offen: Guitar-Pro-Import (keine Testdatei), `list_elements` zeigt bei Schlagzeugakkorden nur eine Note je Zeitpunkt (ungeklaert), `live_copy_measures` nur Noten, Langzeittest Hot-Reload.
+
 **2026-12-09 Release 0.18.0:** Wheel/sdist per `python -m build --outdir <temp>`, Plugin-Zip (`musescore_mcp_live/musescore_mcp_live.qml`), GitHub Release v0.18.0 (Repo ist PRIVAT, Beschreibung noch 'planning phase'). Offen: Repo-Beschreibung/Topics, Sichtbarkeit, PyPI/MCP-Registry (docs/PUBLISHING.md), Langzeittest.
 
 **2026-12-09 Plugin-Haertung (0.17.2):** HTTP im Plugin und im Lader asynchron (kein UI-Blockieren mehr bei fehlendem Server, belegt: Klicks gehen ohne Server durch); Poll-Wachhund 15 s; Fokus-Hinweis in den Tie/Grace-Fehlern. Nach MuseScore-Neustart muss der Lader (neue Datei) neu gestartet werden; normales Plugin braucht ebenfalls Neustart fuer die Aenderung (Hot-Reload nur ueber den Lader). Offen: Release-Frage (PyPI/GitHub Release), Langzeitbetrieb ueber Stunden.

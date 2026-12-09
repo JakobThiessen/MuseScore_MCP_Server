@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Release 0.19.0
+
+- Zusammenfassung seit 0.18.0: `create_score` mit `changes`, `list_templates`, `create_score_from_template`, `create_drum_chart` (56 Tools, 58 mit Skript-Toolset); L06, Doppel-/Schlussstrich und Ghost-Noten-Klammern in 4.7.8 geprueft und als nicht moeglich dokumentiert. Guitar-Pro-Import bleibt ungeprueft (keine Testdatei, MuseScore kann keine GP-Dateien schreiben).
+
 ## 2026-12-10 - Taktstrichtypen und Ghost-Notes geprueft: in 4.7.8 nicht moeglich
 
 - Live gegen MuseScore 4.7.8 (Probe ueber `live_run_script`, per Undo zurueckgenommen): `BarLine.subtype` schreibgeschuetzt, `cmd()`-Namen ohne Wirkung; `Note.hasParentheses` nicht setzbar. Kein Tool umgesetzt; Dokumentation in `docs/LIMITS.md` und `docs/COVERAGE.md` (D11, C16).
