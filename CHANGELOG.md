@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Schlagzeug-Charts (`create_drum_chart`)
+
+- Neu: Tool `create_drum_chart` (Muster je Instrument als Zeichenkette auf 16tel-Raster, `x` = Schlag; kick, snare, side_stick, clap, hihat, hihat_open, pedal_hihat, crash, ride, ride_bell, tom_*, floor_tom, cowbell; Haende Stimme 1, Fuesse Stimme 2; Takte, Taktzahl, Tempo, Titel). Tests `tests/test_drums.py`; im Bild geprueft (Rock-Beat: Hi-Hat-Achtel, Snare 2/4, Bassdrum 1/3). Beobachtung: `list_elements` liefert bei Schlagzeugakkorden (Hi-Hat + Snare gleichzeitig) nur eine Note je Zeitpunkt (ungeklaert, Zaehlung im Test als Untergrenze). Jetzt 56 Tools (58 mit Skript-Toolset).
+
 ## 2026-12-09 - Neue Partitur aus Vorlage
 
 - Neu: Tools `list_templates` (Vorlagen aus der MuseScore-Installation, `Documents\MuseScore4\Templates`, `MUSESCORE_MCP_TEMPLATES`) und `create_score_from_template` (Name oder Pfad; Vorlage bleibt unveraendert). Tests `tests/test_templates.py` (Rundlauf String_Quartet -> 4 Parts, Fehler `template_not_found`/`template_ambiguous`). Jetzt 55 Tools (57 mit Skript-Toolset).

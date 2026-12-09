@@ -102,7 +102,7 @@ Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, 
 | Instruments and parts | add instrument, clef, hide staff, volume/pan, concert pitch and written spelling, export parts | remove instrument, staff lines/tab, mute/solo, order and brackets, rename parts | - |
 | Text and markings | chord symbols, lyrics, staff/system text, dynamics, fingering, bowing, metadata, remove annotations | hairpins, guitar fret diagrams | - |
 | Layout and style | read/write style (page, margins, fonts, spacing) | - | - |
-| Files and export | PDF, PNG, SVG, MusicXML, MIDI, audio export, import, batch, transpose, new score from MuseScore templates, undo/redo | write MSCZ without MuseScore (deliberately not done) | Guitar Pro import, drum charts |
+| Files and export | PDF, PNG, SVG, MusicXML, MIDI, audio export, import, batch, transpose, new score from MuseScore templates, drum charts, undo/redo | write MSCZ without MuseScore (deliberately not done) | Guitar Pro import |
 | Other | opt-in script execution, development hot reload | playback (deliberately not done) | installing the plugin is manual; Linux/macOS and MuseScore 4.6.5 untested |
 
 ## Known limits

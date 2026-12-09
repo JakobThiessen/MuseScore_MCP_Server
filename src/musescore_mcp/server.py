@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, editing, generate, live, musescore, scores, scripting, structure, templates, toolsets
+from . import __version__, drums, editing, generate, live, musescore, scores, scripting, structure, templates, toolsets
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -144,6 +144,23 @@ def create_score_from_template(
     Errors: template_not_found, template_ambiguous (lists candidates), file_exists, invalid_arguments, unsupported_format, musescore_failed, timeout.
     """
     return _guard(templates.create_from_template, template, output, overwrite)
+
+
+@mcp.tool()
+def create_drum_chart(
+    pattern: Annotated[dict[str, str], Field(description="Drum name -> one string per bar on a 16th grid ('x' = hit, '.' = rest); 16 characters for 4/4. Names: kick, snare, side_stick, clap, hihat, hihat_open, pedal_hihat, crash, ride, ride_bell, tom_high, tom_mid, tom_low, floor_tom, cowbell. Hands share voice 1 (stems up), kick and pedal hi-hat voice 2 (stems down).")],
+    output: Annotated[str, Field(min_length=1, description="Absolute output file path; the extension selects the format (mscz, musicxml, pdf, ...).")],
+    bars: Annotated[int, Field(ge=1, le=64, description="The pattern is repeated for this many bars.")] = 1,
+    beats: Annotated[int, Field(ge=1, le=8, description="Quarter notes per bar (pattern strings need 4 characters per beat).")] = 4,
+    tempo_bpm: Annotated[int | None, Field(ge=20, le=400)] = None,
+    title: Annotated[str | None, Field(max_length=200)] = None,
+    overwrite: Annotated[bool, Field(strict=True, description="Replace existing output files.")] = False,
+) -> dict[str, Any]:
+    """Create a drum-set chart (groove) from a step pattern, e.g. rock beat: {"hihat": "x.x.x.x.x.x.x.x.", "snare": "....x.......x...", "kick": "x.......x........"}.
+
+    Errors: invalid_arguments (unknown drum, wrong pattern length), file_exists, unsupported_format, musescore_failed, timeout.
+    """
+    return _guard(drums.create_drum_chart, {"pattern": pattern, "bars": bars, "beats": beats, "tempo_bpm": tempo_bpm, "title": title}, output, overwrite)
 
 
 class ExportItem(BaseModel):
