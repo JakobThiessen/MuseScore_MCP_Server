@@ -70,6 +70,12 @@ MuseScore {
                     }
                     var item = { measure: index, beat: (seg.tick - start) / ticksPerQuarter, type: "chord", pitches: pitches, spelling: spell,
                                  ticks: e.duration.ticks }
+                    var fmt = {}
+                    if (e.notes.length > 0 && ("" + e.notes[0].color) !== "#000000") fmt.color = "" + e.notes[0].color
+                    if (e.notes.length > 0 && !e.notes[0].visible) fmt.visible = false
+                    if (e.notes.length > 0 && e.notes[0].headGroup !== 0) fmt.head_group = e.notes[0].headGroup
+                    if (e.stemDirection !== 0) fmt.stem_direction = e.stemDirection
+                    for (var fk in fmt) { item.format = fmt; break }
                     if (e.articulations && e.articulations.length > 0) item.articulations = e.articulations.length
                     if (e.lyrics && e.lyrics.length > 0) {
                         item.lyrics = []
@@ -304,6 +310,69 @@ MuseScore {
         return { respelled: plan.length }
     }
 
+    function opStyleGet(a) {
+        if (!curScore) throw "no score open"
+        var out = {}, unknown = []
+        for (var i = 0; i < a.keys.length; i++) {
+            var v = curScore.style.value(a.keys[i])
+            if (v === undefined) unknown.push(a.keys[i]); else out[a.keys[i]] = v
+        }
+        if (unknown.length > 0) throw "unknown style keys: " + unknown.join(", ")
+        return { values: out }
+    }
+
+    function opStyleSet(a) {
+        if (!curScore) throw "no score open"
+        var st = curScore.style, unknown = []
+        for (var k in a.values) if (st.value(k) === undefined) unknown.push(k)
+        if (unknown.length > 0) throw "unknown style keys: " + unknown.join(", ")
+        var before = {}
+        for (var k2 in a.values) before[k2] = st.value(k2)
+        curScore.startCmd()
+        try { for (var k3 in a.values) st.setValue(k3, a.values[k3]) } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        var result = {}, bad = []
+        for (var k4 in a.values) {
+            var now = st.value(k4)
+            var same = typeof now === "number" ? Math.abs(now - a.values[k4]) < 0.0001 : now === a.values[k4]
+            result[k4] = { before: before[k4], after: now }
+            if (!same) bad.push(k4)
+        }
+        if (bad.length > 0) { cmd("undo"); throw "MuseScore did not accept the value (wrong type or range?) for: " + bad.join(", ") + "; nothing was changed" }
+        return { values: result }
+    }
+
+    function opFormat(a) {
+        if (!curScore) throw "no score open"
+        var heads = { normal: 0, cross: 1, plus: 2, xcircle: 3, withx: 4, triangle_up: 5, triangle_down: 6, diamond: 9 }
+        var stems = { auto: Direction.AUTO, up: Direction.UP, down: Direction.DOWN }
+        var beams = { auto: 0, begin: 1, middle: 2, end: 3, none: 4 }
+        var plan = []
+        for (var i = 0; i < a.items.length; i++) {
+            var it = a.items[i]
+            var cursor = exactCursor(a.measure, it.beat, a.staff, a.voice)
+            var el = cursor.element
+            if (!el || el.type !== Element.CHORD) throw "no note at beat " + it.beat
+            if (it.head !== undefined && heads[it.head] === undefined) throw "unknown note head " + it.head
+            plan.push({ chord: el, it: it })
+        }
+        curScore.startCmd()
+        try {
+            for (var k = 0; k < plan.length; k++) {
+                var ch = plan[k].chord, f = plan[k].it
+                if (f.stem !== undefined) ch.stemDirection = stems[f.stem]
+                if (f.beam !== undefined) ch.beamMode = beams[f.beam]
+                for (var n = 0; n < ch.notes.length; n++) {
+                    if (f.color !== undefined) ch.notes[n].color = f.color
+                    if (f.visible !== undefined) ch.notes[n].visible = f.visible
+                    if (f.head !== undefined) ch.notes[n].headGroup = heads[f.head]
+                }
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { formatted: plan.length }
+    }
+
     function opAppend(a) {
         if (!curScore) throw "no score open"
         curScore.startCmd()
@@ -465,6 +534,9 @@ MuseScore {
         if (op === "tuplet") return opTuplet(args)
         if (op === "articulations") return opArticulations(args)
         if (op === "clef") return opClef(args)
+        if (op === "format") return opFormat(args)
+        if (op === "style_get") return opStyleGet(args)
+        if (op === "style_set") return opStyleSet(args)
         if (op === "respell") return opRespell(args)
         if (op === "delete") return opDelete(args)
         if (op === "insert") return opInsert(args)

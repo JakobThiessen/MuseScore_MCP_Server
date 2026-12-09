@@ -349,3 +349,40 @@ def respell_notes(measure: int, items: list[dict], staff: int, voice: int) -> di
         if not isinstance(spellings, list) or not 1 <= len(spellings) <= 16 or any(not isinstance(s, str) or not re.fullmatch(r"[A-G](#{1,2}|b{1,2}|x)?", s) for s in spellings):
             raise MuseScoreError("invalid_arguments", f"items[{index}].spellings must be note names without octave such as Db, C#, F##, Bbb, Fx (one per chord note, in order).")
     return BRIDGE.call("respell", {"measure": measure, "items": items, "staff": staff, "voice": voice})
+
+
+def _style_keys(keys) -> None:
+    import re
+    if not keys or len(keys) > 64 or any(not isinstance(k, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9]{0,63}", k) for k in keys):
+        raise MuseScoreError("invalid_arguments", "Give 1..64 style keys in MuseScore's camelCase form, e.g. pageWidth, staffDistance, lyricsPlacement.")
+
+
+def get_style(keys: list[str]) -> dict:
+    _style_keys(keys)
+    return BRIDGE.call("style_get", {"keys": keys})
+
+
+def set_style(values: dict) -> dict:
+    _style_keys(list(values))
+    if any(isinstance(v, (dict, list)) or v is None for v in values.values()):
+        raise MuseScoreError("invalid_arguments", "Style values must be numbers, strings or booleans.")
+    return BRIDGE.call("style_set", {"values": values})
+
+
+HEADS = ("normal", "cross", "plus", "xcircle", "withx", "triangle_up", "triangle_down", "diamond")
+
+
+def format_notes(measure: int, items: list[dict], staff: int, voice: int) -> dict:
+    import re
+    if not 1 <= len(items) <= 32:
+        raise MuseScoreError("invalid_arguments", "items must contain 1..32 entries.")
+    for index, item in enumerate(items):
+        if not isinstance(item.get("beat"), (int, float)) or not 0 <= item["beat"] < 64:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].beat must be 0..64.")
+        if not any(k in item for k in ("color", "visible", "head", "stem", "beam")):
+            raise MuseScoreError("invalid_arguments", f"items[{index}] needs at least one of color, visible, head, stem, beam.")
+        if "color" in item and not re.fullmatch(r"#[0-9a-fA-F]{6}", item["color"]):
+            raise MuseScoreError("invalid_arguments", f"items[{index}].color must look like #ff0000.")
+        if "head" in item and item["head"] not in HEADS:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].head must be one of {', '.join(HEADS)}.")
+    return BRIDGE.call("format", {"measure": measure, "items": items, "staff": staff, "voice": voice})

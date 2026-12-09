@@ -17,7 +17,7 @@ An MCP server that gives AI assistants (e.g. Claude) structured access to [MuseS
 
 ## Status
 
-**Phases 1-4 implemented (2026-12-09, version 0.8.0):** the live backend now also appends/clears measures, inserts measures, sets repeat barlines, adds instruments, writes tuplets, articulations/fermatas and clef changes, respells accidentals, writes voices 2-4, sets tempo, dynamics, text, rehearsal marks, time signatures, metadata and pitches (no ties/slurs: the plugin API cannot create them reliably), reads the selection and redoes (32 tools; 34 with the script toolset). Earlier note: the live backend also sets lyrics, chord symbols and key signatures (17 tools; 19 with the script toolset). Earlier note: an opt-in `script` toolset (`MUSESCORE_MCP_TOOLSETS=core,script`) adds two free-form tools, `live_run_script` and `run_musescore_cli` (19 tools then; **no sandbox**, off by default and not even listed unless enabled).
+**Phases 1-4 implemented (2026-12-09, version 0.9.0):** the live backend now also appends/clears measures, inserts measures, sets repeat barlines, adds instruments, writes tuplets, articulations/fermatas and clef changes, respells accidentals, writes voices 2-4, reads/sets style and page layout, formats notes (color, head, stem), sets tempo, dynamics, text, rehearsal marks, time signatures, metadata and pitches (no ties/slurs: the plugin API cannot create them reliably), reads the selection and redoes (35 tools; 37 with the script toolset). Earlier note: the live backend also sets lyrics, chord symbols and key signatures (17 tools; 19 with the script toolset). Earlier note: an opt-in `script` toolset (`MUSESCORE_MCP_TOOLSETS=core,script`) adds two free-form tools, `live_run_script` and `run_musescore_cli` (19 tools then; **no sandbox**, off by default and not even listed unless enabled).
 
 **Phases 1-3 (version 0.3.0):** the live backend (plugin in the open MuseScore: `live_status`, `live_info`, `live_read`, `live_write_measure`, `live_undo`; 14 tools in total) was tested end to end on MuseScore 4.6.5.
 
@@ -79,3 +79,7 @@ The sister project is the [FreeCAD MCP Server](https://github.com/JakobThiessen/
 ## Trademarks
 
 This is an unofficial, community project. It is not affiliated with, endorsed by or connected to MuseScore or Muse Group; "MuseScore" is a trademark of its owner. MuseScore itself (GPL-3.0) is used as a separate program and is not distributed here. Details: [docs/LICENSES.md](docs/LICENSES.md) (German).
+
+## Known limits
+
+Some functions (ties, slurs, voltas, grace notes) cannot be done through the MuseScore 4.6.5 plugin API; see [docs/LIMITS.md](docs/LIMITS.md) (German). MuseScore 4.7.x is to be checked later.

@@ -1,6 +1,6 @@
 # Vertraege Phasen 1-4 (Datei-Backend, Live-Backend, Skript-Toolset)
 
-Stand: 2026-12-09, Paket `musescore-mcp-server` 0.8.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
+Stand: 2026-12-09, Paket `musescore-mcp-server` 0.9.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
 
 ## Referenzmodell
 
@@ -53,6 +53,9 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `live_add_articulations` | Staccato, Akzent, Tenuto, Marcato, Staccatissimo, Fermate an Noten (Fermate auch auf Pausen); `live_read` zeigt die Anzahl als `articulations`; ganzer Aufruf wird abgelehnt, wenn ein Beat keine Note hat |
 | `live_set_clef` | Schluesselwechsel ab einem Takt (treble, bass, alto, tenor, soprano, mezzo_soprano; mezzo_soprano nicht visuell geprueft) |
 | `live_respell_notes` | Schreibweise (Vorzeichen) aendern ohne den Klang zu aendern, z. B. C# -> Db (`spellings` ohne Oktave: Db, F##, Bbb, Fx); passt der Name nicht zur Tonhoehe, wird alles abgelehnt; `live_read` zeigt `spelling` |
+| `live_get_style` | Stilwerte lesen (Schluessel wie `pageWidth`, `staffDistance`; Seitenmasse in Zoll, Abstaende in Spatien); unbekannter Schluessel = Fehler |
+| `live_set_style` | Stilwerte setzen (alles oder nichts: unbekannte Schluessel oder abgelehnte Werte aendern nichts), liefert vorher/nachher; ein Undo-Schritt |
+| `live_format_notes` | Farbe (`#rrggbb`), Sichtbarkeit, Notenkopf (normal, cross, plus, xcircle, withx, triangle_up/down, diamond), Hals (auto/up/down), Balkung (auto/begin/middle/end/none; Balkung nicht visuell geprueft); `live_read` zeigt `format` nur bei Abweichungen |
 | `live_set_repeats` | Wiederholungszeichen an einem Takt (Start, Ende, Anzahl 2..99); Voltas nicht moeglich (Plugin-API 4.6.5 legt Spanner nicht zuverlaessig an) |
 | `live_add_instrument` | Instrument (Stimme mit Staves) am Ende hinzufuegen, ID wie `violin`; unbekannte ID wird abgelehnt und zurueckgenommen |
 | `live_delete_range` | Noten eines Taktbereichs loeschen (werden zu Pausen, Takte bleiben) |
@@ -71,7 +74,7 @@ Einrichtung: Plugin-Datei nach `Documents\MuseScore4\Plugins\musescore_mcp_live\
 
 ## Toolsets und Skript-Toolset (Phase 4, opt-in)
 
-`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 32 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
+`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 35 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
 
 | Tool (nur mit `script`) | Zweck |
 |---|---|
@@ -103,3 +106,5 @@ Per Test gegen echte Transpositionen belegt: M2, m3, M3, P5 (auf und ab) und P8;
 **Befund (2026-12-09):** `Element.ARTICULATION`/`FERMATA` funktionieren, wenn das Element zuerst per `cursor.add()` hinzugefuegt und danach `.symbol = SymId...` gesetzt wird; `cursor.addTuplet(fraction(actual, normal), fraction(...))` funktioniert. Wirkungslos blieben `cmd("add-staccato")`, `cmd("tie")`, `cmd("add-slur")`. Skripte (`live_run_script`) bekommen zusaetzlich `fraction`, `SymId`, `Placement`, `Direction`, `NoteType`.
 
 **Stimmen (2026-12-09):** `live_write_measure`/`live_set_lyrics`/Markierungen mit `voice` 2-4 funktionieren, seit der Cursor zuerst in Stimme 1 positioniert und danach umgestellt wird (direkt in Stimme 2 gesetzt liefert `cursor.segment == null`, Schreiben geht ins Leere). Stimme 2 wird mit eigenen Dauern geschrieben, die Summe muss die Taktlaenge ergeben. **Vorschlagsnoten:** nicht moeglich in 4.6.5 (`noteType` eines neuen Chord ist schreibgeschuetzt, `cmd("acciaccatura")` wirkungslos), kein Tool.
+
+**Grenzen von 4.6.5 und Pruefplan fuer 4.7.x:** siehe [LIMITS.md](LIMITS.md).

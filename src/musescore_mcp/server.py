@@ -387,6 +387,39 @@ def live_respell_notes(
 
 
 @mcp.tool()
+def live_get_style(keys: Annotated[list[str], Field(min_length=1, max_length=64, description="Style keys, e.g. pageWidth, pageHeight (inches), pageOddLeftMargin, staffDistance, staffUpperBorder, lyricsPlacement, musicalSymbolFont, spatium. An unknown key is an error.")]) -> dict[str, Any]:
+    """Read style values of the open score (live). Lengths of the page are in inches, other distances in staff spaces. Read-only."""
+    return _guard(live.get_style, keys)
+
+
+@mcp.tool()
+def live_set_style(values: Annotated[dict[str, float | int | str | bool], Field(description="Style key -> new value, e.g. {\"staffDistance\": 7.5, \"pageWidth\": 8.5}. Page sizes in inches, distances in staff spaces.")]) -> dict[str, Any]:
+    """Change style/page-layout values of the open score (live). Unknown keys or values MuseScore does not accept change nothing (all-or-nothing). Returns before/after. One undo step."""
+    return _guard(live.set_style, values)
+
+
+class NoteFormat(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    beat: float = Field(ge=0, lt=64, description="Quarter notes from the measure start; must hit a note or chord.")
+    color: str | None = Field(default=None, pattern=r"^#[0-9a-fA-F]{6}$", description="Note color, e.g. #ff0000.")
+    visible: bool | None = Field(default=None, description="False hides the note (it still sounds).")
+    head: Literal["normal", "cross", "plus", "xcircle", "withx", "triangle_up", "triangle_down", "diamond"] | None = None
+    stem: Literal["auto", "up", "down"] | None = None
+    beam: Literal["auto", "begin", "middle", "end", "none"] | None = Field(default=None, description="Beam mode of this note within its group.")
+
+
+@mcp.tool()
+def live_format_notes(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    items: Annotated[list[NoteFormat], Field(min_length=1, max_length=32)],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Set color, visibility, note head, stem direction and beam mode of notes in a measure (live). Applies to all notes of a chord. One undo step; rejected as a whole if a beat has no note."""
+    return _guard(live.format_notes, measure, [i.model_dump(exclude_none=True) for i in items], staff, voice)
+
+
+@mcp.tool()
 def live_set_repeats(
     measure: Annotated[int, Field(ge=1, le=100000)],
     repeat_start: Annotated[bool | None, Field(description="Start repeat barline at the beginning of this measure.")] = None,

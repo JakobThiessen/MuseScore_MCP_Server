@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Stil, Seitenlayout, Notenformatierung, LIMITS.md (0.9.0)
+
+- **Neu:** `live_get_style`, `live_set_style` (alles oder nichts), `live_format_notes`; `live_read` zeigt `format`; `docs/LIMITS.md` (4.6.5-Grenzen, Pruefplan 4.7.x).
+- **Tests:** Bridge-Tests erweitert, GUI-Tests bestanden (Stil inkl. Fehlerfaelle, Formatierung visuell).
+
 ## 2026-12-09 - Stimmen und Vorzeichen (0.8.0)
 
 - **Neu:** `live_respell_notes`; `live_read` zeigt `spelling`; Stimmen 2-4 schreibbar (Cursor-Helfer).
