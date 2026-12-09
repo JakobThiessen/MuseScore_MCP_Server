@@ -17,7 +17,7 @@ Ein MCP-Server, der KI-Assistenten (z. B. Claude) strukturierten Zugriff auf [Mu
 
 ## Status
 
-**Phasen 1-4 umgesetzt (2026-12-09, Version 0.4.0):** ein opt-in Toolset `script` (`MUSESCORE_MCP_TOOLSETS=core,script`) ergaenzt zwei freie Werkzeuge, `live_run_script` und `run_musescore_cli` (dann 16 Tools; **keine Sandbox**, standardmaessig aus und ohne Aktivierung nicht einmal gelistet).
+**Phasen 1-4 umgesetzt (2026-12-09, Version 0.5.0):** das Live-Backend setzt jetzt auch Liedtext, Akkordsymbole und Tonart (17 Tools; 19 mit Skript-Toolset). Frueherer Hinweis: ein opt-in Toolset `script` (`MUSESCORE_MCP_TOOLSETS=core,script`) ergaenzt zwei freie Werkzeuge, `live_run_script` und `run_musescore_cli` (dann 19 Tools; **keine Sandbox**, standardmaessig aus und ohne Aktivierung nicht einmal gelistet).
 
 **Phasen 1-3 (Version 0.3.0):** das Live-Backend (Plugin in der geoeffneten MuseScore-GUI: `live_status`, `live_info`, `live_read`, `live_write_measure`, `live_undo`; insgesamt 14 Tools) wurde auf MuseScore 4.6.5 durchgaengig getestet.
 

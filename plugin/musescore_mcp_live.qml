@@ -99,11 +99,84 @@ MuseScore {
         return { written: a.events.length, ticks: length }
     }
 
+    function measureRange(index) {
+        var m = measureAt(index)
+        if (!m) throw "measure " + index + " does not exist"
+        return { m: m, start: m.firstSegment.tick, end: m.nextMeasure ? m.nextMeasure.firstSegment.tick : 2147483647 }
+    }
+
+    function opLyrics(a) {
+        if (!curScore) throw "no score open"
+        var r = measureRange(a.measure)
+        var cursor = curScore.newCursor()
+        cursor.staffIdx = (a.staff || 1) - 1
+        cursor.voice = (a.voice || 1) - 1
+        cursor.rewindToTick(r.start)
+        var used = 0, i = 0
+        curScore.startCmd()
+        try {
+            while (cursor.segment && cursor.tick < r.end && i < a.syllables.length) {
+                if (cursor.element && cursor.element.type === Element.CHORD) {
+                    var s = a.syllables[i++]
+                    if (s !== "") {
+                        var lyric = newElement(Element.LYRICS)
+                        lyric.text = s
+                        lyric.verse = (a.verse || 1) - 1
+                        cursor.add(lyric)
+                        used++
+                    }
+                }
+                cursor.next()
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { set: used, unused_syllables: a.syllables.length - i }
+    }
+
+    function opChords(a) {
+        if (!curScore) throw "no score open"
+        var r = measureRange(a.measure)
+        var cursor = curScore.newCursor()
+        cursor.staffIdx = (a.staff || 1) - 1
+        cursor.voice = 0
+        curScore.startCmd()
+        try {
+            for (var i = 0; i < a.symbols.length; i++) {
+                var want = r.start + Math.round(a.symbols[i].beat * ticksPerQuarter)
+                cursor.rewindToTick(want)
+                // rewindToTick snaps to the next segment when nothing starts at 'want': require an exact hit
+                if (!cursor.segment || cursor.tick !== want || cursor.tick >= r.end) throw "no note or rest starts at beat " + a.symbols[i].beat
+                var h = newElement(Element.HARMONY)
+                // Order matters: setting the text BEFORE cursor.add() crashed MuseScore 4.6.5; add first, then set the text.
+                cursor.add(h)
+                h.text = a.symbols[i].text
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { set: a.symbols.length }
+    }
+
+    function opKey(a) {
+        if (!curScore) throw "no score open"
+        var r = measureRange(a.measure)
+        var cursor = curScore.newCursor()
+        cursor.staffIdx = 0
+        cursor.rewindToTick(r.start)
+        curScore.startCmd()
+        try {
+            var k = newElement(Element.KEYSIG)
+            k.key = a.fifths
+            cursor.add(k)
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { fifths: a.fifths, measure: a.measure }
+    }
+
     // Free-form script (toolset 'script' only: the server never sends this operation otherwise).
     // The code is the BODY of a function; it can use curScore, cmd(), Element, ... and may return a JSON-serializable value.
     // Changes must be wrapped in curScore.startCmd() ... curScore.endCmd() by the script itself.
     function runScript(scriptSource) {
-        var value = (new Function("curScore", "cmd", "Element", "mscoreVersion", scriptSource))(curScore, cmd, Element, mscoreVersion)
+        var value = (new Function("curScore", "cmd", "Element", "mscoreVersion", "newElement", scriptSource))(curScore, cmd, Element, mscoreVersion, newElement)
         return { value: value === undefined ? null : value }
     }
 
@@ -111,6 +184,9 @@ MuseScore {
         if (op === "info") return opInfo()
         if (op === "read") return opRead(args)
         if (op === "write") return opWrite(args)
+        if (op === "lyrics") return opLyrics(args)
+        if (op === "chords") return opChords(args)
+        if (op === "key") return opKey(args)
         if (op === "script") return runScript(args.code)
         if (op === "undo") { cmd("undo"); return { undone: true } }
         throw "unknown operation " + op

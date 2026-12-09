@@ -198,3 +198,29 @@ def run_script(code: str, timeout: float = 15.0) -> dict:
     if len(text) > MAX_RESULT_CHARS:
         raise MuseScoreError("result_too_large", f"The script result is {len(text)} characters (limit {MAX_RESULT_CHARS}); return less data.")
     return data
+
+
+# -- text and signature commands ---------------------------------------------------------------------------------
+
+def set_lyrics(measure: int, syllables: list[str], verse: int, staff: int, voice: int) -> dict:
+    if not 1 <= len(syllables) <= 64 or any((not isinstance(s, str)) or len(s) > 64 or "\n" in s for s in syllables):
+        raise MuseScoreError("invalid_arguments", "syllables must be 1..64 strings (max. 64 characters, no line breaks); '' skips a note.")
+    return BRIDGE.call("lyrics", {"measure": measure, "syllables": syllables, "verse": verse, "staff": staff, "voice": voice})
+
+
+def set_chord_symbols(measure: int, symbols: list[dict], staff: int) -> dict:
+    if not 1 <= len(symbols) <= 32:
+        raise MuseScoreError("invalid_arguments", "symbols must contain 1..32 entries.")
+    for index, symbol in enumerate(symbols):
+        text, beat = symbol.get("text"), symbol.get("beat")
+        if not isinstance(text, str) or not 1 <= len(text) <= 24 or any(ord(c) < 32 for c in text):
+            raise MuseScoreError("invalid_arguments", f"symbols[{index}].text must be 1..24 printable characters (e.g. C, F#m7, Bb/D).")
+        if not isinstance(beat, (int, float)) or not 0 <= beat < 64:
+            raise MuseScoreError("invalid_arguments", f"symbols[{index}].beat must be 0..64 (quarter notes from the measure start).")
+    return BRIDGE.call("chords", {"measure": measure, "symbols": symbols, "staff": staff})
+
+
+def set_key_signature(measure: int, fifths: int) -> dict:
+    if not -7 <= fifths <= 7:
+        raise MuseScoreError("invalid_arguments", "fifths must be -7 (flats) .. 7 (sharps).")
+    return BRIDGE.call("key", {"measure": measure, "fifths": fifths})

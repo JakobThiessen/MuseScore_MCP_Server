@@ -261,6 +261,43 @@ def live_undo() -> dict[str, Any]:
     return _guard(live.BRIDGE.call, "undo")
 
 
+class ChordSymbol(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    beat: float = Field(ge=0, lt=64, description="Quarter notes from the measure start; must hit a note or rest (0 = first beat).")
+    text: str = Field(min_length=1, max_length=24, description="Chord symbol text, e.g. C, F#m7, Bb/D, Gsus4.")
+
+
+@mcp.tool()
+def live_set_lyrics(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    syllables: Annotated[list[str], Field(min_length=1, max_length=64, description="One syllable per chord/note from the measure start; '' skips a note; use 'word-' style hyphens as in MuseScore.")],
+    verse: Annotated[int, Field(ge=1, le=8)] = 1,
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Add lyrics to the notes of one measure in the open score (live). One undo step. Rests are skipped. Errors: plugin_not_connected, live_command_failed, timeout."""
+    return _guard(live.set_lyrics, measure, syllables, verse, staff, voice)
+
+
+@mcp.tool()
+def live_set_chord_symbols(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    symbols: Annotated[list[ChordSymbol], Field(min_length=1, max_length=32)],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+) -> dict[str, Any]:
+    """Add chord symbols (harmony text) above a measure of the open score (live). One undo step; fails if a beat has no note or rest."""
+    return _guard(live.set_chord_symbols, measure, [s.model_dump() for s in symbols], staff)
+
+
+@mcp.tool()
+def live_set_key_signature(
+    measure: Annotated[int, Field(ge=1, le=100000, description="The key signature starts at this measure.")],
+    fifths: Annotated[int, Field(ge=-7, le=7, description="-7 (7 flats) .. 0 (C major / A minor) .. 7 (7 sharps).")],
+) -> dict[str, Any]:
+    """Insert a key signature at a measure of the open score (live); notes are not transposed. One undo step."""
+    return _guard(live.set_key_signature, measure, fifths)
+
+
 if "script" in toolsets.enabled():
 
     @mcp.tool()

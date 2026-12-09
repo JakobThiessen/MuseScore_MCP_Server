@@ -2,6 +2,13 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Live: Liedtext, Akkordsymbole, Tonart (0.5.0)
+
+- **Neu:** `live_set_lyrics`, `live_set_chord_symbols`, `live_set_key_signature`; Skripte erhalten `newElement`.
+- **Behoben (vor Auslieferung gefunden):** Akkordsymbol auf einem Beat ohne Note wurde an eine andere Stelle gesetzt (jetzt abgelehnt); Text vor `cursor.add()` liess MuseScore 4.6.5 abstuerzen (Reihenfolge geaendert).
+- **Verworfen:** `live_save_copy` (`writeScore` in 4.6.5 nicht implementiert).
+- **Tests:** 42 automatisierte Tests OK, MCP-Transporttest, GUI-Test mit Rueckkontrolle bestanden.
+
 ## 2026-12-09 - Phase 4: opt-in Skript-Toolset (0.4.0)
 
 - **Neu:** Toolset-Mechanismus `MUSESCORE_MCP_TOOLSETS` (`core`, `script`, `all`), `get_capabilities.toolsets`; Tools `live_run_script` (JS im Plugin) und `run_musescore_cli` nur mit `script`. **Keine Sandbox.** Plugin um Operation `script` erweitert (nach Update MuseScore neu starten).

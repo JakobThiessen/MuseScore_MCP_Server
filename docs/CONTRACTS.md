@@ -1,6 +1,6 @@
 # Vertraege Phasen 1-4 (Datei-Backend, Live-Backend, Skript-Toolset)
 
-Stand: 2026-12-09, Paket `musescore-mcp-server` 0.4.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
+Stand: 2026-12-09, Paket `musescore-mcp-server` 0.5.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
 
 ## Referenzmodell
 
@@ -45,6 +45,9 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `live_info` | Name, Takt- und Staff-Anzahl der geoeffneten Partitur |
 | `live_read` | Akkorde/Pausen einer Staff/Stimme: Takt, Beat (Viertel ab Taktanfang), MIDI-Tonhoehen + Namen, Laenge in Vierteln |
 | `live_write_measure` | Takt-Inhalt (Noten, Akkorde, Pausen) einer Staff/Stimme ersetzen; wird sofort in der GUI sichtbar; zu lange Eingaben werden abgelehnt; **ein** Undo-Schritt |
+| `live_set_lyrics` | Silben auf die Noten eines Takts (ab Taktanfang, `''` ueberspringt eine Note, Strophe 1-8); fuegt hinzu, ersetzt vorhandene Silben anderer Strophen nicht; **ein** Undo-Schritt |
+| `live_set_chord_symbols` | Akkordsymbole (Text wie `Am`, `G7`, `Bb/D`) an Beats eines Takts; jeder Beat muss exakt auf einer Note/Pause beginnen, sonst wird **alles** abgelehnt (nichts geaendert); vorhandene Symbole bleiben (Symbole werden gestapelt); ein Undo-Schritt |
+| `live_set_key_signature` | Tonart (`fifths` -7..7) ab einem Takt einfuegen; Noten werden nicht transponiert; ein Undo-Schritt |
 | `live_undo` | letzte Aenderung in MuseScore rueckgaengig (auch manuelle) |
 
 Fehler: `plugin_not_connected` (mit Anleitung), `live_command_failed` (Meldung von MuseScore), `live_port_unavailable`, `timeout`, `invalid_arguments`. `get_capabilities` meldet `backends.live` nur, solange das Plugin verbunden ist. Nicht automatisch gespeichert.
@@ -53,7 +56,7 @@ Einrichtung: Plugin-Datei nach `Documents\MuseScore4\Plugins\musescore_mcp_live\
 
 ## Toolsets und Skript-Toolset (Phase 4, opt-in)
 
-`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 14 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
+`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 17 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
 
 | Tool (nur mit `script`) | Zweck |
 |---|---|
@@ -62,6 +65,8 @@ Einrichtung: Plugin-Datei nach `Documents\MuseScore4\Plugins\musescore_mcp_live\
 
 **Keine Sandbox.** Beide Tools fuehren freien Code bzw. beliebige Argumente aus: Das Skript hat vollen Zugriff auf die Partitur im Plugin-API, die CLI kann jede Datei lesen und schreiben, die Ihr Benutzerkonto lesen/schreiben darf. Nur aktivieren, wenn dem KI-Client vertraut wird. Die Abnahme-Workflows (Phasen 1-3) kommen ohne diese Tools aus. Das Plugin selbst fuehrt Skripte nur auf Befehl des Servers aus; die lokale Bruecke (127.0.0.1) hat keine Authentifizierung: andere Programme desselben Benutzers koennten sich als Plugin ausgeben oder dem Server falsche Antworten schicken.
 
+**Befund Plugin-API 4.6.5:** Setzt man den Text eines Akkordsymbols (`HARMONY`) **vor** `cursor.add()`, stuerzt MuseScore ab; das Plugin fuegt daher zuerst hinzu und setzt danach den Text. Skripte (`live_run_script`) muessen dieselbe Reihenfolge beachten (`newElement` steht in Skripten zur Verfuegung).
+
 ## Intervalltabelle (`transpose_score`, Modus `interval`)
 
 MuseScore erwartet einen Index der eigenen Intervallliste; der Server uebersetzt die Namen (`P1, A1, d2, m2, M2, A2, d3, m3, M3, A3, d4, P4, A4, d5, P5, A5, d6, m6, M6, A6, d7, m7, M7, A7, d8, P8` = 0..25).
@@ -69,7 +74,7 @@ Per Test gegen echte Transpositionen belegt: M2, m3, M3, P5 (auf und ab) und P8;
 
 ## Bekannte Grenzen
 
-- **Live-Backend:** nur eine Partitur (die aktive), nur Noten/Akkorde/Pausen je Takt (kein Liedtext, keine Akkordsymbole, keine Bindebögen/Dynamik), nur MuseScore 4.6.5 getestet; das Plugin laeuft bis zum Beenden von MuseScore weiter, auch nach "Deaktivieren"; Aenderungen werden nicht gespeichert; `live_write_measure` ersetzt den Takt-Inhalt dieser Stimme.
+- **Live-Backend:** nur eine Partitur (die aktive), Noten/Akkorde/Pausen, Liedtext, Akkordsymbole und Tonart (keine Bindebögen/Dynamik, kein Taktartwechsel, kein Loeschen/Ersetzen von Texten, kein Speichern: `writeScore` ist in MuseScore 4.6.5 laut Log "Not implemented", dafuer `live_read` oder die Datei speichern und mit dem Datei-Backend lesen), nur MuseScore 4.6.5 getestet; das Plugin laeuft bis zum Beenden von MuseScore weiter, auch nach "Deaktivieren"; Aenderungen werden nicht gespeichert; `live_write_measure` ersetzt den Takt-Inhalt dieser Stimme.
 - Bearbeiten betrifft nur ganze Dateien (Transponieren, Parts, Erzeugen); einzelne Noten in einer vorhandenen Partitur zu aendern ist nicht moeglich (Live-Backend, S2-S4 offen).
 - **Akkorde:** `--score-elements` meldet die Noten eines mehrstimmigen Akkords nur als ein `Chord`-Element ohne Tonhoehen (`name` null); die einzelnen Noten erscheinen nicht als `Note`. (Befund MuseScore 4.6.5, im Test belegt.)
 - `create_score`: eine Stimme pro Part und ein System von Noten (keine Bindebogen, Vorschlagsnoten, Mehrstimmigkeit, Dynamik); Akkordsymbole nur mit den Endungen m, 7, maj7, m7, dim, aug, sus4, sus2.

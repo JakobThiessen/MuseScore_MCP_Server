@@ -121,3 +121,34 @@ class BridgeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TextAndSignatureTests(unittest.TestCase):
+    def setUp(self):
+        self.bridge = live.LiveBridge(port=0)
+        live.BRIDGE, self._old = self.bridge, live.BRIDGE
+        self.bridge.start()
+        self.plugin = FakePlugin(self.bridge.port, lambda command: {"echo": command["op"], "args": command["args"]})
+        self.plugin.start()
+        time.sleep(0.3)
+
+    def tearDown(self):
+        self.plugin.running = False
+        time.sleep(0.2)
+        live.BRIDGE = self._old
+        self.bridge.stop()
+
+    def test_valid_calls_reach_plugin(self):
+        self.assertEqual(live.set_lyrics(1, ["La", "", "le-"], 2, 1, 1)["args"]["verse"], 2)
+        self.assertEqual(live.set_chord_symbols(2, [{"beat": 0, "text": "Cm7"}, {"beat": 2.5, "text": "Bb/D"}], 1)["echo"], "chords")
+        self.assertEqual(live.set_key_signature(3, -3)["args"], {"measure": 3, "fifths": -3})
+
+    def test_invalid_input_never_reaches_plugin(self):
+        before = len(self.plugin.seen)
+        bad = [lambda: live.set_lyrics(1, [], 1, 1, 1), lambda: live.set_lyrics(1, ["a\nb"], 1, 1, 1),
+               lambda: live.set_chord_symbols(1, [{"beat": -1, "text": "C"}], 1), lambda: live.set_chord_symbols(1, [{"beat": 0, "text": ""}], 1),
+               lambda: live.set_key_signature(1, 9)]
+        for call in bad:
+            with self.assertRaises(MuseScoreError):
+                call()
+        self.assertEqual(len(self.plugin.seen), before)

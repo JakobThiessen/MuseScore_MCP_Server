@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests" / "data" / "simple.musicxml"
 EXPECTED_TOOLS = {"get_capabilities", "score_info", "list_elements", "export_score", "list_scores", "transpose_score",
                   "extract_parts", "batch_export", "create_score", "live_status", "live_info", "live_read", "live_write_measure",
-                  "live_undo"}
+                  "live_undo", "live_set_lyrics", "live_set_chord_symbols", "live_set_key_signature"}
 
 
 def payload(result):
