@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Spikes S1 und S5 (nur Doku/Skript)
+
+- **Tests (MuseScore 4.6.5, Windows, Kopien in Temp):** `spikes/s1_cli.py` Exit 0; Ergebnisse und Befunde in `docs/SPIKES.md`. S2-S4 offen (braucht GUI-Aktivierung des Plugins). Kein Server-Code.
+
 ## 2026-12-09 - Lizenz MIT und Sprache Python (E7, nur Doku)
 
 - **Doku:** `LICENSE` (MIT), README-Lizenzabschnitt und Badge (EN/DE), E7 in `docs/CONCEPT.md`, Pruefpunkt L1 in `docs/RESEARCH.md`, `AGENTS.md`. Kein Code. Nicht committet.

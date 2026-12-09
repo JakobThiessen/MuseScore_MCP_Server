@@ -1,0 +1,53 @@
+# Spike-Ergebnisse (Phase P0)
+
+Stand: 2026-12-09, MuseScore Studio 4.6.5, Windows 11. Skript: [spikes/s1_cli.py](../spikes/s1_cli.py) (arbeitet nur auf Kopien in einem Temp-Ordner, Originale unveraendert).
+Getestet an zwei Benutzerscores: `Gott_ist_da.mscz` (32 Takte, 106 Noten, Quelle MuseScore 4.1.1) und `Am_Kreuz_C_Dur.mscz` (17 Takte, 76 Noten, Quelle 3.6.2).
+
+## Zusammenfassung
+
+| Spike | Thema | Ergebnis |
+|---|---|---|
+| S1 | CLI-Batch, Transponieren, Parts, Import | **bestanden** (mit Einschraenkungen unten) |
+| S5 | MusicXML-Rundlauf, MSCZ-Container | **bestanden** (Noten und Takte erhalten; Layout kann abweichen) |
+| S2 | Plugin mit WebSocket-Server auf 4.6.5 | **nicht durchgefuehrt** (siehe unten) |
+| S3 | Noten per Plugin/Extension schreiben | **nicht durchgefuehrt** |
+| S4 | Plugin automatisch starten | **nicht durchgefuehrt** |
+
+## S1: Kommandozeile (alles headless, je ca. 1-2 s)
+
+| Funktion | Ergebnis |
+|---|---|
+| Batch-Job `-j job.json` | `[{"in":"a.mscz","out":["x.pdf","x.mid","x.musicxml"]}]` erzeugt alle drei Dateien (Exit 0). `out` als String oder Liste von Strings; **verschachtelte Listen werden abgelehnt (Exit 1303)**. |
+| Transponieren `--score-transpose '{"mode":"by_key","targetKey":2,"direction":"closest"}'` | Funktioniert: alle 106 bzw. 76 Noten geaendert, z. B. C4->D4, B3->A3 (naechste Richtung). Ergebnis kommt als Base64-MSCZ im JSON auf stdout. Die Optionsnamen waren geraten und passten; weitere Modi (`by_interval`, ...) **ungeprueft**. |
+| Parts `--score-parts` | JSON mit Teilenamen und je einem Base64-MSCZ pro Part (die Testscores haben nur "Piano"); mehrteilige Scores **ungeprueft**. |
+| PNG-Export `-o img.png` | `img-1.png` je Seite. |
+
+## S5: Rundlauf und Dateiformat
+
+- **MusicXML-Rundlauf** (`-o x.musicxml`, dann `-o rt.mscz x.musicxml`): Takte, Tonart und **alle Noten (106/106, 76/76 nach Takt/Beat/Staff/Voice/Name)** bleiben erhalten. Abweichung: `Gott_ist_da` hat nach dem Rundlauf 2 statt 1 Seite (Layout), Seitenzahl ist also kein Vergleichsmerkmal.
+- **MSCZ ist ein ZIP** mit `.mscx` (XML), `score_style.mss`, Vorschau und `container.xml`; das MSCX traegt die Quellversion (`4.10` bzw. `3.02`). Direktes Lesen ohne MuseScore ist moeglich, das Format haengt aber von der Hauptversion ab (Entscheidung: nur ueber MuseScore schreiben, MSCX nur lesen).
+
+## Befunde, die den Entwurf beeinflussen
+
+1. **`--score-elements` liefert ungueltiges JSON:** `{"scoreElements": "[...]"}` enthaelt das innere JSON **ohne Escaping der Anfuehrungszeichen**. Der Server muss den inneren Text selbst herausloesen (im Skript `elements_json`). Mit `{"types":["Note"]}` laesst sich nach Typ filtern.
+2. **Zusaetzliche Ausgabe auf stderr:** `Instrument folder environment variable not defined!` (MuseSampler) bei jedem Aufruf; harmlos, nicht als Fehler werten.
+3. **Rueckgabecodes:** Batch-Fehler liefern Exit 1303 bzw. 23; es gibt keine lesbare Fehlermeldung auf stdout, die Ursache steht nur im Log (`%LOCALAPPDATA%\MuseScore\MuseScore4\logs`, mit `-d` ausfuehrlicher). Der Server muss daraus eigene Fehlercodes ableiten.
+4. **Ordner:** Benutzer-Extensions liegen in `%LOCALAPPDATA%\MuseScore\MuseScore4\extensions`, Plugins in `Documents\MuseScore4\Plugins`.
+
+## Headless-Bearbeiten ueber Extensions (zusaetzlich geprueft, nicht gelungen)
+
+Die Hilfe nennt `--extension <uri>` fuer Batch-Jobs; das mitgelieferte `batch_example` ruft ein JS auf, das mit `api.engraving.curScore.addText(...)` die Partitur aendert. Das waere ein Weg zum **Bearbeiten ohne GUI**.
+Auf 4.6.5 scheiterte jeder Versuch (auch mit dem mitgelieferten Beispiel und einem eigenen Composite-Manifest): Exit 23, im Log `ExtensionsProvider::action | ASSERT FAILED: m.actions.size() > 0`
+und `ConverterController::fileConvert | Failed to convert by extension`. Die Manifeste werden geladen (Log), aber die Aktion wird nicht gefunden. Offen: Test auf 4.7.x, andere URI-Form oder Aktivierung der Extension in der GUI.
+Mein Test-Manifest wurde wieder geloescht.
+
+## S2-S4: Live-Plugin, nicht durchgefuehrt
+
+Grund: Ein Plugin muss in MuseScore **in der GUI aktiviert** werden (Plugin-Verwaltung) und der WebSocket-Server laeuft nur im geoeffneten Programm. Das Format der Plugin-Konfiguration (`plugins.json`) ist mir nicht bekannt; sie zu raten oder in Ihre Benutzerkonfiguration zu schreiben, ohne dass Sie dabei sind, halte ich fuer unnoetig riskant.
+Vorschlag: gemeinsamer Termin am PC (ca. 30 Minuten): kleines Test-Plugin in `Documents\MuseScore4\Plugins` ablegen, in der GUI aktivieren, dann S2 (WebSocket-Verbindung), S3 (Note schreiben, Undo) und S4 (Start ohne Klick) ausprobieren. Bis dahin bleibt das Live-Backend **unbelegt**; das Datei-Backend traegt P1/P2 unabhaengig davon.
+
+## Konsequenzen fuer die Phasen
+
+- **P1 kann starten:** `score_info` (`--score-meta`), `list_elements` (`--score-elements`, mit Reparatur des JSON), Export (PDF/MIDI/MusicXML/PNG), Batch.
+- **P2-Teile sind belegt:** Transponieren (`by_key`), Parts, MusicXML-Import/-Rundlauf.
+- **Bearbeiten einzelner Noten** bleibt vom Live-Backend (S2-S4) oder von der Extension-Variante (4.7.x?) abhaengig.
