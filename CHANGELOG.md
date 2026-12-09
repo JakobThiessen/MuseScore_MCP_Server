@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Live-/Bildpruefung Transposition, Transformationen, Stimmen (nur Tests/Doku)
+
+- **E05 live:** Klarinette in B (`bb-clarinet`) mit klingend C4 D4 E4 F#4: `live_read.written_spelling` D E F# G#; `live_set_style concertPitch` schaltet um, `live_info.concert_pitch` folgt; im Screenshot zeigt die Klarinette im Konzerttonmodus C D E F#, sonst D E F# G#.
+- **Neu:** `tests/live_transform_gui_check.py` (Krebs, Umkehrung, Augmentation, Diminution, Stimmen zusammenfuehren/trennen, Stimme leeren); im Screenshot zwei Stimmen (Hals oben/unten) nach 'split' sichtbar.
+
 ## 2026-12-09 - Hot-Reload-Lader: Dauerbetrieb und Syntaxfehler getestet (0.17.1)
 
 - **Fix:** der Lader zerstoert den alten Kern erst, wenn der neue kompiliert; bei einem Syntaxfehler laeuft der alte Kern weiter und der Lader meldet `core error (old core kept)` (Fehlerzeile im Text), dieselbe fehlerhafte Version wird nicht erneut versucht.

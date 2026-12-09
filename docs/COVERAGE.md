@@ -84,7 +84,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | E02 | Staff-Eigenschaften (Schluessel, Linien, Tab, Schlagzeug) | L | - | P3 | teilweise (Schluessel ok; Linien/Tab nicht moeglich) |
 | E03 | Stimme stumm/Solo, Instrumentenklang | L | G | P3 | teilweise (`live_set_part` volume/pan; Mute/Solo nicht moeglich) |
 | E04 | Parts (Einzelstimmen) erzeugen/exportieren | F | S G | P2 | ok (`--score-parts`) |
-| E05 | Transponierende Instrumente (Klingend/Notiert) | F+L | G | P2 | Live: Stil `concertPitch` (`live_set_style`), `live_info.concert_pitch`, `live_read.written_spelling`; Datei: `score_structure.transposition`. Darstellung im Bild **ungeprueft** |
+| E05 | Transponierende Instrumente (Klingend/Notiert) | F+L | G | P2 | Live: Stil `concertPitch` (`live_set_style`), `live_info.concert_pitch`, `live_read.written_spelling`; Datei: `score_structure.transposition`. live und im Bild geprueft (Klarinette in B: klingend C D E F#, geschrieben D E F# G#) |
 | E06 | Instrumentenreihenfolge, Klammern | L | - | P3 | nicht moeglich (4.7.8: `newElement(BRACKET_ITEM)` liefert null, keine Reihenfolge-API), siehe LIMITS.md |
 | E07 | Kopf-Info: Titel, Komponist, Text, Fussnote | F+L | G S | P2/P3 | ok live (`live_set_metadata`) |
 
@@ -109,7 +109,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | G03 | Seitenformat, Raender, Skalierung | L | - | P3 | ok (live, 4.6.5, GUI) (Stil `pageWidth` u. a.) |
 | G04 | Abstaende, Zeilenhoehen, Schriftarten | L | - | P3 | ok (live, 4.6.5, GUI) (Stil-Schluessel) |
 | G05 | Rahmen (Frames) und Textblocks | L | - | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
-| G06 | Notenzeilen verbergen/anzeigen | L | G | P3 | `live_set_staff` `visible` (4.7.8 live geprueft); Darstellung im Bild **ungeprueft** |
+| G06 | Notenzeilen verbergen/anzeigen | L | G | P3 | `live_set_staff` `visible` (4.7.8 live und im Bild geprueft) |
 
 ## H. Wiedergabe und Klang
 
