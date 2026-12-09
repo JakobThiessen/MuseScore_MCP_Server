@@ -2,6 +2,14 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Navigation, Annotationen entfernen/verschieben, Struktur (0.14.0, MuseScore 4.7.8)
+
+- **Neu (live):** `live_add_navigation` (Segno/Coda/To Coda/Fine/D.C./D.S.), `live_remove_annotations`, `live_move_annotation`; Auf-/Abstrich und Flageolett in `live_add_articulations`; `live_read` liefert `structure`.
+- **Neu (Datei):** `score_structure`, `find_repeated_measures` (`src/musescore_mcp/structure.py`, Tests `tests/test_structure.py`, Rundlauf mit echtem MuseScore belegt).
+- **MuseScore 4.7.8:** `--score-elements` hat ein neues Format (ohne Optionen, gueltiges JSON); `scores.list_elements` unterstuetzt beide Formate. Alle 49 Tests bestanden.
+- **Nicht moeglich (LIMITS.md):** Takte loeschen (`time-delete` wirkungslos), Hairpins.
+- **GUI:** `tests/live_nav_gui_check.py` (Segno, Coda, D.S. al Coda, Auf-/Abstrich, verschobenes 'pizz.', entferntes Akkordsymbol im Screenshot bestaetigt).
+
 ## 2026-12-09 - Abdeckungsmatrix abgeglichen
 
 - **Doku:** `docs/COVERAGE.md` Status aller Live-Zeilen und der Datei-Zeilen B07-B09, I04-I06, I08 nachgetragen (nur geprueftes als ok; MIDI-Import frisch belegt).

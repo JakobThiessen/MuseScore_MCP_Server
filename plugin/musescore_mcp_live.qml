@@ -57,8 +57,17 @@ MuseScore {
         if (!curScore) throw "no score open"
         var from = a.measure_from || 1, to = a.measure_to || curScore.nmeasures
         var staff = (a.staff || 1) - 1, voice = (a.voice || 1) - 1, track = staff * 4 + voice
-        var out = [], m = measureAt(from), index = from
+        var out = [], structure = [], m = measureAt(from), index = from
         while (m && index <= to) {
+            var st = {}
+            if (m.repeatStart) st.repeat_start = true
+            if (m.repeatEnd) { st.repeat_end = true; st.repeat_count = m.repeatCount }
+            for (var me = 0; me < m.elements.length; me++) {
+                var mt = m.elements[me]
+                if (mt.type === Element.MARKER) { if (!st.markers) st.markers = []; st.markers.push(mt.label) }
+                if (mt.type === Element.JUMP) { if (!st.jumps) st.jumps = []; st.jumps.push(mt.text) }
+            }
+            for (var sk in st) { st.measure = index; structure.push(st); break }
             var start = m.firstSegment.tick
             var end = m.nextMeasure ? m.nextMeasure.firstSegment.tick : 2147483647
             for (var seg = m.firstSegment; seg && seg.tick < end; seg = seg.next) {
@@ -113,7 +122,7 @@ MuseScore {
             }
             m = m.nextMeasure; index++
         }
-        return { events: out }
+        return { events: out, structure: structure }
     }
 
     // A cursor for voice 2-4 only gets a segment when it is positioned in voice 1 first and switched afterwards
@@ -257,7 +266,8 @@ MuseScore {
     function opArticulations(a) {
         if (!curScore) throw "no score open"
         var syms = { staccato: SymId.articStaccatoAbove, accent: SymId.articAccentAbove, tenuto: SymId.articTenutoAbove,
-                     marcato: SymId.articMarcatoAbove, staccatissimo: SymId.articStaccatissimoAbove, fermata: SymId.fermataAbove }
+                     marcato: SymId.articMarcatoAbove, staccatissimo: SymId.articStaccatissimoAbove, fermata: SymId.fermataAbove,
+                     up_bow: SymId.stringsUpBow, down_bow: SymId.stringsDownBow, harmonic: SymId.stringsHarmonic }
         curScore.startCmd()
         try {
             for (var i = 0; i < a.items.length; i++) {
@@ -475,6 +485,122 @@ MuseScore {
         return { added: plan.length }
     }
 
+    function annotationType(kind) {
+        var t = { chord_symbol: Element.HARMONY, dynamic: Element.DYNAMIC, tempo: Element.TEMPO_TEXT, staff_text: Element.STAFF_TEXT,
+                  system_text: Element.SYSTEM_TEXT, rehearsal_mark: Element.REHEARSAL_MARK }[kind]
+        if (t === undefined) throw "unknown annotation kind " + kind
+        return t
+    }
+
+    // Annotations of one measure on one staff (all voices), optionally only those at one beat.
+    function findAnnotations(measureIndex, staff, kinds, beat) {
+        var r = measureRange(measureIndex), out = []
+        var types = []
+        for (var k = 0; k < kinds.length; k++) types.push(annotationType(kinds[k]))
+        var t0 = (staff - 1) * 4
+        for (var seg = r.m.firstSegment; seg && seg.tick < r.end; seg = seg.next) {
+            if (beat !== undefined && beat !== null && seg.tick !== r.start + Math.round(beat * ticksPerQuarter)) continue
+            for (var i = 0; i < seg.annotations.length; i++) {
+                var an = seg.annotations[i]
+                if (types.indexOf(an.type) >= 0 && an.track >= t0 && an.track < t0 + 4)
+                    out.push({ el: an, beat: (seg.tick - r.start) / ticksPerQuarter })
+            }
+        }
+        return out
+    }
+
+    // Select one element and delete it with the delete command (outside startCmd; select+delete worked in 4.7.8)
+    function deleteElement(el) {
+        curScore.selection.clear()
+        curScore.selection.select(el)
+        cmd("delete")
+        curScore.selection.clear()
+    }
+
+    function opRemoveAnnotations(a) {
+        if (!curScore) throw "no score open"
+        var removed = [], guard = 0
+        var m = measureRange(a.measure).m
+        var kinds = [], nav = []
+        for (var q = 0; q < a.kinds.length; q++) {
+            if (a.kinds[q] === "marker" || a.kinds[q] === "jump") nav.push(a.kinds[q]); else kinds.push(a.kinds[q])
+        }
+        if (kinds.length > 0) {
+            while (guard++ < 200) {
+                var found = findAnnotations(a.measure, a.staff, kinds, a.beat)
+                if (found.length === 0) break
+                removed.push({ kind: found[0].el.name, beat: found[0].beat, text: "" + found[0].el.text })
+                deleteElement(found[0].el)
+            }
+        }
+        if (nav.length > 0) {
+            curScore.startCmd()
+            try {
+                for (var j = m.elements.length - 1; j >= 0; j--) {
+                    var t = m.elements[j].type
+                    if ((t === Element.MARKER && nav.indexOf("marker") >= 0) || (t === Element.JUMP && nav.indexOf("jump") >= 0)) {
+                        removed.push({ kind: m.elements[j].name, text: "" + (m.elements[j].text !== undefined ? m.elements[j].text : "") })
+                        m.remove(m.elements[j])
+                    }
+                }
+            } catch (e) { curScore.endCmd(true); throw e }
+            curScore.endCmd()
+        }
+        return { removed: removed }
+    }
+
+    function opMoveAnnotation(a) {
+        if (!curScore) throw "no score open"
+        var found = findAnnotations(a.measure, a.staff, [a.kind], a.beat)
+        if (found.length === 0) throw "no " + a.kind + " at measure " + a.measure + " beat " + a.beat
+        if (found.length > 1) throw "several " + a.kind + " marks at measure " + a.measure + " beat " + a.beat + "; remove the extra ones first"
+        var old = found[0].el
+        var text = "" + old.text, tempo = a.kind === "tempo" ? old.tempo : null
+        exactCursor(a.to_measure, a.to_beat, a.staff, 1)   // validate the target before touching anything
+        deleteElement(old)
+        var cursor = exactCursor(a.to_measure, a.to_beat, a.staff, 1)
+        curScore.startCmd()
+        try {
+            var el = newElement(annotationType(a.kind))
+            cursor.add(el)   // add first, then set the text
+            if (tempo !== null) el.tempo = tempo
+            el.text = text
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { moved: a.kind, text: text, to_measure: a.to_measure, to_beat: a.to_beat }
+    }
+
+    function opNavigation(a) {
+        if (!curScore) throw "no score open"
+        var marks = { segno: 0, varsegno: 1, coda: 2, varcoda: 3, codetta: 4, fine: 5, to_coda: 6 }
+        var jumps = { dc: ["D.C.", "start", "end", ""], dc_al_fine: ["D.C. al Fine", "start", "fine", ""], dc_al_coda: ["D.C. al Coda", "start", "coda", "codab"],
+                      ds: ["D.S.", "segno", "end", ""], ds_al_fine: ["D.S. al Fine", "segno", "fine", ""], ds_al_coda: ["D.S. al Coda", "segno", "coda", "codab"] }
+        for (var i = 0; i < a.items.length; i++) {
+            var it = a.items[i]
+            if (marks[it.kind] === undefined && jumps[it.kind] === undefined) throw "unknown navigation kind " + it.kind
+            measureRange(it.measure)
+        }
+        curScore.startCmd()
+        try {
+            for (var k = 0; k < a.items.length; k++) {
+                var item = a.items[k], c = curScore.newCursor()
+                c.staffIdx = 0; c.voice = 0
+                c.rewindToTick(measureRange(item.measure).start)
+                if (marks[item.kind] !== undefined) {
+                    var mk = newElement(Element.MARKER)
+                    c.add(mk)
+                    mk.markerType = marks[item.kind]
+                } else {
+                    var j = jumps[item.kind], jp = newElement(Element.JUMP)
+                    c.add(jp)
+                    jp.text = j[0]; jp.jumpTo = j[1]; jp.playUntil = j[2]; jp.continueAt = j[3]
+                }
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { added: a.items.length }
+    }
+
     function opMeasure(a) {
         if (!curScore) throw "no score open"
         var m = measureRange(a.measure).m
@@ -664,6 +790,9 @@ MuseScore {
         if (op === "staff") return opStaff(args)
         if (op === "fingering") return opFingering(args)
         if (op === "measure") return opMeasure(args)
+        if (op === "remove_annotations") return opRemoveAnnotations(args)
+        if (op === "move_annotation") return opMoveAnnotation(args)
+        if (op === "navigation") return opNavigation(args)
         if (op === "layout") return opLayout(args)
         if (op === "part") return opPart(args)
         if (op === "ornaments") return opOrnaments(args)

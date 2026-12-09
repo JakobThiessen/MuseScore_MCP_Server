@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, editing, generate, live, musescore, scores, scripting, toolsets
+from . import __version__, editing, generate, live, musescore, scores, scripting, structure, toolsets
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -71,6 +71,33 @@ def list_elements(
     Read-only. Errors: invalid_arguments, file_not_found, unsupported_format, elements_parse_failed (e.g. an element text contains a double quote), musescore_failed, timeout.
     """
     return _guard(scores.list_elements, path, types, part_id, measure_from, measure_to, staff, voice, limit, offset)
+
+
+@mcp.tool()
+def score_structure(
+    path: AbsPath,
+    part: Annotated[int, Field(ge=1, le=64, description="Part to read (1-based); structure marks are the same in practice for all parts.")] = 1,
+) -> dict[str, Any]:
+    """Read the structure of a score file: time/key changes, tempo, repeat signs (with count), volta endings, segno/coda/jump marks, rehearsal marks and special barlines, per measure.
+
+    Read-only; goes through a MusicXML export (MuseScore headless unless the file is already .musicxml). Only measures with something to report are listed.
+    Errors: invalid_arguments, file_not_found, unsupported_format, musescore_failed, musicxml_parse_failed, timeout.
+    """
+    return _guard(structure.score_structure, path, part)
+
+
+@mcp.tool()
+def find_repeated_measures(
+    path: AbsPath,
+    part: Annotated[int, Field(ge=1, le=64)] = 1,
+    max_length: Annotated[int, Field(ge=1, le=16, description="Longest block of measures to test for immediate repetition.")] = 8,
+) -> dict[str, Any]:
+    """Find identical measures and blocks of measures that repeat right after themselves (candidates for repeat signs). Suggestions only; the file is not changed.
+
+    Compares pitches, durations and voices (ignores lyrics, chord symbols, text); rest-only measures are skipped. Apply a suggestion in the open score with live_set_repeats.
+    Errors: invalid_arguments, file_not_found, unsupported_format, musescore_failed, musicxml_parse_failed, timeout.
+    """
+    return _guard(structure.find_repeated_measures, path, part, max_length)
 
 
 @mcp.tool()
@@ -344,7 +371,7 @@ def live_write_tuplet(
 
 class ArticulationItem(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    kind: Literal["staccato", "accent", "tenuto", "marcato", "staccatissimo", "fermata"]
+    kind: Literal["staccato", "accent", "tenuto", "marcato", "staccatissimo", "fermata", "up_bow", "down_bow", "harmonic"]
     beat: float = Field(ge=0, lt=64, description="Quarter notes from the measure start; must hit a note (a fermata may also sit on a rest).")
 
 
@@ -355,8 +382,45 @@ def live_add_articulations(
     staff: Annotated[int, Field(ge=1, le=64)] = 1,
     voice: Annotated[int, Field(ge=1, le=4)] = 1,
 ) -> dict[str, Any]:
-    """Add staccato, accent, tenuto, marcato, staccatissimo or fermata marks to notes of a measure (live). One undo step; the whole call is rejected if a beat has no note."""
+    """Add staccato, accent, tenuto, marcato, staccatissimo, fermata, up_bow, down_bow or harmonic marks to notes of a measure (live). One undo step; the whole call is rejected if a beat has no note."""
     return _guard(live.add_articulations, measure, [i.model_dump() for i in items], staff, voice)
+
+
+class NavigationItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    measure: int = Field(ge=1, le=100000, description="Measure where the mark sits (at its start).")
+    kind: Literal["segno", "varsegno", "coda", "varcoda", "codetta", "fine", "to_coda",
+                  "dc", "dc_al_fine", "dc_al_coda", "ds", "ds_al_fine", "ds_al_coda"] = Field(description="Marker (segno, coda, 'To Coda', Fine, ...) or a jump text (D.C./D.S. with target presets).")
+
+
+@mcp.tool()
+def live_add_navigation(items: Annotated[list[NavigationItem], Field(min_length=1, max_length=32)]) -> dict[str, Any]:
+    """Add Segno, Coda, 'To Coda', Fine and D.C./D.S. jump marks to measures of the open score (live). Jumps get MuseScore's jump/play-until/continue targets (segno, coda, fine). One undo step; remove with live_remove_annotations (kinds marker/jump)."""
+    return _guard(live.add_navigation, [i.model_dump() for i in items])
+
+
+@mcp.tool()
+def live_remove_annotations(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    kinds: Annotated[list[Literal["chord_symbol", "dynamic", "tempo", "staff_text", "system_text", "rehearsal_mark", "marker", "jump"]], Field(min_length=1, max_length=8, description="What to remove; marker = Segno/Coda/Fine, jump = D.C./D.S.")],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    beat: Annotated[float | None, Field(ge=0, lt=64, description="Only marks at this beat (not for marker/jump, which belong to the whole measure). Omit for the whole measure.")] = None,
+) -> dict[str, Any]:
+    """Remove chord symbols, dynamics, tempo/staff/system texts, rehearsal marks, markers or jumps from a measure (live). Returns what was removed. One undo step per removed mark."""
+    return _guard(live.remove_annotations, measure, list(kinds), staff, beat)
+
+
+@mcp.tool()
+def live_move_annotation(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    beat: Annotated[float, Field(ge=0, lt=64)],
+    kind: Literal["chord_symbol", "dynamic", "tempo", "staff_text", "system_text", "rehearsal_mark"],
+    to_measure: Annotated[int, Field(ge=1, le=100000)],
+    to_beat: Annotated[float, Field(ge=0, lt=64, description="Must hit a note or rest.")],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+) -> dict[str, Any]:
+    """Move one chord symbol, dynamic, tempo, staff/system text or rehearsal mark to another position (live; the old mark is deleted, a new one with the same text is created). The target is checked first. Fails if several marks of that kind sit at the source beat."""
+    return _guard(live.move_annotation, measure, beat, kind, to_measure, to_beat, staff)
 
 
 @mcp.tool()

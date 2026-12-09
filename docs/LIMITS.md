@@ -1,6 +1,6 @@
 # Grenzen der Plugin-API (MuseScore 4.6.5) und Pruefplan fuer 4.7.x
 
-Stand 2026-12-09, alle Befunde mit MuseScore 4.6.5 unter Windows (Plugin-API 4.6). Die Spalte **4.7.x** wird erst
+Stand 2026-12-09, Befunde mit MuseScore 4.6.5 unter Windows (Plugin-API 4.6); seit dem Umstieg auf MuseScore 4.7.8 (API 4.7) sind neue Befunde dort geprueft und als 4.7.8 gekennzeichnet. Die Spalte 4.7.x der aelteren Zeilen bleibt 'ungeprueft', bis sie erneut probiert werden. Die Spalte **4.7.x** wird erst
 gefuellt, wenn 4.7 geprueft wird (vom Benutzer fuer spaeter vorgesehen); bis dahin gilt "ungeprueft". Gehen Funktionen
 dort, kommt der Wechsel in `CHANGELOG.md` und die Spalte hier wird aktualisiert.
 
@@ -26,6 +26,8 @@ dort, kommt der Wechsel in `CHANGELOG.md` und die Spalte hier wird aktualisiert.
 | `Measure.lineBreak`/`pageBreak`-Eigenschaften | nicht echt (JS-Wrapper nimmt Zuweisungen an, MuseScore ignoriert sie) | Layout-Break-Element (`live_set_layout`) | ungeprueft |
 | Staff-Linienzahl, Tabulatur, Staff ausblenden | `Staff.lines()` braucht ein Fraction-Argument und ist nur lesend, `show` schreibgeschuetzt, kein Setter fuer den Stafftyp | von Hand | ungeprueft |
 | Gitarrengriffbilder (FRET_DIAGRAM) | Element anlegbar, aber Punkte/Barre/Saiten nicht setzbar (`setDot` fehlt) | von Hand | ungeprueft |
+| Takte loeschen | in 4.7.8: `cmd('time-delete')` und vier weitere Befehlsnamen mit Bereichsauswahl ohne Wirkung (Taktzahl bleibt); keine Lösch-Funktion am Score-Objekt (`removeMeasures` o. ae. fehlen) | Inhalt leeren (`live_delete_range`), von Hand loeschen | in 4.7.8 nicht moeglich (4.6.5 nicht erneut geprueft) |
+| Hairpins (Crescendo/Decrescendo-Gabeln) | in 4.7.8: `cmd('add-hairpin')` ohne Wirkung, `cursor.add(newElement(HAIRPIN))` (auch mit `spannerTicks`) erzeugt nichts Sichtbares, kein Absturz | Dynamikzeichen (`live_add_markings`), Text 'cresc.' als Staff-Text | in 4.7.8 nicht moeglich |
 | Wiedergabe | bewusst nie gestartet (Benutzerwunsch: kein Ton) | - | - |
 
 ## Pruefplan fuer 4.7.x (spaeter)

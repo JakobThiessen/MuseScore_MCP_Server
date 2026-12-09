@@ -110,11 +110,11 @@ class TransportTests(unittest.TestCase):
         default_tools, default_sets = asyncio.run(tool_names(None))
         self.assertEqual(default_sets, ["core"])
         self.assertFalse(SCRIPT_TOOLS & default_tools)
-        self.assertEqual(len(default_tools), 42)
+        self.assertEqual(len(default_tools), 47)
         script_tools, script_sets = asyncio.run(tool_names("core,script"))
         self.assertEqual(script_sets, ["core", "script"])
         self.assertTrue(SCRIPT_TOOLS <= script_tools)
-        self.assertEqual(len(script_tools), 44)
+        self.assertEqual(len(script_tools), 49)
 
 
 if __name__ == "__main__":

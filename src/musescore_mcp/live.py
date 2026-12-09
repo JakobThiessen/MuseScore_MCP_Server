@@ -317,7 +317,7 @@ def write_tuplet(measure: int, beat: float, actual: int, normal: int, base: str,
     return BRIDGE.call("tuplet", {"measure": measure, "beat": beat, "actual": actual, "normal": normal, "base": base, "events": payload, "staff": staff, "voice": voice})
 
 
-ARTICULATIONS = ("staccato", "accent", "tenuto", "marcato", "staccatissimo", "fermata")
+ARTICULATIONS = ("staccato", "accent", "tenuto", "marcato", "staccatissimo", "fermata", "up_bow", "down_bow", "harmonic")
 CLEFS = ("treble", "bass", "alto", "tenor", "soprano", "mezzo_soprano")
 
 
@@ -488,3 +488,38 @@ def set_staff(staff: int, small: bool | None, color: str | None) -> dict:
     if color is not None and not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
         raise MuseScoreError("invalid_arguments", "color must look like #336699.")
     return BRIDGE.call("staff", {"staff": staff, "small": small, "color": color})
+
+
+ANNOTATION_KINDS = ("chord_symbol", "dynamic", "tempo", "staff_text", "system_text", "rehearsal_mark")
+REMOVABLE_KINDS = ANNOTATION_KINDS + ("marker", "jump")
+NAVIGATION_KINDS = ("segno", "varsegno", "coda", "varcoda", "codetta", "fine", "to_coda",
+                    "dc", "dc_al_fine", "dc_al_coda", "ds", "ds_al_fine", "ds_al_coda")
+
+
+def remove_annotations(measure: int, kinds: list[str], staff: int, beat: float | None) -> dict:
+    if not 1 <= len(kinds) <= len(REMOVABLE_KINDS):
+        raise MuseScoreError("invalid_arguments", "kinds must list 1.." + str(len(REMOVABLE_KINDS)) + " kinds.")
+    for kind in kinds:
+        if kind not in REMOVABLE_KINDS:
+            raise MuseScoreError("invalid_arguments", f"kind must be one of {', '.join(REMOVABLE_KINDS)}.")
+    if beat is not None and not 0 <= beat < 64:
+        raise MuseScoreError("invalid_arguments", "beat must be 0..64.")
+    return BRIDGE.call("remove_annotations", {"measure": measure, "kinds": list(kinds), "staff": staff, "beat": beat})
+
+
+def move_annotation(measure: int, beat: float, kind: str, to_measure: int, to_beat: float, staff: int) -> dict:
+    if kind not in ANNOTATION_KINDS:
+        raise MuseScoreError("invalid_arguments", f"kind must be one of {', '.join(ANNOTATION_KINDS)}.")
+    for name, value in (("beat", beat), ("to_beat", to_beat)):
+        if not 0 <= value < 64:
+            raise MuseScoreError("invalid_arguments", f"{name} must be 0..64.")
+    return BRIDGE.call("move_annotation", {"measure": measure, "beat": beat, "kind": kind, "to_measure": to_measure, "to_beat": to_beat, "staff": staff})
+
+
+def add_navigation(items: list[dict]) -> dict:
+    if not 1 <= len(items) <= 32:
+        raise MuseScoreError("invalid_arguments", "items must contain 1..32 entries.")
+    for index, item in enumerate(items):
+        if item.get("kind") not in NAVIGATION_KINDS:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].kind must be one of {', '.join(NAVIGATION_KINDS)}.")
+    return BRIDGE.call("navigation", {"items": items})

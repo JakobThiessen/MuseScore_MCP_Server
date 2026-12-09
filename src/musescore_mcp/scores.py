@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import tempfile
 from pathlib import Path
@@ -73,6 +74,35 @@ def score_info(path: str) -> dict:
     return {"path": str(source), "seconds": result.seconds, "metadata": data}
 
 
+_PITCH_NAME = re.compile(r"^([A-G])([#b]{1,2})(-?\d+)$")  # 4.7.x prints F#4/Bb3, 4.6.x F♯4/B♭3: keep the 4.6 form
+
+
+def _scan_elements(source: Path, types: list[str] | None):
+    """Run ``--score-elements``. 4.7.x takes no options and prints valid JSON; 4.6.x takes a JSON option and prints a broken wrapper."""
+    result = musescore.run(["--score-elements", str(source)])
+    if result.exit_code == 0:
+        try:
+            parsed = _first_list(result.stdout)
+            if isinstance(parsed, list):
+                return parsed, result
+        except ValueError:
+            pass
+    result = musescore.run(["--score-elements", json.dumps({"types": list(types or [])}), str(source)])
+    try:
+        return parse_elements_output(result.stdout), result
+    except MuseScoreError as error:
+        if error.code == "elements_parse_failed" and result.exit_code != 0:
+            raise _failed(result, "--score-elements") from error
+        raise
+
+
+def _first_list(text: str):
+    start = text.find("[{")
+    if start < 0:
+        raise ValueError("no JSON list in output")
+    return json.loads(text[start:])
+
+
 def list_elements(path: str, types: list[str] | None = None, part_id: str | None = None, measure_from: int | None = None,
                   measure_to: int | None = None, staff: int | None = None, voice: int | None = None,
                   limit: int = 200, offset: int = 0) -> dict:
@@ -87,28 +117,31 @@ def list_elements(path: str, types: list[str] | None = None, part_id: str | None
     if measure_from and measure_to and measure_from > measure_to:
         raise MuseScoreError("invalid_arguments", "measure_from must be <= measure_to.")
     source = resolve_score(path)
-    result = musescore.run(["--score-elements", json.dumps({"types": list(types or [])}), str(source)])
-    try:
-        parts = parse_elements_output(result.stdout)
-    except MuseScoreError as error:
-        if error.code == "elements_parse_failed" and result.exit_code != 0:
-            raise _failed(result, "--score-elements") from error
-        raise
+    parts, result = _scan_elements(source, types)
+    wanted = set(types or [])
     rows = []
     for part in parts:
         if part_id is not None and str(part.get("partId")) != part_id:
             continue
+        # 4.7.x: flat list in "elements"; 4.6.x: grouped by type in "types"
+        entries = [(e.get("type"), e) for e in part.get("elements", [])]
         for group in part.get("types", []):
-            for element_type, entries in group.items():
-                for entry in entries:
-                    row = {"type": element_type, "part_id": part.get("partId"), "instrument_id": part.get("instrumentId"),
-                           "measure": entry["measureIdx"] + 1, "beat": entry["beat"], "staff": entry["staffIdx"] + 1,
-                           "voice": entry["voiceIdx"] + 1, "name": entry.get("name")}
-                    if (measure_from and row["measure"] < measure_from) or (measure_to and row["measure"] > measure_to):
-                        continue
-                    if (staff and row["staff"] != staff) or (voice and row["voice"] != voice):
-                        continue
-                    rows.append(row)
+            for element_type, grouped in group.items():
+                entries += [(element_type, e) for e in grouped]
+        for element_type, entry in entries:
+            if wanted and element_type not in wanted:
+                continue
+            name = entry.get("name") if entry.get("name") is not None else entry.get("text")
+            if isinstance(name, str):
+                name = _PITCH_NAME.sub(lambda m: m.group(1) + m.group(2).replace("#", "♯").replace("b", "♭") + m.group(3), name)
+            row = {"type": element_type, "part_id": part.get("partId"), "instrument_id": part.get("instrumentId"),
+                   "measure": entry.get("measureIdx", 0) + 1, "beat": entry.get("beat", 0), "staff": entry.get("staffIdx", 0) + 1,
+                   "voice": entry.get("voiceIdx", 0) + 1, "name": name}
+            if (measure_from and row["measure"] < measure_from) or (measure_to and row["measure"] > measure_to):
+                continue
+            if (staff and row["staff"] != staff) or (voice and row["voice"] != voice):
+                continue
+            rows.append(row)
     rows.sort(key=lambda r: (r["measure"], r["beat"], r["staff"], r["voice"], r["type"]))
     counts: dict[str, int] = {}
     for row in rows:

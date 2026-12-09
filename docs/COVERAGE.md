@@ -31,7 +31,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | B08 | Texte, Dynamik, Artikulation, Liedtext lesen | F+L | - | P1 | ok (Datei: `list_elements` Lyrics/Harmony, `score_info` Zaehler; live: `live_read`) |
 | B09 | Akkordsymbole lesen | F+L | - | P1 | ok (Datei: `list_elements` Harmony; live: `live_read`) |
 | B10 | Stilparameter lesen | F+L | G | P1 | ok live (`live_get_style`) |
-| B11 | Partitur-Struktur (Wiederholungen, Voltas, Marken, Songform) | F | G | P1 | offen (Wiederholungen nur live setzbar; Datei-Struktur nicht gelesen) |
+| B11 | Partitur-Struktur (Wiederholungen, Voltas, Marken, Songform) | F | G | P1 | ok (Datei: `score_structure`, geprueft an MuseScore-Rundlauf 4.7.8; live: `live_read` `structure`) |
 | B12 | Elemente suchen (Filter: Typ, Tonhoehe, Takt, Staff, Stimme) | F | G | P1 | ok |
 | B13 | Tonumfang, Statistik, Notenwerte-Verteilung | F | - | P1 | ok (aus B03) |
 | B14 | Validierung (Taktlaenge, fehlende Pausen, Doppelungen) | F | - | P2 | ok |
@@ -63,12 +63,12 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
-| D01 | Takt(e) einfuegen/anhaengen/loeschen | L | G T J | P3 | teilweise (`live_append_measures`, `live_insert_measures`; Takte loeschen offen) |
+| D01 | Takt(e) einfuegen/anhaengen/loeschen | L | G T J | P3 | teilweise (`live_append_measures`, `live_insert_measures`; Takte loeschen nicht moeglich in 4.7.8, LIMITS.md) |
 | D02 | Taktart setzen | L | G S T | P2/P3 | ok (live, 4.6.5, GUI) (`live_set_time_signature`) |
 | D03 | Tonart setzen | L | T | P3 | ok (live, 4.6.5, GUI) (`live_set_key_signature`) |
 | D04 | Tempo setzen/aendern | F+L | G T S | P2/P3 | ok live (Tempo ueber `live_add_markings`); Datei-Seite offen |
 | D05 | Wiederholungen, Voltas | L | G | P3 | teilweise (Wiederholungszeichen ok, Voltas nicht moeglich) |
-| D06 | Probenziffern, Marken (Segno/Coda), Dal Segno | L | G T | P3 | teilweise (Probenziffern ok, Segno/Coda offen) |
+| D06 | Probenziffern, Marken (Segno/Coda), Dal Segno | L | G T | P3 | ok (live, 4.7.8, GUI) (Probenziffern `live_add_markings`; Segno/Coda/Fine/D.C./D.S. `live_add_navigation`) |
 | D07 | Zeilen-/Seitenumbruch, Systeme je Seite | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_layout`) |
 | D08 | Taktnummern, Auftakt | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_measure`) |
 | D09 | Mehrtaktpausen, Takt-Wiederholungszeichen | L | G | P3 | ok (live, 4.6.5, GUI) (Stil `createMultiMeasureRests`) |
@@ -92,13 +92,13 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
-| F01 | Akkordsymbole setzen/verschieben | L | G T | P3 | teilweise (setzen ok, Verschieben/Entfernen offen) |
-| F02 | Dynamik, Crescendo/Decrescendo | L | T | P3 | teilweise (Dynamik ok, Hairpins offen) |
+| F01 | Akkordsymbole setzen/verschieben | L | G T | P3 | ok (live, 4.7.8, GUI) (`live_set_chord_symbols`, `live_move_annotation`, `live_remove_annotations`) |
+| F02 | Dynamik, Crescendo/Decrescendo | L | T | P3 | teilweise (Dynamik ok; Hairpins nicht moeglich in 4.7.8, LIMITS.md) |
 | F03 | Liedtext (mehrere Strophen) | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_lyrics`) |
 | F04 | Staff-/System-Text, Spieltechnik, Expression | L | G | P3 | ok (live, 4.6.5, GUI) (`live_add_markings`) |
 | F05 | Gitarrengriffbilder (Fretboard Diagrams) | L | - | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
-| F06 | Text-Marken/Labels, Anmerkungen entfernen | L | G | P3 | offen (Entfernen) |
-| F07 | Fingersatz, Bogenstriche | L | - | P3 | teilweise (Fingersatz ok, Bogenstriche offen) |
+| F06 | Text-Marken/Labels, Anmerkungen entfernen | L | G | P3 | ok (live, 4.7.8, GUI) (`live_remove_annotations`) |
+| F07 | Fingersatz, Bogenstriche | L | - | P3 | ok (live, 4.7.8, GUI) (Fingersatz; Auf-/Abstrich `live_add_articulations`) |
 
 ## G. Layout und Stil
 
@@ -147,7 +147,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | J05 | Harmonie-/Akkordanalyse | F | S | P2 | ok (aus B03) |
 | J06 | Tonart-/Tonleiter-Erkennung | F | S | P2 | ok |
 | J07 | Intervall- und Stimmfuehrungs-Check | F | - | P2 | ok |
-| J08 | Wiederholte Takte erkennen, Wiederholungszeichen anwenden | F+L | G | P2/P3 | offen |
+| J08 | Wiederholte Takte erkennen, Wiederholungszeichen anwenden | F+L | G | P2/P3 | ok (Datei, 4.7.8) (`find_repeated_measures`: Vorschlaege; Anwenden mit `live_set_repeats`) |
 | J09 | Vergleich zweier Partituren (Diff) | F | - | P2 | ok |
 
 ## K. Generierung
