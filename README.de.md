@@ -17,7 +17,7 @@ Ein MCP-Server, der KI-Assistenten (z. B. Claude) strukturierten Zugriff auf [Mu
 
 ## Status
 
-**Phasen 1-4 umgesetzt (2026-12-09, Version 0.6.0):** das Live-Backend haengt jetzt auch Takte an, leert Takte, fuegt Takte ein, setzt Tempo, Dynamik, Text, Probenziffern, Taktarten, Metadaten und Tonhoehen (keine Halte-/Bindebogen: die Plugin-API kann sie nicht zuverlaessig erzeugen), liest die Auswahl und stellt wieder her (26 Tools; 28 mit Skript-Toolset). Frueherer Hinweis: das Live-Backend setzt jetzt auch Liedtext, Akkordsymbole und Tonart (17 Tools; 19 mit Skript-Toolset). Frueherer Hinweis: ein opt-in Toolset `script` (`MUSESCORE_MCP_TOOLSETS=core,script`) ergaenzt zwei freie Werkzeuge, `live_run_script` und `run_musescore_cli` (dann 19 Tools; **keine Sandbox**, standardmaessig aus und ohne Aktivierung nicht einmal gelistet).
+**Phasen 1-4 umgesetzt (2026-12-09, Version 0.6.0):** das Live-Backend haengt jetzt auch Takte an, leert Takte, fuegt Takte ein, setzt Wiederholungszeichen, fuegt Instrumente hinzu, setzt Tempo, Dynamik, Text, Probenziffern, Taktarten, Metadaten und Tonhoehen (keine Halte-/Bindebogen: die Plugin-API kann sie nicht zuverlaessig erzeugen), liest die Auswahl und stellt wieder her (28 Tools; 30 mit Skript-Toolset). Frueherer Hinweis: das Live-Backend setzt jetzt auch Liedtext, Akkordsymbole und Tonart (17 Tools; 19 mit Skript-Toolset). Frueherer Hinweis: ein opt-in Toolset `script` (`MUSESCORE_MCP_TOOLSETS=core,script`) ergaenzt zwei freie Werkzeuge, `live_run_script` und `run_musescore_cli` (dann 19 Tools; **keine Sandbox**, standardmaessig aus und ohne Aktivierung nicht einmal gelistet).
 
 **Phasen 1-3 (Version 0.3.0):** das Live-Backend (Plugin in der geoeffneten MuseScore-GUI: `live_status`, `live_info`, `live_read`, `live_write_measure`, `live_undo`; insgesamt 14 Tools) wurde auf MuseScore 4.6.5 durchgaengig getestet.
 
@@ -75,3 +75,7 @@ Das Schwesterprojekt ist der [FreeCAD MCP Server](https://github.com/JakobThiess
 ## Lizenz
 
 [MIT](LICENSE). Umsetzungssprache: Python (MCP-SDK 2.x) fuer den Server; das optionale Live-Plugin in MuseScore ist QML/JavaScript, wie von MuseScore vorgegeben.
+
+## Marken
+
+Inoffizielles Community-Projekt, nicht mit MuseScore oder Muse Group verbunden oder von ihnen unterstuetzt; "MuseScore" ist eine Marke des Inhabers. MuseScore (GPL-3.0) wird als eigenstaendiges Programm benutzt und hier nicht mitgeliefert. Details: [docs/LICENSES.md](docs/LICENSES.md).

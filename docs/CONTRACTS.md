@@ -49,6 +49,8 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `live_set_chord_symbols` | Akkordsymbole (Text wie `Am`, `G7`, `Bb/D`) an Beats eines Takts; jeder Beat muss exakt auf einer Note/Pause beginnen, sonst wird **alles** abgelehnt (nichts geaendert); vorhandene Symbole bleiben (Symbole werden gestapelt); ein Undo-Schritt |
 | `live_set_key_signature` | Tonart (`fifths` -7..7) ab einem Takt einfuegen; Noten werden nicht transponiert; ein Undo-Schritt |
 | `live_append_measures` | leere Takte am Ende anhaengen |
+| `live_set_repeats` | Wiederholungszeichen an einem Takt (Start, Ende, Anzahl 2..99); Voltas nicht moeglich (Plugin-API 4.6.5 legt Spanner nicht zuverlaessig an) |
+| `live_add_instrument` | Instrument (Stimme mit Staves) am Ende hinzufuegen, ID wie `violin`; unbekannte ID wird abgelehnt und zurueckgenommen |
 | `live_delete_range` | Noten eines Taktbereichs loeschen (werden zu Pausen, Takte bleiben) |
 | `live_add_markings` | Tempo (bpm), Dynamik, Staff-/Systemtext, Probenziffer an Beats eines Takts; Beats ohne Note/Pause lehnen den ganzen Aufruf ab |
 | `live_set_metadata` | Meta-Tags (title, composer, lyricist, copyright, ...) setzen und zurueckgeben |
@@ -65,7 +67,7 @@ Einrichtung: Plugin-Datei nach `Documents\MuseScore4\Plugins\musescore_mcp_live\
 
 ## Toolsets und Skript-Toolset (Phase 4, opt-in)
 
-`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 26 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
+`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 28 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
 
 | Tool (nur mit `script`) | Zweck |
 |---|---|
@@ -83,7 +85,7 @@ Per Test gegen echte Transpositionen belegt: M2, m3, M3, P5 (auf und ab) und P8;
 
 ## Bekannte Grenzen
 
-- **Live-Backend:** nur eine Partitur (die aktive), Noten/Akkorde/Pausen, Liedtext, Akkordsymbole und Tonart (keine Bindebögen/Dynamik, kein Loeschen/Ersetzen von Texten, keine Haltebogen und Bindebogen (siehe Befund unten), kein Speichern: `writeScore` ist in MuseScore 4.6.5 laut Log "Not implemented", dafuer `live_read` oder die Datei speichern und mit dem Datei-Backend lesen), nur MuseScore 4.6.5 getestet; das Plugin laeuft bis zum Beenden von MuseScore weiter, auch nach "Deaktivieren"; Aenderungen werden nicht gespeichert; `live_write_measure` ersetzt den Takt-Inhalt dieser Stimme.
+- **Live-Backend:** nur eine Partitur (die aktive), Noten/Akkorde/Pausen, Liedtext, Akkordsymbole und Tonart (keine Bindebögen/Dynamik, kein Loeschen/Ersetzen von Texten, keine Haltebogen, Bindebogen und Voltas (siehe Befund unten), kein Speichern: `writeScore` ist in MuseScore 4.6.5 laut Log "Not implemented", dafuer `live_read` oder die Datei speichern und mit dem Datei-Backend lesen), nur MuseScore 4.6.5 getestet; das Plugin laeuft bis zum Beenden von MuseScore weiter, auch nach "Deaktivieren"; Aenderungen werden nicht gespeichert; `live_write_measure` ersetzt den Takt-Inhalt dieser Stimme.
 - Bearbeiten betrifft nur ganze Dateien (Transponieren, Parts, Erzeugen); einzelne Noten in einer vorhandenen Partitur zu aendern ist nicht moeglich (Live-Backend, S2-S4 offen).
 - **Akkorde:** `--score-elements` meldet die Noten eines mehrstimmigen Akkords nur als ein `Chord`-Element ohne Tonhoehen (`name` null); die einzelnen Noten erscheinen nicht als `Note`. (Befund MuseScore 4.6.5, im Test belegt.)
 - `create_score`: eine Stimme pro Part und ein System von Noten (keine Bindebogen, Vorschlagsnoten, Mehrstimmigkeit, Dynamik); Akkordsymbole nur mit den Endungen m, 7, maj7, m7, dim, aug, sus4, sus2.

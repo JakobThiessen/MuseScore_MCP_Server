@@ -33,8 +33,14 @@ async def main():
                 {"pitches": ["C4"], "duration": "quarter"}, {"pitches": ["C4"], "duration": "quarter"},
                 {"pitches": ["E4"], "duration": "quarter"}, {"pitches": ["G4"], "duration": "quarter"}]})
             await call("live_read", {"measure_from": 1, "measure_to": 1})
+            await call("live_set_repeats", {"measure": 1, "repeat_start": True})
+            await call("live_set_repeats", {"measure": 2, "repeat_end": True, "count": 3})
+            await call("live_add_instrument", {"instrument_id": "violin"})
+            await call("live_add_instrument", {"instrument_id": "no-such-instrument"})
+            await call("live_info")
             await call("live_undo")
             await call("live_undo")
+            await call("live_info")
             await call("live_read", {"measure_from": 1, "measure_to": 1})
 
 

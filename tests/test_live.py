@@ -150,6 +150,8 @@ class TextAndSignatureTests(unittest.TestCase):
         self.assertEqual(live.add_markings(1, [{"kind": "tempo", "beat": 0, "bpm": 90}, {"kind": "dynamic", "beat": 1, "text": "p"}], 1)["echo"], "markings")
         self.assertEqual(live.set_time_signature(2, 6, 8)["args"]["denominator"], 8)
         self.assertEqual(live.set_pitch(1, 0, [60, 64], 1, 1)["args"]["pitches"], [60, 64])
+        self.assertEqual(live.set_repeats(2, None, True, 3)["args"]["count"], 3)
+        self.assertEqual(live.add_instrument("violin")["echo"], "instrument")
         self.assertEqual(live.read_selection()["echo"], "selection")
 
     def test_invalid_input_never_reaches_plugin(self):
@@ -159,7 +161,7 @@ class TextAndSignatureTests(unittest.TestCase):
                lambda: live.set_key_signature(1, 9),
                lambda: live.append_measures(0), lambda: live.delete_range(3, 2, 1, None),
                lambda: live.add_markings(1, [{"kind": "tempo", "beat": 0}], 1), lambda: live.add_markings(1, [{"kind": "bogus", "beat": 0, "text": "x"}], 1),
-               lambda: live.set_metadata({"bad key": "x"}), lambda: live.set_time_signature(1, 4, 3), lambda: live.set_pitch(1, 0, [200], 1, 1)]
+               lambda: live.set_metadata({"bad key": "x"}), lambda: live.set_time_signature(1, 4, 3), lambda: live.set_repeats(1, None, None, None), lambda: live.set_repeats(1, None, True, 1), lambda: live.add_instrument('Bad Id!'), lambda: live.set_pitch(1, 0, [200], 1, 1)]
         for call in bad:
             with self.assertRaises(MuseScoreError):
                 call()

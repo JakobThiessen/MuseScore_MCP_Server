@@ -17,7 +17,7 @@ An MCP server that gives AI assistants (e.g. Claude) structured access to [MuseS
 
 ## Status
 
-**Phases 1-4 implemented (2026-12-09, version 0.6.0):** the live backend now also appends/clears measures, inserts measures, sets tempo, dynamics, text, rehearsal marks, time signatures, metadata and pitches (no ties/slurs: the plugin API cannot create them reliably), reads the selection and redoes (26 tools; 28 with the script toolset). Earlier note: the live backend also sets lyrics, chord symbols and key signatures (17 tools; 19 with the script toolset). Earlier note: an opt-in `script` toolset (`MUSESCORE_MCP_TOOLSETS=core,script`) adds two free-form tools, `live_run_script` and `run_musescore_cli` (19 tools then; **no sandbox**, off by default and not even listed unless enabled).
+**Phases 1-4 implemented (2026-12-09, version 0.6.0):** the live backend now also appends/clears measures, inserts measures, sets repeat barlines, adds instruments, sets tempo, dynamics, text, rehearsal marks, time signatures, metadata and pitches (no ties/slurs: the plugin API cannot create them reliably), reads the selection and redoes (28 tools; 30 with the script toolset). Earlier note: the live backend also sets lyrics, chord symbols and key signatures (17 tools; 19 with the script toolset). Earlier note: an opt-in `script` toolset (`MUSESCORE_MCP_TOOLSETS=core,script`) adds two free-form tools, `live_run_script` and `run_musescore_cli` (19 tools then; **no sandbox**, off by default and not even listed unless enabled).
 
 **Phases 1-3 (version 0.3.0):** the live backend (plugin in the open MuseScore: `live_status`, `live_info`, `live_read`, `live_write_measure`, `live_undo`; 14 tools in total) was tested end to end on MuseScore 4.6.5.
 
@@ -75,3 +75,7 @@ The sister project is the [FreeCAD MCP Server](https://github.com/JakobThiessen/
 ## License
 
 [MIT](LICENSE). Implementation language: Python (MCP SDK 2.x) for the server; the optional live plugin inside MuseScore is QML/JavaScript, as MuseScore requires.
+
+## Trademarks
+
+This is an unofficial, community project. It is not affiliated with, endorsed by or connected to MuseScore or Muse Group; "MuseScore" is a trademark of its owner. MuseScore itself (GPL-3.0) is used as a separate program and is not distributed here. Details: [docs/LICENSES.md](docs/LICENSES.md) (German).

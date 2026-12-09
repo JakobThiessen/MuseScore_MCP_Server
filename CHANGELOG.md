@@ -2,6 +2,12 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Wiederholungen, Instrumente, Lizenzpruefung (0.6.0)
+
+- **Neu:** `live_set_repeats`, `live_add_instrument` (unbekannte ID wird zurueckgenommen); `docs/LICENSES.md` (Pruefpunkt L1), Marken-Hinweis in den READMEs, SPDX-Kopf im Plugin.
+- **Nicht moeglich:** Voltas.
+- **Tests:** Bridge-Tests erweitert, GUI-Test `tests/live_edit2_gui_check.py` bestanden.
+
 ## 2026-12-09 - Live-Bearbeitung: Takte, Markierungen, Bindebogen u.a. (0.6.0)
 
 - **Neu:** `live_append_measures`, `live_insert_measures`, `live_delete_range`, `live_add_markings`, `live_set_metadata`, `live_set_time_signature`, `live_set_pitch`, `live_read_selection`, `live_redo`; `live_read` zeigt `markings` und `tie_forward`. Plugin nach Update: MuseScore neu starten.

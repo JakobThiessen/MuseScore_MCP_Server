@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 JakobThiessen. MIT is GPL-compatible, so loading this plugin into MuseScore (GPL-3.0) is fine.
 import QtQuick 2.9
 import MuseScore 3.0
 
@@ -222,6 +224,33 @@ MuseScore {
         return { measures: curScore.nmeasures }
     }
 
+    function opRepeats(a) {
+        if (!curScore) throw "no score open"
+        var m = measureRange(a.measure).m
+        curScore.startCmd()
+        try {
+            if (a.repeat_start !== undefined && a.repeat_start !== null) m.repeatStart = a.repeat_start
+            if (a.repeat_end !== undefined && a.repeat_end !== null) m.repeatEnd = a.repeat_end
+            if (a.count !== undefined && a.count !== null) m.repeatCount = a.count
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { measure: a.measure, repeat_start: m.repeatStart, repeat_end: m.repeatEnd, count: m.repeatCount }
+    }
+
+    function opInstrument(a) {
+        if (!curScore) throw "no score open"
+        curScore.startCmd()
+        try { curScore.appendPart(a.instrument_id) } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        if (curScore.parts.length > 0 && !curScore.parts[curScore.parts.length - 1].instrumentId) {
+            cmd("undo")   // unknown id: MuseScore added an empty part, take it back
+            throw "unknown instrument id '" + a.instrument_id + "'"
+        }
+        var names = []
+        for (var i = 0; i < curScore.parts.length; i++) names.push(curScore.parts[i].partName + "|" + curScore.parts[i].instrumentId)
+        return { staves: curScore.nstaves, parts: names }
+    }
+
     function opDelete(a) {
         if (!curScore) throw "no score open"
         var from = measureRange(a.measure_from), to = measureRange(a.measure_to)
@@ -331,6 +360,8 @@ MuseScore {
         if (op === "append") return opAppend(args)
         if (op === "delete") return opDelete(args)
         if (op === "insert") return opInsert(args)
+        if (op === "repeats") return opRepeats(args)
+        if (op === "instrument") return opInstrument(args)
         if (op === "markings") return opMarkings(args)
         if (op === "meta") return opMeta(args)
         if (op === "timesig") return opTimeSig(args)

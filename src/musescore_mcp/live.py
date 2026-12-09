@@ -284,3 +284,18 @@ def insert_measures(measure: int, count: int) -> dict:
     if not 1 <= count <= 64:
         raise MuseScoreError("invalid_arguments", "count must be 1..64.")
     return BRIDGE.call("insert", {"measure": measure, "count": count})
+
+
+def set_repeats(measure: int, repeat_start: bool | None, repeat_end: bool | None, count: int | None) -> dict:
+    if repeat_start is None and repeat_end is None and count is None:
+        raise MuseScoreError("invalid_arguments", "Give at least one of repeat_start, repeat_end, count.")
+    if count is not None and not 2 <= count <= 99:
+        raise MuseScoreError("invalid_arguments", "count must be 2..99 (number of plays).")
+    return BRIDGE.call("repeats", {"measure": measure, "repeat_start": repeat_start, "repeat_end": repeat_end, "count": count})
+
+
+def add_instrument(instrument_id: str) -> dict:
+    import re
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", instrument_id):
+        raise MuseScoreError("invalid_arguments", "instrument_id must be a MuseScore instrument id such as piano, violin, flute, voice, bass-guitar.")
+    return BRIDGE.call("instrument", {"instrument_id": instrument_id})

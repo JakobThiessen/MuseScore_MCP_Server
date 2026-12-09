@@ -322,6 +322,23 @@ def live_insert_measures(
 
 
 @mcp.tool()
+def live_set_repeats(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    repeat_start: Annotated[bool | None, Field(description="Start repeat barline at the beginning of this measure.")] = None,
+    repeat_end: Annotated[bool | None, Field(description="End repeat barline at the end of this measure.")] = None,
+    count: Annotated[int | None, Field(ge=2, le=99, description="Total number of plays for an end repeat (default 2).")] = None,
+) -> dict[str, Any]:
+    """Set repeat barlines on a measure of the open score (live). One undo step. Voltas (endings) are not supported: the plugin API cannot create them in 4.6.5."""
+    return _guard(live.set_repeats, measure, repeat_start, repeat_end, count)
+
+
+@mcp.tool()
+def live_add_instrument(instrument_id: Annotated[str, Field(description="MuseScore instrument id, e.g. piano, violin, flute, voice, bass-guitar; an unknown id returns an error.")]) -> dict[str, Any]:
+    """Add an instrument (a new part with its staves) at the end of the open score (live). One undo step. Returns the part list."""
+    return _guard(live.add_instrument, instrument_id)
+
+
+@mcp.tool()
 def live_delete_range(
     measure_from: Annotated[int, Field(ge=1, le=100000)],
     measure_to: Annotated[int, Field(ge=1, le=100000)],
