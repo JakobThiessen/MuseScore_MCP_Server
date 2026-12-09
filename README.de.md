@@ -90,6 +90,21 @@ Das Schwesterprojekt ist der [FreeCAD MCP Server](https://github.com/JakobThiess
 
 Inoffizielles Community-Projekt, nicht mit MuseScore oder Muse Group verbunden oder von ihnen unterstuetzt; "MuseScore" ist eine Marke des Inhabers. MuseScore (GPL-3.0) wird als eigenstaendiges Programm benutzt und hier nicht mitgeliefert. Details: [docs/LICENSES.md](docs/LICENSES.md).
 
+## Umsetzungsstand
+
+Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, MuseScore 4.7.8, Windows 11). Einzelheiten je Eintrag dort.
+
+| Bereich | Umgesetzt | Nicht moeglich (Plugin-API) | Offen / ungeprueft |
+|---|---|---|---|
+| Lesen und Auswerten | Score-Info, Elemente, Parts, Struktur, Statistik, Harmonien/Liedtext, Stil, Auswahl | - | Tonart-/Tempoverlauf aus Dateien nicht geprueft |
+| Noten und Rhythmus | Noten, Akkorde, Pausen, Triolen, Stimmen, Tonhoehe/Dauer aendern, Loeschen, Schreibweise, Artikulationen, Tremolo, Arpeggio, Fermate, Notenkoepfe, Halte-/Bindebogen, Vorschlagsnoten, Kopieren, Transformation (Krebs, Umkehrung, Augmentation, Diminution), Stimmen zusammenfuehren/trennen | Glissando | Ghost Notes (teilweise), Balkung nicht im Bild geprueft, Kopieren nur Noten |
+| Takte und Form | Takte anhaengen/einfuegen, Taktart, Tonart, Wiederholungen, Probenziffern, Segno/Coda/D.C./D.S., Umbrueche, Stretch, Auftakt, Mehrtaktpausen, Sektionen, Rahmen | Takte loeschen, Voltas | weitere Taktstrichtypen, Tempo aus Dateien |
+| Instrumente und Parts | Instrument hinzufuegen, Schluessel, Staff ausblenden, Lautstaerke/Pan, Konzertton und notierte Schreibweise, Parts exportieren | Instrument entfernen, Stafflinien/Tab, Mute/Solo, Reihenfolge und Klammern, Parts umbenennen | - |
+| Text und Zeichen | Akkordsymbole, Liedtext, Staff-/Systemtext, Dynamik, Fingersatz, Bogenstriche, Metadaten, Anmerkungen entfernen | Hairpins, Gitarrengriffbilder | - |
+| Layout und Stil | Stil lesen/schreiben (Seite, Raender, Schriften, Abstaende) | - | - |
+| Dateien und Export | PDF, PNG, SVG, MusicXML, MIDI, Audio, Import, Stapel, Transponieren, Undo/Redo | MSCZ ohne MuseScore schreiben (bewusst nicht) | Guitar-Pro-Import, neue Partitur aus Vorlage, Schlagzeug-Charts |
+| Sonstiges | Skriptausfuehrung (opt-in), Hot-Reload fuer die Entwicklung | Wiedergabe (bewusst nicht) | Plugin-Installation manuell; Linux/macOS und MuseScore 4.6.5 ungeprueft |
+
 ## Bekannte Grenzen
 
 Entwickelt und geprueft mit MuseScore 4.7.8. Ueber die Plugin-API (4.7.8) nicht moeglich: Glissando, Voltas, Hairpins, Takte loeschen, Instrumentenreihenfolge/Klammern, Punkte in Griffbildern, Stafflinienzahl, Part-Namen aendern; siehe [docs/LIMITS.md](docs/LIMITS.md). Halte-/Bindebogen, Vorschlagsnoten und Rahmen gehen ab 4.7.8 (nicht in 4.6.5).

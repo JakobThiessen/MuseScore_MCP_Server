@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Umsetzungsstand in den READMEs
+
+- Tabelle 'Implementation status' / 'Umsetzungsstand' (umgesetzt / nicht moeglich / offen) in README.md und README.de.md; veraltete Zeilen C05-C07 und G05 in `docs/COVERAGE.md` auf 4.7.8 korrigiert.
+
 ## 2026-12-09 - Repository oeffentlich
 
 - Repo auf oeffentlich gestellt, Beschreibung und Topics gesetzt (ohne 'planning phase'), Remote auf SSH umgestellt (wie im FreeCAD-Projekt).

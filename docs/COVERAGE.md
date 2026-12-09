@@ -1,7 +1,7 @@
 # Funktionsmatrix (Entwurf)
 
 Stand: 2026-12-09. Zweck: Umfang festlegen, bevor Code entsteht. Quellen: [RESEARCH.md](RESEARCH.md), Tool-Listen der vier bestehenden Server (aus deren Docs gezaehlt, nicht aus dem Code) und die MuseScore-Schnittstellen (CLI, Plugin-API 3.x/4.x).
-**Alle Zeilen sind Plan, nichts ist umgesetzt oder getestet.**
+**Status (2026-12-09, Version 0.18.0):** die Statusspalte (letzte Spalte) beschreibt den Ist-Zustand; Einzelheiten zu Grenzen in [LIMITS.md](LIMITS.md).
 
 Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = bei bestehenden Servern vorhanden (G ghchen99, T tskovlund, S strongbeen04, J JordanSucher); **P** = Zielphase aus [CONCEPT.md](CONCEPT.md) (P1 Datei lesend, P2 Datei aendernd, P3 Live, P4 Skript);
 **Machb.** = Machbarkeit nach heutigem Wissen: ok (belegt oder sehr wahrscheinlich), ? (Spike noetig), x (voraussichtlich nicht moeglich).
@@ -44,9 +44,9 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | C02 | Akkord einfuegen | L | G | P3 | ok (live, 4.6.5, GUI) (Akkorde in `live_write_measure`) |
 | C03 | Pause einfuegen | L | G J | P3 | ok (live, 4.6.5, GUI) (Pausen) |
 | C04 | Triole/N-Tole | L | G J | P3 | ok (live, 4.6.5, GUI) (`live_write_tuplet`) |
-| C05 | Haltebogen (Tie) | L | G | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
-| C06 | Bindebogen (Slur), Phrasierung | L | - | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
-| C07 | Vorschlag/Nachschlag (Grace Notes) | L | - | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
+| C05 | Haltebogen (Tie) | L | G | P3 | ok (live, 4.7.8, GUI) (`live_add_connection` kind `tie`; in 4.6.5 nicht moeglich) |
+| C06 | Bindebogen (Slur), Phrasierung | L | - | P3 | ok (live, 4.7.8, GUI) (`live_add_connection` kind `slur`; nicht zurueck lesbar; in 4.6.5 nicht moeglich) |
+| C07 | Vorschlag/Nachschlag (Grace Notes) | L | - | P3 | ok (live, 4.7.8, GUI) (`live_add_connection` kind `acciaccatura`/`appoggiatura`; in 4.6.5 nicht moeglich) |
 | C08 | Tonhoehe/Dauer einer vorhandenen Note aendern | L | - | P3 | ok (live, 4.6.5, GUI) (`live_set_pitch`, Dauer ueber `live_write_measure`) |
 | C09 | Noten/Bereich loeschen | L | G T J | P3 | ok (live, 4.6.5, GUI) (`live_delete_range`) |
 | C10 | Stimmen (Voices) setzen/verschieben | L | - | P3 | ok (live, 4.6.5, GUI) (`voice` 1-4) |
@@ -108,7 +108,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | G02 | Stildatei laden (`-S`) | F | S | P2 | ok |
 | G03 | Seitenformat, Raender, Skalierung | L | - | P3 | ok (live, 4.6.5, GUI) (Stil `pageWidth` u. a.) |
 | G04 | Abstaende, Zeilenhoehen, Schriftarten | L | - | P3 | ok (live, 4.6.5, GUI) (Stil-Schluessel) |
-| G05 | Rahmen (Frames) und Textblocks | L | - | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
+| G05 | Rahmen (Frames) und Textblocks | L | - | P3 | ok (live, 4.7.8, GUI) (`live_insert_frame` vbox/hbox/textframe; in 4.6.5 nicht moeglich) |
 | G06 | Notenzeilen verbergen/anzeigen | L | G | P3 | `live_set_staff` `visible` (4.7.8 live und im Bild geprueft) |
 
 ## H. Wiedergabe und Klang

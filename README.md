@@ -90,6 +90,21 @@ The sister project is the [FreeCAD MCP Server](https://github.com/JakobThiessen/
 
 This is an unofficial, community project. It is not affiliated with, endorsed by or connected to MuseScore or Muse Group; "MuseScore" is a trademark of its owner. MuseScore itself (GPL-3.0) is used as a separate program and is not distributed here. Details: [docs/LICENSES.md](docs/LICENSES.md) (German).
 
+## Implementation status
+
+Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, MuseScore 4.7.8, Windows 11). Details per entry there.
+
+| Area | Implemented | Not possible (plugin API) | Open / unverified |
+|---|---|---|---|
+| Read and analyse | score info, elements, parts, structure, statistics, harmony/lyrics, style, selection | - | key/tempo history read from files is not verified |
+| Notes and rhythm | notes, chords, rests, tuplets, voices, pitch/duration changes, delete, spelling, articulations, tremolo, arpeggio, fermata, note heads, ties, slurs, grace notes, copy, transform (retrograde, invert, augment, diminish), merge/split voices | glissando | ghost notes (partly), beaming not checked visually, copy handles notes only |
+| Measures and form | append/insert measures, time/key signature, repeats, rehearsal marks, segno/coda/D.C./D.S., breaks, stretch, pickup, multi-measure rests, sections, frames | delete measures, voltas | barline types beyond repeats, tempo from files |
+| Instruments and parts | add instrument, clef, hide staff, volume/pan, concert pitch and written spelling, export parts | remove instrument, staff lines/tab, mute/solo, order and brackets, rename parts | - |
+| Text and markings | chord symbols, lyrics, staff/system text, dynamics, fingering, bowing, metadata, remove annotations | hairpins, guitar fret diagrams | - |
+| Layout and style | read/write style (page, margins, fonts, spacing) | - | - |
+| Files and export | PDF, PNG, SVG, MusicXML, MIDI, audio export, import, batch, transpose, undo/redo | write MSCZ without MuseScore (deliberately not done) | Guitar Pro import, template-based new score, drum charts |
+| Other | opt-in script execution, development hot reload | playback (deliberately not done) | installing the plugin is manual; Linux/macOS and MuseScore 4.6.5 untested |
+
 ## Known limits
 
 Developed and checked against MuseScore 4.7.8. Not possible through the plugin API (4.7.8): glissandi, voltas, hairpins, deleting measures, instrument order/brackets, guitar fret-diagram dots, staff line count, renaming parts; see [docs/LIMITS.md](docs/LIMITS.md) (German). Ties, slurs, grace notes and frames work from 4.7.8 on (not in 4.6.5).
