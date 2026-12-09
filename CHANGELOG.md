@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Spikes S2/S3 (Live-Plugin) bestanden
+
+- Plugin-Verbindung per HTTP und Note schreiben mit einem Undo-Schritt auf MuseScore 4.6.5 belegt (`spikes/plugin/mcp_spike.qml`, `docs/SPIKES.md`). S4 und WebSocket offen. Kein Servercode geaendert.
+
 ## 2026-12-09 - Phase 2: Datei-Backend bearbeitend (0.2.0, nicht released)
 
 - **Neu (4 Tools):** `transpose_score` (key/interval/diatonic), `extract_parts`, `batch_export` (auch Import), `create_score` (Partitur aus strukturierter Beschreibung, Taktlaengenpruefung).

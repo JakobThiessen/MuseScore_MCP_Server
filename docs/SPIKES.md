@@ -9,9 +9,9 @@ Getestet an zwei Benutzerscores: `Gott_ist_da.mscz` (32 Takte, 106 Noten, Quelle
 |---|---|---|
 | S1 | CLI-Batch, Transponieren, Parts, Import | **bestanden** (mit Einschraenkungen unten) |
 | S5 | MusicXML-Rundlauf, MSCZ-Container | **bestanden** (Noten und Takte erhalten; Layout kann abweichen) |
-| S2 | Plugin mit WebSocket-Server auf 4.6.5 | **nicht durchgefuehrt** (siehe unten) |
-| S3 | Noten per Plugin/Extension schreiben | **nicht durchgefuehrt** |
-| S4 | Plugin automatisch starten | **nicht durchgefuehrt** |
+| S2 | Plugin <-> Server-Verbindung auf 4.6.5 | **bestanden mit HTTP (XMLHttpRequest)**; WebSocket nicht getestet (siehe unten) |
+| S3 | Noten per Plugin schreiben | **bestanden** (Note gesetzt, ein Undo-Schritt) |
+| S4 | Plugin automatisch starten | **nicht getestet**; Start bisher per Menue (Plug-ins > ... > MCP Spike) |
 
 ## S1: Kommandozeile (alles headless, je ca. 1-2 s)
 
@@ -41,13 +41,17 @@ Auf 4.6.5 scheiterte jeder Versuch (auch mit dem mitgelieferten Beispiel und ein
 und `ConverterController::fileConvert | Failed to convert by extension`. Die Manifeste werden geladen (Log), aber die Aktion wird nicht gefunden. Offen: Test auf 4.7.x, andere URI-Form oder Aktivierung der Extension in der GUI.
 Mein Test-Manifest wurde wieder geloescht.
 
-## S2-S4: Live-Plugin, nicht durchgefuehrt
+## S2-S4: Live-Plugin (2026-12-09, MuseScore 4.6.5 GUI, Windows)
 
-Grund: Ein Plugin muss in MuseScore **in der GUI aktiviert** werden (Plugin-Verwaltung) und der WebSocket-Server laeuft nur im geoeffneten Programm. Das Format der Plugin-Konfiguration (`plugins.json`) ist mir nicht bekannt; sie zu raten oder in Ihre Benutzerkonfiguration zu schreiben, ohne dass Sie dabei sind, halte ich fuer unnoetig riskant.
-Vorschlag: gemeinsamer Termin am PC (ca. 30 Minuten): kleines Test-Plugin in `Documents\MuseScore4\Plugins` ablegen, in der GUI aktivieren, dann S2 (WebSocket-Verbindung), S3 (Note schreiben, Undo) und S4 (Start ohne Klick) ausprobieren. Bis dahin bleibt das Live-Backend **unbelegt**; das Datei-Backend traegt P1/P2 unabhaengig davon.
+Aufbau: `spikes/plugin/mcp_spike.qml` in `Documents\MuseScore4\Plugins\mcp_spike\`; Plugin-Verwaltung zeigt es unter "Deaktiviert", Aktivieren per Klick (Seite Plug-ins > Eintrag > Aktivieren), Start ueber Menue Plug-ins > Kompositions-/Arrangierwerkzeuge > MCP Spike. Testpartitur war eine Kopie im Temp-Ordner, nicht eine Benutzerdatei. "Noten beim Bearbeiten abspielen" wurde auf Wunsch des Benutzers in den Einstellungen ausgeschaltet (Einstellungen > Noteneingabe > Notenvorschau).
+
+- **S2 bestanden:** Das Plugin erreicht per `XMLHttpRequest` einen lokalen HTTP-Server (127.0.0.1:8765) und meldete `api=40605` (MuseScore-API 4.6.5) sowie den Namen der Partitur. WebSocket (`QtWebSockets`) wurde **nicht** getestet; HTTP genuegt fuer ein Polling-Modell (Plugin fragt Befehle beim Server ab).
+- **S3 bestanden:** `curScore.newCursor()`, `startCmd()`, `cursor.addNote(72)`, `endCmd()` aendert die offene Partitur sichtbar (erste Note C4 -> C5). **Ein** Strg+Z stellte den Zustand komplett wieder her (C4, Liedtext, Akkordsymbol). Befund: `addNote` am Anfang **ersetzt** die vorhandene Note statt einzufuegen.
+- **S4 offen:** Autostart ohne Klick ungeprueft. Plugins laufen nicht von allein; Kandidat ist ein `dock`/`dialog`-Plugin mit QML-`Timer`, das dauerhaft den Server abfragt (einmal pro Sitzung zu starten). Noch nicht getestet.
+- Nebenwirkung: Das Plugin `MCP Spike` bleibt in Ihrer MuseScore-Installation aktiviert (Plug-ins-Seite > Deaktivieren, oder Ordner `Documents\MuseScore4\Plugins\mcp_spike` loeschen).
 
 ## Konsequenzen fuer die Phasen
 
 - **P1 kann starten:** `score_info` (`--score-meta`), `list_elements` (`--score-elements`, mit Reparatur des JSON), Export (PDF/MIDI/MusicXML/PNG), Batch.
 - **P2-Teile sind belegt:** Transponieren (`by_key`), Parts, MusicXML-Import/-Rundlauf.
-- **Bearbeiten einzelner Noten** bleibt vom Live-Backend (S2-S4) oder von der Extension-Variante (4.7.x?) abhaengig.
+- **Bearbeiten einzelner Noten:** Live-Backend per Plugin ist machbar (S2, S3 bestanden); Architektur: Server oeffnet lokalen HTTP-Port, Plugin pollt Befehle. Offen: S4 (Dauerbetrieb/Autostart), Befehlsumfang der Plugin-API, Lizenz (L1).
