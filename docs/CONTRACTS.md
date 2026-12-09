@@ -1,6 +1,6 @@
-# Vertraege Phasen 1 und 2 (Datei-Backend: lesen, exportieren, bearbeiten)
+# Vertraege Phasen 1-3 (Datei-Backend und Live-Backend)
 
-Stand: 2026-12-09, Paket `musescore-mcp-server` 0.2.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
+Stand: 2026-12-09, Paket `musescore-mcp-server` 0.3.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
 
 ## Referenzmodell
 
@@ -35,6 +35,22 @@ Nach `timeout` kann der Export fertig sein: nicht blind wiederholen. Mehrseitige
 
 `MUSESCORE_EXE` (Pfad zur Programmdatei), `MUSESCORE_MCP_TIMEOUT_SECONDS` (Standard 120). Ohne Konfiguration sucht der Server `Program Files\MuseScore 4`, macOS-App und `PATH`.
 
+## Live-Backend (Phase 3): Tools
+
+Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt den Server alle 0,5 s (`POST /poll`, 127.0.0.1:8765, Port per `MUSESCORE_MCP_LIVE_PORT`) nach einem Befehl; das Ergebnis geht per `POST /result` zurueck. Die Bruecke bindet nur an 127.0.0.1, fuehrt Befehle **einzeln** nacheinander aus und meldet `timeout`, wenn MuseScore binnen 15 s nicht antwortet (der Befehl kann dann trotzdem laufen: erst mit `live_read` pruefen, nicht blind wiederholen).
+
+| Tool | Zweck |
+|---|---|
+| `live_status` | startet die Bruecke, meldet `connected`, Port, letzte Abfrage, Plugin-Info |
+| `live_info` | Name, Takt- und Staff-Anzahl der geoeffneten Partitur |
+| `live_read` | Akkorde/Pausen einer Staff/Stimme: Takt, Beat (Viertel ab Taktanfang), MIDI-Tonhoehen + Namen, Laenge in Vierteln |
+| `live_write_measure` | Takt-Inhalt (Noten, Akkorde, Pausen) einer Staff/Stimme ersetzen; wird sofort in der GUI sichtbar; zu lange Eingaben werden abgelehnt; **ein** Undo-Schritt |
+| `live_undo` | letzte Aenderung in MuseScore rueckgaengig (auch manuelle) |
+
+Fehler: `plugin_not_connected` (mit Anleitung), `live_command_failed` (Meldung von MuseScore), `live_port_unavailable`, `timeout`, `invalid_arguments`. `get_capabilities` meldet `backends.live` nur, solange das Plugin verbunden ist. Nicht automatisch gespeichert.
+
+Einrichtung: Plugin-Datei nach `Documents\MuseScore4\Plugins\musescore_mcp_live\` kopieren, in MuseScore auf der Seite Plug-ins aktivieren, pro Sitzung einmal im Menue Plug-ins > Kompositions-/Arrangierwerkzeuge starten (kein Autostart moeglich). Bei erreichbarem Server fragt das Plugin alle 0,5 s, bei fehlendem alle 5 s (blockierende Abfragen machen die Oberflaeche sonst traege).
+
 ## Intervalltabelle (`transpose_score`, Modus `interval`)
 
 MuseScore erwartet einen Index der eigenen Intervallliste; der Server uebersetzt die Namen (`P1, A1, d2, m2, M2, A2, d3, m3, M3, A3, d4, P4, A4, d5, P5, A5, d6, m6, M6, A6, d7, m7, M7, A7, d8, P8` = 0..25).
@@ -42,6 +58,7 @@ Per Test gegen echte Transpositionen belegt: M2, m3, M3, P5 (auf und ab) und P8;
 
 ## Bekannte Grenzen
 
+- **Live-Backend:** nur eine Partitur (die aktive), nur Noten/Akkorde/Pausen je Takt (kein Liedtext, keine Akkordsymbole, keine Bindebögen/Dynamik), nur MuseScore 4.6.5 getestet; das Plugin laeuft bis zum Beenden von MuseScore weiter, auch nach "Deaktivieren"; Aenderungen werden nicht gespeichert; `live_write_measure` ersetzt den Takt-Inhalt dieser Stimme.
 - Bearbeiten betrifft nur ganze Dateien (Transponieren, Parts, Erzeugen); einzelne Noten in einer vorhandenen Partitur zu aendern ist nicht moeglich (Live-Backend, S2-S4 offen).
 - **Akkorde:** `--score-elements` meldet die Noten eines mehrstimmigen Akkords nur als ein `Chord`-Element ohne Tonhoehen (`name` null); die einzelnen Noten erscheinen nicht als `Note`. (Befund MuseScore 4.6.5, im Test belegt.)
 - `create_score`: eine Stimme pro Part und ein System von Noten (keine Bindebogen, Vorschlagsnoten, Mehrstimmigkeit, Dynamik); Akkordsymbole nur mit den Endungen m, 7, maj7, m7, dim, aug, sus4, sus2.

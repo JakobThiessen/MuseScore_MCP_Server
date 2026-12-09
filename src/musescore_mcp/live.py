@@ -1,0 +1,183 @@
+"""Live backend: a local HTTP bridge to the 'MuseScore MCP Live' plugin running inside MuseScore.
+
+The plugin polls ``POST /poll`` (every 0.5 s) and receives at most one command as JSON ``{id, op, args}``;
+it posts ``{id, ok, data|error}`` to ``/result``. The bridge binds 127.0.0.1 only. Commands are serialized
+(one at a time); a command that gets no answer within the timeout fails with ``timeout``.
+"""
+from __future__ import annotations
+
+import json
+import os
+import threading
+import time
+import uuid
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+from .errors import MuseScoreError
+
+DEFAULT_PORT = 8765
+CONNECTED_WITHIN_SECONDS = 3.0
+MAX_BODY = 1_000_000
+
+
+class LiveBridge:
+    def __init__(self, port: int | None = None, host: str = "127.0.0.1"):
+        self.port = int(os.environ.get("MUSESCORE_MCP_LIVE_PORT", DEFAULT_PORT)) if port is None else port
+        self.host = host
+        self._lock = threading.Lock()          # one command at a time
+        self._state = threading.Condition()
+        self._pending: dict | None = None
+        self._results: dict[str, dict] = {}
+        self._last_poll = 0.0
+        self._plugin_info: dict = {}
+        self._server: ThreadingHTTPServer | None = None
+
+    # -- HTTP side -----------------------------------------------------------------------------------------------
+    def start(self) -> int:
+        """Start listening (idempotent); returns the bound port."""
+        if self._server is not None:
+            return self.port
+        bridge = self
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def _body(self) -> dict:
+                length = min(int(self.headers.get("Content-Length") or 0), MAX_BODY)
+                raw = self.rfile.read(length) if length else b""
+                try:
+                    return json.loads(raw) if raw else {}
+                except ValueError:
+                    return {}
+
+            def _reply(self, payload: str):
+                data = payload.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+
+            def do_POST(self):
+                if self.path == "/poll":
+                    self._reply(bridge._poll(self._body()))
+                elif self.path == "/result":
+                    bridge._result(self._body())
+                    self._reply("{}")
+                else:
+                    self.send_response(404)
+                    self.end_headers()
+
+        try:
+            self._server = ThreadingHTTPServer((self.host, self.port), Handler)
+        except OSError as error:
+            raise MuseScoreError("live_port_unavailable", f"Cannot listen on {self.host}:{self.port}: {error}. "
+                                 "Set MUSESCORE_MCP_LIVE_PORT (and the plugin's base URL) to a free port.", port=self.port) from error
+        self.port = self._server.server_address[1]
+        threading.Thread(target=self._server.serve_forever, name="musescore-live-bridge", daemon=True).start()
+        return self.port
+
+    def stop(self):
+        if self._server is not None:
+            self._server.shutdown()
+            self._server.server_close()
+            self._server = None
+
+    def _poll(self, info: dict) -> str:
+        with self._state:
+            self._last_poll = time.monotonic()
+            self._plugin_info = info if isinstance(info, dict) else {}
+            command, self._pending = self._pending, None
+        return json.dumps(command) if command else "{}"
+
+    def _result(self, reply: dict):
+        if isinstance(reply, dict) and "id" in reply:
+            with self._state:
+                self._results[str(reply["id"])] = reply
+                self._state.notify_all()
+
+    # -- tool side -----------------------------------------------------------------------------------------------
+    def status(self) -> dict:
+        age = time.monotonic() - self._last_poll if self._last_poll else None
+        connected = age is not None and age <= CONNECTED_WITHIN_SECONDS
+        return {"listening": self._server is not None, "port": self.port, "connected": connected,
+                "seconds_since_last_poll": None if age is None else round(age, 1),
+                "plugin": self._plugin_info if connected else {}}
+
+    def call(self, op: str, args: dict | None = None, timeout: float = 15.0) -> dict:
+        self.start()
+        with self._lock:
+            if not self.status()["connected"]:
+                raise MuseScoreError("plugin_not_connected", "The 'MuseScore MCP Live' plugin is not connected. Open a score in MuseScore "
+                                     "and start the plugin once (menu Plug-ins > Composing/arranging tools > MuseScore MCP Live).",
+                                     port=self.port)
+            command = {"id": uuid.uuid4().hex, "op": op, "args": args or {}}
+            with self._state:
+                self._pending = command
+                deadline = time.monotonic() + timeout
+                while command["id"] not in self._results:
+                    remaining = deadline - time.monotonic()
+                    if remaining <= 0:
+                        self._pending = None
+                        raise MuseScoreError("timeout", f"MuseScore did not answer '{op}' within {timeout:.0f} s. The command may still "
+                                             "run; check with live_read before repeating it.", op=op)
+                    self._state.wait(remaining)
+                reply = self._results.pop(command["id"])
+        if not reply.get("ok"):
+            raise MuseScoreError("live_command_failed", f"MuseScore rejected '{op}': {reply.get('error')}", op=op)
+        return reply.get("data") or {}
+
+
+BRIDGE = LiveBridge()
+
+
+# -- helpers shared by the tools ------------------------------------------------------------------------------
+import re as _re
+
+_PITCH = _re.compile(r"^([A-G])(##|bb|#|b)?(-?[0-9])$")
+_STEP = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
+_ACC = {None: 0, "#": 1, "##": 2, "b": -1, "bb": -2}
+_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+
+
+def pitch_to_midi(text: str) -> int:
+    """'C4' -> 60 (scientific notation, C4 = middle C). Raises ``invalid_arguments``."""
+    match = _PITCH.match(text or "")
+    value = None
+    if match:
+        step, accidental, octave = match.groups()
+        value = 12 * (int(octave) + 1) + _STEP[step] + _ACC[accidental]
+    if value is None or not 0 <= value <= 127:
+        raise MuseScoreError("invalid_arguments", f"Invalid pitch '{text}' (examples: C4, F#5, Bb3; range C-1..G9).")
+    return value
+
+
+def midi_to_name(value: int) -> str:
+    return f"{_NAMES[value % 12]}{value // 12 - 1}"
+
+
+def read_measures(measure_from: int, measure_to: int | None, staff: int, voice: int) -> dict:
+    args = {"measure_from": measure_from, "staff": staff, "voice": voice}
+    if measure_to is not None:
+        args["measure_to"] = measure_to
+    data = BRIDGE.call("read", args)
+    for event in data.get("events", []):
+        if "pitches" in event:
+            event["names"] = [midi_to_name(p) for p in event["pitches"]]
+        event["quarters"] = round(event.pop("ticks") / 480, 4)
+    return data
+
+
+def write_measure(measure: int, events: list[dict], staff: int, voice: int) -> dict:
+    if not 1 <= len(events) <= 64:
+        raise MuseScoreError("invalid_arguments", "events must contain 1..64 entries.")
+    payload = []
+    for index, event in enumerate(events):
+        pitches = event.get("pitches") or []
+        if event.get("rest") and pitches:
+            raise MuseScoreError("invalid_arguments", f"events[{index}]: a rest cannot have pitches.")
+        if not event.get("rest") and not pitches:
+            raise MuseScoreError("invalid_arguments", f"events[{index}]: needs pitches or rest=true.")
+        payload.append({"duration": event["duration"], "dots": event.get("dots", 0), "rest": bool(event.get("rest")),
+                        "pitches": [pitch_to_midi(p) for p in pitches]})
+    return BRIDGE.call("write", {"measure": measure, "events": payload, "staff": staff, "voice": voice})

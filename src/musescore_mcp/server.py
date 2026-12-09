@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, editing, generate, musescore, scores
+from . import __version__, editing, generate, live, musescore, scores
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -29,14 +29,14 @@ def get_capabilities() -> dict[str, Any]:
     """Report server version, MuseScore version/path, available backends and supported formats.
 
     The file backend needs a MuseScore Studio 4.x installation (headless command line); the live backend
-    (plugin in the running MuseScore) is not implemented yet. Editing tools write new files and never modify the source. Read-only.
+    (plugin 'MuseScore MCP Live' in the running MuseScore, see live_status) is true only while that plugin is connected. Editing tools write new files and never modify the source. Read-only.
     """
     try:
         info = musescore.version_info()
     except MuseScoreError as error:
         info = {"path": None, "version": None, "error": error.as_dict()}
     return {"server_version": __version__, "musescore": info,
-            "backends": {"file": info.get("version") is not None, "live": False},
+            "backends": {"file": info.get("version") is not None, "live": live.BRIDGE.status()["connected"]},
             "reference_model": "measure, staff and voice are 1-based; beat is the 0-based position inside the measure",
             "export_formats": list(scores.EXPORT_FORMATS), "read_extensions": sorted(scores.SCORE_EXTENSIONS),
             "limits": {"element_page": scores.MAX_ELEMENT_PAGE, "list_scores": scores.MAX_LIST_SCORES,
@@ -200,6 +200,64 @@ def create_score(
     Errors: invalid_arguments (names the offending part/measure/event), measure_length_mismatch, file_exists, unsupported_format, musescore_failed, timeout.
     """
     return _guard(generate.create_score, spec.model_dump(exclude_none=True), output, overwrite)
+
+
+class LiveEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    duration: Duration
+    dots: int = Field(default=0, ge=0, le=2)
+    pitches: list[str] | None = Field(default=None, max_length=8, description="Pitches such as C4, F#5, Bb3; several make a chord.")
+    rest: bool = Field(default=False, description="True for a rest.")
+
+
+@mcp.tool()
+def live_status() -> dict[str, Any]:
+    """Live backend status: is the 'MuseScore MCP Live' plugin running in MuseScore and connected? Starts the local bridge (127.0.0.1) on first use. Read-only.
+
+    The plugin (file plugin/musescore_mcp_live.qml) must be copied to Documents/MuseScore4/Plugins/<name>/, activated once in MuseScore (Plug-ins page)
+    and started once per MuseScore session from the menu Plug-ins; MuseScore has no autostart for plugins.
+    """
+    def run():
+        live.BRIDGE.start()
+        return live.BRIDGE.status()
+    return _guard(run)
+
+
+@mcp.tool()
+def live_info() -> dict[str, Any]:
+    """Name, measure count and staff count of the score currently open in MuseScore. Errors: plugin_not_connected, timeout, live_command_failed."""
+    return _guard(live.BRIDGE.call, "info")
+
+
+@mcp.tool()
+def live_read(
+    measure_from: Annotated[int, Field(ge=1, le=100000)] = 1,
+    measure_to: Annotated[int | None, Field(ge=1, le=100000, description="Default: last measure.")] = None,
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Read chords and rests of one staff/voice in the open score: measure, beat (quarter notes from the measure start), MIDI pitches and names, length in quarters. Read-only."""
+    return _guard(live.read_measures, measure_from, measure_to, staff, voice)
+
+
+@mcp.tool()
+def live_write_measure(
+    measure: Annotated[int, Field(ge=1, le=100000, description="1-based measure number; its content in this staff/voice is replaced from the start.")],
+    events: Annotated[list[LiveEvent], Field(min_length=1, max_length=64, description="Notes, chords and rests in order; must not exceed the measure length.")],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Write notes/chords/rests into one measure of the open score (visible at once in MuseScore). One undo step: use live_undo or Ctrl+Z.
+
+    Not saved automatically; save in MuseScore. Errors: invalid_arguments, plugin_not_connected, live_command_failed (e.g. too long for the measure), timeout.
+    """
+    return _guard(live.write_measure, measure, [event.model_dump() for event in events], staff, voice)
+
+
+@mcp.tool()
+def live_undo() -> dict[str, Any]:
+    """Undo the last change in the open MuseScore score (also changes made by hand). Errors: plugin_not_connected, timeout."""
+    return _guard(live.BRIDGE.call, "undo")
 
 
 def main():

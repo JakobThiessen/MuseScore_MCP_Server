@@ -1,0 +1,123 @@
+"""Live bridge tests with a simulated plugin (no MuseScore needed)."""
+import json
+import sys
+import threading
+import time
+import unittest
+import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from musescore_mcp import live  # noqa: E402
+from musescore_mcp.errors import MuseScoreError  # noqa: E402
+
+
+def post(port, path, payload):
+    request = urllib.request.Request(f"http://127.0.0.1:{port}{path}", data=json.dumps(payload).encode(), method="POST")
+    with urllib.request.urlopen(request, timeout=5) as response:
+        return response.read().decode()
+
+
+class FakePlugin(threading.Thread):
+    """Polls like the QML plugin and answers with a handler function."""
+
+    def __init__(self, port, handler):
+        super().__init__(daemon=True)
+        self.port, self.handler, self.running, self.seen = port, handler, True, []
+
+    def run(self):
+        while self.running:
+            raw = post(self.port, "/poll", {"api": 40605, "score": "fake"})
+            if raw not in ("", "{}"):
+                command = json.loads(raw)
+                self.seen.append(command)
+                try:
+                    reply = {"id": command["id"], "ok": True, "data": self.handler(command)}
+                except Exception as error:  # noqa: BLE001
+                    reply = {"id": command["id"], "ok": False, "error": str(error)}
+                post(self.port, "/result", reply)
+            time.sleep(0.05)
+
+
+class PitchTests(unittest.TestCase):
+    def test_pitch_round_trip(self):
+        self.assertEqual(live.pitch_to_midi("C4"), 60)
+        self.assertEqual(live.pitch_to_midi("A4"), 69)
+        self.assertEqual(live.pitch_to_midi("Bb3"), 58)
+        self.assertEqual(live.pitch_to_midi("F#5"), 78)
+        self.assertEqual(live.midi_to_name(61), "C#4")
+        for bad in ("H4", "C", "C10", "", None):
+            with self.assertRaises(MuseScoreError):
+                live.pitch_to_midi(bad)
+
+
+class BridgeTests(unittest.TestCase):
+    def setUp(self):
+        self.bridge = live.LiveBridge(port=0)
+        live.BRIDGE, self._old = self.bridge, live.BRIDGE
+        self.bridge.start()
+
+    def tearDown(self):
+        live.BRIDGE = self._old
+        self.bridge.stop()
+
+    def test_not_connected(self):
+        self.assertFalse(self.bridge.status()["connected"])
+        with self.assertRaises(MuseScoreError) as ctx:
+            self.bridge.call("info")
+        self.assertEqual(ctx.exception.code, "plugin_not_connected")
+
+    def test_round_trip_and_errors(self):
+        def handler(command):
+            if command["op"] == "boom":
+                raise RuntimeError("no score open")
+            if command["op"] == "slow":
+                time.sleep(2)
+            return {"echo": command["op"], "args": command["args"]}
+        plugin = FakePlugin(self.bridge.port, handler)
+        plugin.start()
+        try:
+            time.sleep(0.3)
+            self.assertTrue(self.bridge.status()["connected"])
+            self.assertEqual(self.bridge.call("info")["echo"], "info")
+            with self.assertRaises(MuseScoreError) as ctx:
+                self.bridge.call("boom")
+            self.assertEqual((ctx.exception.code, "no score open" in str(ctx.exception)), ("live_command_failed", True))
+            with self.assertRaises(MuseScoreError) as ctx:
+                self.bridge.call("slow", timeout=0.5)
+            self.assertEqual(ctx.exception.code, "timeout")
+        finally:
+            plugin.running = False
+        time.sleep(0.2)
+
+    def test_read_and_write_conversion(self):
+        def handler(command):
+            if command["op"] == "read":
+                return {"events": [{"measure": 1, "beat": 0, "type": "chord", "pitches": [60, 64], "ticks": 480},
+                                   {"measure": 1, "beat": 1, "type": "rest", "ticks": 960}]}
+            return command["args"]
+        plugin = FakePlugin(self.bridge.port, handler)
+        plugin.start()
+        try:
+            time.sleep(0.3)
+            data = live.read_measures(1, None, 1, 1)
+            self.assertEqual(data["events"][0]["names"], ["C4", "E4"])
+            self.assertEqual((data["events"][0]["quarters"], data["events"][1]["quarters"]), (1.0, 2.0))
+            sent = live.write_measure(2, [{"duration": "quarter", "pitches": ["C4", "G4"]}, {"duration": "half", "dots": 1, "rest": True}], 1, 1)
+            self.assertEqual(sent["events"][0]["pitches"], [60, 67])
+            self.assertEqual((sent["measure"], sent["events"][1]["rest"]), (2, True))
+            for bad in ([{"duration": "quarter"}], [{"duration": "quarter", "rest": True, "pitches": ["C4"]}], []):
+                with self.assertRaises(MuseScoreError):
+                    live.write_measure(1, bad, 1, 1)
+            self.assertEqual(len(plugin.seen), 2, "invalid input must not reach the plugin")
+        finally:
+            plugin.running = False
+        time.sleep(0.2)
+
+    def test_bind_loopback_only(self):
+        self.assertEqual(self.bridge._server.server_address[0], "127.0.0.1")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -12,7 +12,8 @@ from mcp.client.stdio import stdio_client
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests" / "data" / "simple.musicxml"
 EXPECTED_TOOLS = {"get_capabilities", "score_info", "list_elements", "export_score", "list_scores", "transpose_score",
-                  "extract_parts", "batch_export", "create_score"}
+                  "extract_parts", "batch_export", "create_score", "live_status", "live_info", "live_read", "live_write_measure",
+                  "live_undo"}
 
 
 def payload(result):
@@ -22,7 +23,7 @@ def payload(result):
 
 
 async def run():
-    environment = dict(os.environ, PYTHONPATH=str(ROOT / "src"), PYTHONDONTWRITEBYTECODE="1")
+    environment = dict(os.environ, PYTHONPATH=str(ROOT / "src"), PYTHONDONTWRITEBYTECODE="1", MUSESCORE_MCP_LIVE_PORT="18765")
     parameters = StdioServerParameters(command=sys.executable, args=["-m", "musescore_mcp.server"], env=environment)
     checks = []
     with tempfile.TemporaryDirectory(prefix="musescore-mcp-smoke-") as directory:
@@ -84,6 +85,13 @@ async def run():
                 wrong = await session.call_tool("create_score", {"spec": {"parts": [{"measures": [[{"pitch": "C4", "duration": "half"}]]}]}, "output": str(work / "wrong.mscz")})
                 assert wrong.is_error and "measure_length_mismatch" in wrong.content[0].text and not (work / "wrong.mscz").exists(), wrong
                 checks.append("create_score (+ measure_length_mismatch)")
+                status = payload(await session.call_tool("live_status", {}))
+                assert status["listening"] and not status["connected"], status
+                no_plugin = await session.call_tool("live_info", {})
+                assert no_plugin.is_error and "plugin_not_connected" in no_plugin.content[0].text, no_plugin
+                bad_pitch = await session.call_tool("live_write_measure", {"measure": 1, "events": [{"pitches": ["H9"], "duration": "whole"}]})
+                assert bad_pitch.is_error and "invalid_arguments" in bad_pitch.content[0].text, bad_pitch
+                checks.append("live backend without plugin (plugin_not_connected, invalid_arguments)")
     print(json.dumps({"success": True, "checks": checks}, indent=2))
 
 

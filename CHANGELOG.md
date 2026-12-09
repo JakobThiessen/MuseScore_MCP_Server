@@ -2,6 +2,12 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Phase 3: Live-Backend (0.3.0)
+
+- **Neu (5 Tools):** `live_status`, `live_info`, `live_read`, `live_write_measure`, `live_undo`; Plugin `plugin/musescore_mcp_live.qml`; lokale HTTP-Bruecke `live.py` (nur 127.0.0.1).
+- **Behoben:** `live_read` lieferte Noten des Folgetakts im aktuellen Takt (Segmentschleife ohne Taktende), im GUI-Test gefunden.
+- **Tests:** 34 Tests OK, MCP-Transporttest success, manueller GUI-Test (MuseScore 4.6.5) bestanden. Offen: Mehrfach-Staves/-Stimmen, 4.7.x, Backoff-Test.
+
 ## 2026-12-09 - Spikes S2-S4 (Live-Plugin) bestanden
 
 - Plugin-Verbindung per HTTP, Note schreiben mit einem Undo-Schritt und Dauerbetrieb mit Befehls-Polling auf MuseScore 4.6.5 belegt (`spikes/plugin/`, `docs/SPIKES.md`). Kein Autostart moeglich; WebSocket ungetestet. Kein Servercode geaendert.
