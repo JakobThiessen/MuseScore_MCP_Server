@@ -2,6 +2,12 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Bildpruefung der neuen Tools, Griffbilder und Stafflinien (nur Doku)
+
+- **Im Screenshot belegt (4.7.8):** Haltebogen, Bindebogen, Vorschlagsnoten (Acciaccatura mit Schraegstrich, Appoggiatura), Probenziffer 'B', Sektionsumbruch-Symbol, Textrahmen zwischen den Systemen und ausgeblendeter Staff (`live_set_staff visible=false`, danach wieder sichtbar).
+- **Neu geprueft, weiter nicht moeglich:** Griffbilder (nur `fretStrings/fretFrets/fretOffset/showNut`), Stafflinienzahl/Stafftyp (keine Setter).
+- Praxis: laufender Server noetig, sonst blockieren die synchronen HTTP-Abfragen des Plugins MuseScore; nach Absturz des Servers das Plugin neu starten.
+
 ## 2026-12-09 - Entwicklungs-Lader mit Hot-Reload (0.17.0)
 
 - **Neu:** `plugin_dev/musescore_mcp_live_dev.qml` (separat in `Documents/MuseScore4/Plugins/` ablegen und im Plug-ins-Manager aktivieren). Es holt den Plugin-Code per HTTP vom lokalen Server (`/core`, nur mit `MUSESCORE_MCP_DEV_RELOAD=1`), erzeugt ihn per `Qt.createQmlObject` und laedt ihn neu, sobald sich die Datei aendert (Pruefung alle 2 s). Belegt in 4.7.8: Kern laeuft (Poll, `curScore`, `cmd` mit Tie/Staccato/Vorschlagsnote), Versionswechsel nach Dateiaenderung ohne MuseScore-Neustart. `live_status` zeigt `dev_loader`.
