@@ -11,7 +11,8 @@ from mcp.client.stdio import stdio_client
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests" / "data" / "simple.musicxml"
-EXPECTED_TOOLS = {"get_capabilities", "score_info", "list_elements", "export_score", "list_scores"}
+EXPECTED_TOOLS = {"get_capabilities", "score_info", "list_elements", "export_score", "list_scores", "transpose_score",
+                  "extract_parts", "batch_export", "create_score"}
 
 
 def payload(result):
@@ -60,6 +61,29 @@ async def run():
                 bad = await session.call_tool("list_elements", {"path": str(score), "limit": 0})
                 assert bad.is_error, bad
                 checks.append("error paths (file_exists, file_not_found, schema limit)")
+                transposed = work / "t.mscz"
+                done = payload(await session.call_tool("transpose_score", {"path": str(score), "output": str(transposed), "mode": "interval", "direction": "up", "interval": "M2"}))
+                names = [e["name"] for e in payload(await session.call_tool("list_elements", {"path": done["files"][0]["path"], "types": ["Note"]}))["elements"]]
+                assert names[:2] == ["D4", "E4"], names
+                bad_mode = await session.call_tool("transpose_score", {"path": str(score), "output": str(work / "x.mscz"), "mode": "interval", "direction": "up", "interval": "Z9"})
+                assert bad_mode.is_error and not (work / "x.mscz").exists()
+                checks.append("transpose_score")
+                two = work / "two.mscz"
+                assert musescore.run(["-o", str(two), str(ROOT / "tests" / "data" / "two_parts.musicxml")], cwd=work).exit_code == 0
+                (work / "parts").mkdir()
+                parts = payload(await session.call_tool("extract_parts", {"path": str(two), "output_dir": str(work / "parts")}))
+                assert [p["part"] for p in parts["parts"]] == ["Flute", "Cello"], parts
+                checks.append("extract_parts")
+                batch = payload(await session.call_tool("batch_export", {"items": [{"path": str(score), "output": str(work / "b.pdf")}, {"path": str(two), "output": str(work / "b2.musicxml")}]}))
+                assert batch["succeeded"] == 2 and not batch["stopped_early"], batch
+                checks.append("batch_export")
+                spec = {"title": "Smoke", "key_fifths": 1, "parts": [{"name": "Flute", "measures": [[{"pitch": "G4", "duration": "whole", "chord": "G"}]]}]}
+                created = payload(await session.call_tool("create_score", {"spec": spec, "output": str(work / "made.mscz")}))
+                made = payload(await session.call_tool("score_info", {"path": created["files"][0]["path"]}))
+                assert made["metadata"]["title"] == "Smoke" and made["metadata"]["keysig"] == 1, made
+                wrong = await session.call_tool("create_score", {"spec": {"parts": [{"measures": [[{"pitch": "C4", "duration": "half"}]]}]}, "output": str(work / "wrong.mscz")})
+                assert wrong.is_error and "measure_length_mismatch" in wrong.content[0].text and not (work / "wrong.mscz").exists(), wrong
+                checks.append("create_score (+ measure_length_mismatch)")
     print(json.dumps({"success": True, "checks": checks}, indent=2))
 
 

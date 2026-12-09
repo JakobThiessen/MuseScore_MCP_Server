@@ -18,7 +18,7 @@ Getestet an zwei Benutzerscores: `Gott_ist_da.mscz` (32 Takte, 106 Noten, Quelle
 | Funktion | Ergebnis |
 |---|---|
 | Batch-Job `-j job.json` | `[{"in":"a.mscz","out":["x.pdf","x.mid","x.musicxml"]}]` erzeugt alle drei Dateien (Exit 0). `out` als String oder Liste von Strings; **verschachtelte Listen werden abgelehnt (Exit 1303)**. |
-| Transponieren `--score-transpose '{"mode":"by_key","targetKey":2,"direction":"closest"}'` | Funktioniert: alle 106 bzw. 76 Noten geaendert, z. B. C4->D4, B3->A3 (naechste Richtung). Ergebnis kommt als Base64-MSCZ im JSON auf stdout. Die Optionsnamen waren geraten und passten; weitere Modi (`by_interval`, ...) **ungeprueft**. |
+| Transponieren `--score-transpose '{"mode":"by_key","targetKey":2,"direction":"closest"}'` | Funktioniert: alle 106 bzw. 76 Noten geaendert, z. B. C4->D4, B3->A3 (naechste Richtung). Ergebnis kommt als Base64-MSCZ im JSON auf stdout. Optionsnamen: `mode` (`by_key`, `by_interval`, `diatonically`), `direction` (`up`, `down`, `closest`), `targetKey`, `transposeInterval` (Index der Intervallliste bzw. Schritte), `transposeKeySignatures`, `transposeChordNames`, `useDoubleSharpsFlats`; falsche Optionen liefern Exit 1311. Die Ausgabe enthaelt zusaetzlich ein Base64-PDF. Alle drei Modi in Phase 2 getestet. |
 | Parts `--score-parts` | JSON mit Teilenamen und je einem Base64-MSCZ pro Part (die Testscores haben nur "Piano"); mehrteilige Scores **ungeprueft**. |
 | PNG-Export `-o img.png` | `img-1.png` je Seite. |
 

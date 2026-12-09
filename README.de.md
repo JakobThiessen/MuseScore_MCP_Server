@@ -17,7 +17,7 @@ Ein MCP-Server, der KI-Assistenten (z. B. Claude) strukturierten Zugriff auf [Mu
 
 ## Status
 
-**Phase 1 umgesetzt (2026-12-09, Version 0.1.0, nicht released):** Das Datei-Backend liest Score-Info und Elemente und exportiert Partituren (5 Tools: `get_capabilities`, `score_info`, `list_elements`, `export_score`, `list_scores`). Noch kein Bearbeiten; das Live-Backend ist ungeprueft. Architekturentscheidungen E1-E7 sind bestaetigt (siehe unten).
+**Phasen 1-2 umgesetzt (2026-12-09, Version 0.2.0, nicht released):** Das Datei-Backend liest Score-Info und Elemente, exportiert und importiert Partituren, transponiert (Tonart, Intervall, diatonisch), extrahiert Parts, konvertiert im Stapel und erzeugt Partituren aus einer strukturierten Beschreibung (9 Tools: `get_capabilities`, `score_info`, `list_elements`, `export_score`, `list_scores`, `transpose_score`, `extract_parts`, `batch_export`, `create_score`). Einzelne Noten einer vorhandenen Partitur aendern braucht das Live-Backend (ungeprueft). Architekturentscheidungen E1-E7 sind bestaetigt (siehe unten).
 Lokale Referenz: MuseScore Studio 4.6.5 unter Windows 11. Alles, was in den Dokumenten als *ungeprueft* markiert ist, wurde noch nicht ausgefuehrt.
 
 ## Ziel
@@ -39,7 +39,7 @@ Dieses Projekt plant beides in einer Tool-Schicht, mit einer Funktionsmatrix von
 |---|---|
 | P0 | Machbarkeits-Spikes S1-S5 (CLI-Batch, Plugin-WebSocket, Noten schreiben, Plugin-Start, MusicXML-Rundlauf) |
 | P1 | Datei-Backend lesend: Faehigkeiten, Score-Info, Elemente, Export (**erledigt**, siehe docs/CONTRACTS.md) |
-| P2 | Datei-Backend aendernd: Transponieren, Parts, Import, Batch, Generierung |
+| P2 | Datei-Backend aendernd: Transponieren, Parts, Import, Batch, Generierung (**erledigt** fuer ganze Dateien, siehe docs/CONTRACTS.md) |
 | P3 | Live-Backend (wenn die Spikes bestehen): Verbinden, Lesen, Noten/Takte/Text mit Undo schreiben |
 | P4 | Opt-in Skript-Toolset |
 

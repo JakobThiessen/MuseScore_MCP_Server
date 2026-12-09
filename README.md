@@ -17,7 +17,7 @@ An MCP server that gives AI assistants (e.g. Claude) structured access to [MuseS
 
 ## Status
 
-**Phase 1 implemented (2026-12-09, version 0.1.0, not released):** the file backend can read score info and elements and export scores (5 tools: `get_capabilities`, `score_info`, `list_elements`, `export_score`, `list_scores`). No editing yet; the live backend is unverified. Architecture decisions E1-E7 are confirmed (see below).
+**Phases 1-2 implemented (2026-12-09, version 0.2.0, not released):** the file backend reads score info and elements, exports and imports scores, transposes (key, interval, diatonic), extracts parts, converts in batches and creates scores from a structured specification (9 tools: `get_capabilities`, `score_info`, `list_elements`, `export_score`, `list_scores`, `transpose_score`, `extract_parts`, `batch_export`, `create_score`). Editing single notes of an existing score needs the live backend, which is unverified. Architecture decisions E1-E7 are confirmed (see below).
 Local reference: MuseScore Studio 4.6.5 on Windows 11. Everything marked *unverified* in the documents has not been run yet.
 
 ## Goal
@@ -39,7 +39,7 @@ This project plans both in one tool layer, with a function matrix of about 105 e
 |---|---|
 | P0 | Feasibility spikes S1-S5 (CLI batch, plugin WebSocket, writing notes, plugin start, MusicXML round trip) |
 | P1 | File backend, read-only: capabilities, score info, elements, export (**done**, see docs/CONTRACTS.md) |
-| P2 | File backend, editing: transpose, parts, import, batch, generation |
+| P2 | File backend, editing: transpose, parts, import, batch, generation (**done** for whole files, see docs/CONTRACTS.md) |
 | P3 | Live backend (if the spikes pass): connect, read, write notes/measures/text with undo |
 | P4 | Opt-in script toolset |
 

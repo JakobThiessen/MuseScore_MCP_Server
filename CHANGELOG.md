@@ -2,6 +2,12 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Phase 2: Datei-Backend bearbeitend (0.2.0, nicht released)
+
+- **Neu (4 Tools):** `transpose_score` (key/interval/diatonic), `extract_parts`, `batch_export` (auch Import), `create_score` (Partitur aus strukturierter Beschreibung, Taktlaengenpruefung).
+- **Tests (MuseScore 4.6.5, Windows):** 29 Tests OK, MCP-Transporttest success. Offen: restliche Intervallnamen, GP/MIDI-Import, Linux/macOS.
+- **Doku:** CONTRACTS, SPIKES (Transponier-Optionen), COVERAGE, README (EN/DE). Lokal committet, nicht gepusht.
+
 ## 2026-12-09 - Phase 1: Datei-Backend lesend und Export (0.1.0, nicht released)
 
 - **Neu (5 Tools):** `get_capabilities`, `score_info`, `list_elements` (repariert das ungueltige JSON von `--score-elements`; Filter, Paging), `export_score` (atomar, no-clobber), `list_scores`.

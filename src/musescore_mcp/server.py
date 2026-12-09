@@ -1,13 +1,13 @@
-"""MuseScore MCP server (stdio). Phase 1: file backend, read side and export."""
+"""MuseScore MCP server (stdio). File backend: read side, export, and editing (transpose, parts, batch, create)."""
 from __future__ import annotations
 
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
-from pydantic import Field
+from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, musescore, scores
+from . import __version__, editing, generate, musescore, scores
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -29,7 +29,7 @@ def get_capabilities() -> dict[str, Any]:
     """Report server version, MuseScore version/path, available backends and supported formats.
 
     The file backend needs a MuseScore Studio 4.x installation (headless command line); the live backend
-    (plugin in the running MuseScore) is not implemented yet. Read-only.
+    (plugin in the running MuseScore) is not implemented yet. Editing tools write new files and never modify the source. Read-only.
     """
     try:
         info = musescore.version_info()
@@ -97,6 +97,109 @@ def list_scores(
 ) -> dict[str, Any]:
     """List MuseScore files (.mscz, .mscx) in a directory with size and modification time. Read-only; does not open the files."""
     return _guard(scores.list_scores, directory, recursive, limit)
+
+
+class ExportItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    path: str = Field(min_length=1, description="Absolute path of the source score.")
+    output: str = Field(min_length=1, description="Absolute output path; the extension selects the format.")
+
+
+Duration = Literal["whole", "half", "quarter", "eighth", "16th", "32nd"]
+
+
+class NoteEvent(BaseModel):
+    """One event of a measure: a note, a chord (several pitches) or a rest."""
+    model_config = ConfigDict(extra="forbid")
+    duration: Duration
+    dots: int = Field(default=0, ge=0, le=2, description="Number of augmentation dots.")
+    pitch: str | None = Field(default=None, description="Pitch such as C4, F#5, Bb3 (scientific octave, C4 = middle C).")
+    pitches: list[str] | None = Field(default=None, max_length=8, description="Several pitches sounding together (chord); use instead of pitch.")
+    rest: bool = Field(default=False, description="True for a rest (no pitch).")
+    lyric: str | None = Field(default=None, max_length=64, description="Syllable sung on this note.")
+    chord: str | None = Field(default=None, max_length=12, description="Chord symbol above this event: root plus m, 7, maj7, m7, dim, aug, sus4 or sus2 (e.g. C, F#m, Bb7).")
+
+
+class PartSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    name: str = Field(default="Piano", max_length=64, description="Part name shown in the score.")
+    clef: Literal["treble", "bass", "alto", "tenor"] = "treble"
+    measures: list[list[NoteEvent]] = Field(min_length=1, max_length=500, description="Measures; each is a list of events whose lengths must add up to the time signature.")
+
+
+class ScoreSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    title: str | None = Field(default=None, max_length=200)
+    composer: str | None = Field(default=None, max_length=200)
+    lyricist: str | None = Field(default=None, max_length=200)
+    key_fifths: int = Field(default=0, ge=-7, le=7, description="Key signature: -7 (7 flats) .. 7 (7 sharps), 0 = C major / A minor.")
+    beats: int = Field(default=4, ge=1, le=32, description="Time signature numerator.")
+    beat_type: Literal[1, 2, 4, 8, 16] = Field(default=4, description="Time signature denominator.")
+    tempo_bpm: int | None = Field(default=None, ge=20, le=400, description="Quarter notes per minute (shown above the first measure).")
+    parts: list[PartSpec] = Field(min_length=1, max_length=16)
+
+
+@mcp.tool()
+def transpose_score(
+    path: AbsPath,
+    output: Annotated[str, Field(min_length=1, description="Absolute output file path for the transposed score; the extension selects the format (mscz, musicxml, pdf, ...).")],
+    mode: Annotated[Literal["key", "interval", "diatonic"], Field(description="'key': transpose to target_key; 'interval': by a named interval; 'diatonic': by scale steps.")],
+    direction: Annotated[Literal["up", "down", "closest"], Field(description="'closest' is only valid for mode 'key'; modes 'interval' and 'diatonic' need up or down.")] = "closest",
+    target_key: Annotated[int | None, Field(ge=-7, le=7, description="Mode 'key': target key signature, -7 (flats) .. 7 (sharps); e.g. 2 = D major.")] = None,
+    interval: Annotated[Literal["P1", "A1", "d2", "m2", "M2", "A2", "d3", "m3", "M3", "A3", "d4", "P4", "A4", "d5", "P5", "A5", "d6", "m6", "M6", "A6", "d7", "m7", "M7", "A7", "d8", "P8"] | None, Field(description="Mode 'interval': P perfect, M major, m minor, A augmented, d diminished + number, e.g. M2, m3, P5, P8.")] = None,
+    steps: Annotated[int | None, Field(ge=1, le=8, description="Mode 'diatonic': scale steps (1 = a second, 2 = a third, ...).")] = None,
+    transpose_key_signatures: Annotated[bool, Field(strict=True)] = True,
+    transpose_chord_names: Annotated[bool, Field(strict=True)] = True,
+    use_double_sharps_flats: Annotated[bool, Field(strict=True, description="Allow double sharps/flats instead of re-spelling.")] = False,
+    overwrite: Annotated[bool, Field(strict=True, description="Replace existing output files.")] = False,
+) -> dict[str, Any]:
+    """Transpose a whole score by key, interval or scale steps and write the result to a new file. The source is never modified.
+
+    Not undoable (file output). Errors: invalid_arguments, file_not_found, unsupported_format, file_exists, musescore_failed, timeout.
+    """
+    return _guard(editing.transpose_score, path, output, mode, direction, target_key, interval, steps,
+                  transpose_key_signatures, transpose_chord_names, use_double_sharps_flats, overwrite)
+
+
+@mcp.tool()
+def extract_parts(
+    path: AbsPath,
+    output_dir: Annotated[str, Field(min_length=1, description="Absolute path of an existing directory; files are named '<score> - <part>.<format>'.")],
+    format: Annotated[Literal["mscz", "pdf", "musicxml", "mxl", "mid", "png", "svg", "mp3"], Field(description="Output format of each part file.")] = "mscz",
+    overwrite: Annotated[bool, Field(strict=True, description="Replace existing output files.")] = False,
+) -> dict[str, Any]:
+    """Write every part (instrument) of a score as its own file. The source is never modified.
+
+    Errors: invalid_arguments, file_not_found, unsupported_format, file_exists (checked before anything is written), musescore_failed, timeout.
+    """
+    return _guard(editing.extract_parts, path, output_dir, format, overwrite)
+
+
+@mcp.tool()
+def batch_export(
+    items: Annotated[list[ExportItem], Field(min_length=1, max_length=100, description="Scores to convert (path + output); outputs must be unique.")],
+    overwrite: Annotated[bool, Field(strict=True, description="Replace existing output files.")] = False,
+    continue_on_error: Annotated[bool, Field(strict=True, description="Keep going after a failed item (default: stop at the first failure).")] = False,
+) -> dict[str, Any]:
+    """Convert several scores one after another (also imports: a .musicxml/.mid/.gp source with a .mscz output creates a MuseScore file).
+
+    Per-item results; items already written stay in place (no rollback of file output). Errors per item as in export_score.
+    """
+    return _guard(editing.batch_export, [item.model_dump() for item in items], overwrite, continue_on_error)
+
+
+@mcp.tool()
+def create_score(
+    spec: Annotated[ScoreSpec, Field(description="Structured score: title/composer, key, time signature, tempo and parts with measures of events.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute output file path; the extension selects the format (mscz, musicxml, pdf, ...).")],
+    overwrite: Annotated[bool, Field(strict=True, description="Replace existing output files.")] = False,
+) -> dict[str, Any]:
+    """Create a new score from a structured specification (no free-form code). Every measure must add up to the time signature.
+
+    Example event: {"pitch": "C4", "duration": "quarter", "lyric": "La", "chord": "C"}; rest: {"rest": true, "duration": "half"}; chord: {"pitches": ["C4","E4","G4"], "duration": "whole"}.
+    Errors: invalid_arguments (names the offending part/measure/event), measure_length_mismatch, file_exists, unsupported_format, musescore_failed, timeout.
+    """
+    return _guard(generate.create_score, spec.model_dump(exclude_none=True), output, overwrite)
 
 
 def main():

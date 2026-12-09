@@ -175,6 +175,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 
 Umgesetzt und getestet (Unit-, Integrations- und MCP-Transport-Test): A01 (`get_capabilities`, teilweise: nur Datei-Backend), A04 (Pfad/Timeout per Umgebung, teilweise), A05 (Quelle bleibt unveraendert, Export atomar), A06 (Fehlercodes, siehe [CONTRACTS.md](CONTRACTS.md)),
 B01 (`score_info`), B02 (Teile in `score_info`, teilweise), B03 (`list_elements`), B12 (Filter in `list_elements`), B13 (Zaehler je Typ, teilweise), H04/H05/I01/I02/I03 (`export_score`: pdf, png, svg, musicxml, mxl, mid, mp3, wav, flac, ogg, mscz, mscx; mp3/wav/flac/ogg nur als Format freigegeben, **nicht einzeln getestet**; Getestet: musicxml, pdf, mid, mxl, png).
+Phase 2 (2026-12-09, Datei-Backend, getestet): D02/D03 nur indirekt, J01 (`transpose_score`: key, interval, diatonic; ganze Partitur), E04 (`extract_parts`), I04/I05 (Import und Stapel ueber `batch_export`; Guitar-Pro/MIDI-Import nicht einzeln getestet, MusicXML ja), K01 (`create_score`, eine Stimme pro Part, ohne Bindebogen/Dynamik/Mehrstimmigkeit), K03 teilweise (Akkordsymbole + Melodie).
 Alle anderen Zeilen: nicht umgesetzt.
 
 ## Zusammenfassung und Abschaetzung
