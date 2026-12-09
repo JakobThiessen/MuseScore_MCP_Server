@@ -17,7 +17,7 @@ An MCP server that gives AI assistants (e.g. Claude) structured access to [MuseS
 
 ## Status
 
-**Planning phase (2026-12-09): research, concept and function matrix are written, there is no server code yet.** The architecture decisions E1-E6 are confirmed (see below).
+**Phase 1 implemented (2026-12-09, version 0.1.0, not released):** the file backend can read score info and elements and export scores (5 tools: `get_capabilities`, `score_info`, `list_elements`, `export_score`, `list_scores`). No editing yet; the live backend is unverified. Architecture decisions E1-E7 are confirmed (see below).
 Local reference: MuseScore Studio 4.6.5 on Windows 11. Everything marked *unverified* in the documents has not been run yet.
 
 ## Goal
@@ -38,16 +38,27 @@ This project plans both in one tool layer, with a function matrix of about 105 e
 | Phase | Content |
 |---|---|
 | P0 | Feasibility spikes S1-S5 (CLI batch, plugin WebSocket, writing notes, plugin start, MusicXML round trip) |
-| P1 | File backend, read-only: capabilities, score info, elements, export |
+| P1 | File backend, read-only: capabilities, score info, elements, export (**done**, see docs/CONTRACTS.md) |
 | P2 | File backend, editing: transpose, parts, import, batch, generation |
 | P3 | Live backend (if the spikes pass): connect, read, write notes/measures/text with undo |
 | P4 | Opt-in script toolset |
 
+## Install and run (development)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -e .
+.venv\Scripts\python.exe -m musescore_mcp.server   # stdio MCP server; needs MuseScore Studio 4.x (or set MUSESCORE_EXE)
+.venv\Scripts\python.exe -B -m unittest discover -s tests -p "test_*.py"
+.venv\Scripts\python.exe -B tests\mcp_smoke.py
+```
+
 ## Documents
 
 - [docs/RESEARCH.md](docs/RESEARCH.md): interfaces (CLI, plugin API, extensions, file formats), existing MCP servers, open checks
-- [docs/CONCEPT.md](docs/CONCEPT.md): architecture options, recommendation, phases, decisions E1-E6
+- [docs/CONCEPT.md](docs/CONCEPT.md): architecture options, recommendation, phases, decisions E1-E7
 - [docs/COVERAGE.md](docs/COVERAGE.md): function matrix (105 rows) with competitor comparison and tool-count estimate
+- [docs/CONTRACTS.md](docs/CONTRACTS.md), [docs/SPIKES.md](docs/SPIKES.md): tool contracts and spike results
 - [docs/PUBLISHING.md](docs/PUBLISHING.md): publication and reach (draft, nothing published)
 - [memory.md](memory.md), [AGENTS.md](AGENTS.md), [CHANGELOG.md](CHANGELOG.md): progress, project rules, history
 

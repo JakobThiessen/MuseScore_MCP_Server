@@ -171,6 +171,12 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | L05 | Skript ausfuehren (Plugin-JS im Live-Backend), opt-in | L | S (`run_plugin`) | P4 | ? |
 | L06 | Dateien/Plugins aus eigenem Ordner starten (`-p`), opt-in | F | S | P4 | ? |
 
+## Umsetzungsstand (Phase 1, 2026-12-09, MuseScore 4.6.5/Windows)
+
+Umgesetzt und getestet (Unit-, Integrations- und MCP-Transport-Test): A01 (`get_capabilities`, teilweise: nur Datei-Backend), A04 (Pfad/Timeout per Umgebung, teilweise), A05 (Quelle bleibt unveraendert, Export atomar), A06 (Fehlercodes, siehe [CONTRACTS.md](CONTRACTS.md)),
+B01 (`score_info`), B02 (Teile in `score_info`, teilweise), B03 (`list_elements`), B12 (Filter in `list_elements`), B13 (Zaehler je Typ, teilweise), H04/H05/I01/I02/I03 (`export_score`: pdf, png, svg, musicxml, mxl, mid, mp3, wav, flac, ogg, mscz, mscx; mp3/wav/flac/ogg nur als Format freigegeben, **nicht einzeln getestet**; Getestet: musicxml, pdf, mid, mxl, png).
+Alle anderen Zeilen: nicht umgesetzt.
+
 ## Zusammenfassung und Abschaetzung
 
 | Gruppe | Zeilen |

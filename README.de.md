@@ -17,7 +17,7 @@ Ein MCP-Server, der KI-Assistenten (z. B. Claude) strukturierten Zugriff auf [Mu
 
 ## Status
 
-**Planungsphase (2026-12-09): Recherche, Konzept und Funktionsmatrix liegen vor, es gibt noch keinen Server-Code.** Die Architekturentscheidungen E1-E6 sind bestaetigt (siehe unten).
+**Phase 1 umgesetzt (2026-12-09, Version 0.1.0, nicht released):** Das Datei-Backend liest Score-Info und Elemente und exportiert Partituren (5 Tools: `get_capabilities`, `score_info`, `list_elements`, `export_score`, `list_scores`). Noch kein Bearbeiten; das Live-Backend ist ungeprueft. Architekturentscheidungen E1-E7 sind bestaetigt (siehe unten).
 Lokale Referenz: MuseScore Studio 4.6.5 unter Windows 11. Alles, was in den Dokumenten als *ungeprueft* markiert ist, wurde noch nicht ausgefuehrt.
 
 ## Ziel
@@ -38,16 +38,27 @@ Dieses Projekt plant beides in einer Tool-Schicht, mit einer Funktionsmatrix von
 | Phase | Inhalt |
 |---|---|
 | P0 | Machbarkeits-Spikes S1-S5 (CLI-Batch, Plugin-WebSocket, Noten schreiben, Plugin-Start, MusicXML-Rundlauf) |
-| P1 | Datei-Backend lesend: Faehigkeiten, Score-Info, Elemente, Export |
+| P1 | Datei-Backend lesend: Faehigkeiten, Score-Info, Elemente, Export (**erledigt**, siehe docs/CONTRACTS.md) |
 | P2 | Datei-Backend aendernd: Transponieren, Parts, Import, Batch, Generierung |
 | P3 | Live-Backend (wenn die Spikes bestehen): Verbinden, Lesen, Noten/Takte/Text mit Undo schreiben |
 | P4 | Opt-in Skript-Toolset |
 
+## Installation und Start (Entwicklung)
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -e .
+.venv\Scripts\python.exe -m musescore_mcp.server   # stdio-MCP-Server; braucht MuseScore Studio 4.x (oder MUSESCORE_EXE setzen)
+.venv\Scripts\python.exe -B -m unittest discover -s tests -p "test_*.py"
+.venv\Scripts\python.exe -B tests\mcp_smoke.py
+```
+
 ## Dokumente
 
 - [docs/RESEARCH.md](docs/RESEARCH.md): Schnittstellen (CLI, Plugin-API, Extensions, Dateiformate), bestehende MCP-Server, offene Pruefpunkte
-- [docs/CONCEPT.md](docs/CONCEPT.md): Architekturvarianten, Empfehlung, Phasen, Entscheidungen E1-E6
+- [docs/CONCEPT.md](docs/CONCEPT.md): Architekturvarianten, Empfehlung, Phasen, Entscheidungen E1-E7
 - [docs/COVERAGE.md](docs/COVERAGE.md): Funktionsmatrix (105 Zeilen) mit Konkurrenzvergleich und Abschaetzung der Toolzahl
+- [docs/CONTRACTS.md](docs/CONTRACTS.md), [docs/SPIKES.md](docs/SPIKES.md): Tool-Vertraege und Spike-Ergebnisse
 - [docs/PUBLISHING.md](docs/PUBLISHING.md): Veroeffentlichung und Reichweite (Entwurf, nichts veroeffentlicht)
 - [memory.md](memory.md), [AGENTS.md](AGENTS.md), [CHANGELOG.md](CHANGELOG.md): Fortschritt, Projektregeln, Verlauf
 

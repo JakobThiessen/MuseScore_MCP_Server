@@ -2,6 +2,12 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Phase 1: Datei-Backend lesend und Export (0.1.0, nicht released)
+
+- **Neu (5 Tools):** `get_capabilities`, `score_info`, `list_elements` (repariert das ungueltige JSON von `--score-elements`; Filter, Paging), `export_score` (atomar, no-clobber), `list_scores`.
+- **Tests (MuseScore 4.6.5, Windows):** 9 Unit- und 7 Integrationstests OK; `tests/mcp_smoke.py` ueber stdio-Transport success. Offen: Linux/macOS, mp3/wav/flac/ogg einzeln.
+- **Doku:** `docs/CONTRACTS.md`, COVERAGE-Umsetzungsstand, README (EN/DE). Lokal committet, nicht gepusht.
+
 ## 2026-12-09 - Spikes S1 und S5 (nur Doku/Skript)
 
 - **Tests (MuseScore 4.6.5, Windows, Kopien in Temp):** `spikes/s1_cli.py` Exit 0; Ergebnisse und Befunde in `docs/SPIKES.md`. S2-S4 offen (braucht GUI-Aktivierung des Plugins). Kein Server-Code.
