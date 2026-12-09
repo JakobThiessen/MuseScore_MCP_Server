@@ -155,6 +155,16 @@ class PartSpec(BaseModel):
     measures: list[list[NoteEvent]] = Field(min_length=1, max_length=500, description="Measures; each is a list of events whose lengths must add up to the time signature.")
 
 
+class ScoreChange(BaseModel):
+    """A change that takes effect at the start of a measure (applies to all parts)."""
+    model_config = ConfigDict(extra="forbid")
+    measure: int = Field(ge=2, le=500, description="First measure with the new setting (measure 1 uses the score-level values).")
+    tempo_bpm: int | None = Field(default=None, ge=20, le=400)
+    beats: int | None = Field(default=None, ge=1, le=32, description="New time signature numerator (give with beat_type).")
+    beat_type: Literal[1, 2, 4, 8, 16] | None = None
+    key_fifths: int | None = Field(default=None, ge=-7, le=7)
+
+
 class ScoreSpec(BaseModel):
     model_config = ConfigDict(extra="forbid")
     title: str | None = Field(default=None, max_length=200)
@@ -164,6 +174,7 @@ class ScoreSpec(BaseModel):
     beats: int = Field(default=4, ge=1, le=32, description="Time signature numerator.")
     beat_type: Literal[1, 2, 4, 8, 16] = Field(default=4, description="Time signature denominator.")
     tempo_bpm: int | None = Field(default=None, ge=20, le=400, description="Quarter notes per minute (shown above the first measure).")
+    changes: list[ScoreChange] | None = Field(default=None, max_length=64, description="Tempo, time-signature and key changes at later measures; later measures must add up to the then-current time signature.")
     parts: list[PartSpec] = Field(min_length=1, max_length=16)
 
 

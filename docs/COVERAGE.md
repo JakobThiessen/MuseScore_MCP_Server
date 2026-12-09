@@ -27,7 +27,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | B04 | Passage/Taktbereich strukturiert lesen | F+L | T G J | P1/P3 | ok |
 | B05 | Einzelnen Takt lesen | F+L | T | P1 | ok |
 | B06 | Aktuelle Auswahl lesen | L | T G | P3 | ok (`live_read_selection`) |
-| B07 | Tonart-/Taktart-/Tempoverlauf lesen | F | - | P1 | teilweise (`list_elements`: TimeSig/Clef belegt, KeySig/Tempo nicht geprueft; live `live_read`) |
+| B07 | Tonart-/Taktart-/Tempoverlauf lesen | F | - | P1 | ok (Datei: `score_structure` liest Taktart, Tonart, Tempo je Takt, im Rundlauf mit Wechseln geprueft; live `live_read`) |
 | B08 | Texte, Dynamik, Artikulation, Liedtext lesen | F+L | - | P1 | ok (Datei: `list_elements` Lyrics/Harmony, `score_info` Zaehler; live: `live_read`) |
 | B09 | Akkordsymbole lesen | F+L | - | P1 | ok (Datei: `list_elements` Harmony; live: `live_read`) |
 | B10 | Stilparameter lesen | F+L | G | P1 | ok live (`live_get_style`) |
@@ -66,7 +66,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | D01 | Takt(e) einfuegen/anhaengen/loeschen | L | G T J | P3 | teilweise (`live_append_measures`, `live_insert_measures`; Takte loeschen nicht moeglich in 4.7.8, LIMITS.md) |
 | D02 | Taktart setzen | L | G S T | P2/P3 | ok (live, 4.6.5, GUI) (`live_set_time_signature`) |
 | D03 | Tonart setzen | L | T | P3 | ok (live, 4.6.5, GUI) (`live_set_key_signature`) |
-| D04 | Tempo setzen/aendern | F+L | G T S | P2/P3 | ok live (Tempo ueber `live_add_markings`); Datei-Seite offen |
+| D04 | Tempo setzen/aendern | F+L | G T S | P2/P3 | ok (live: `live_add_markings`; Datei: `create_score` `tempo_bpm` und `changes` mit Tempo-, Taktart- und Tonartwechseln, Rundlauf geprueft; bestehende Dateien aendern nur live) |
 | D05 | Wiederholungen, Voltas | L | G | P3 | teilweise (Wiederholungszeichen ok, Voltas nicht moeglich) |
 | D06 | Probenziffern, Marken (Segno/Coda), Dal Segno | L | G T | P3 | ok (live, 4.7.8, GUI) (Probenziffern `live_add_markings`; Segno/Coda/Fine/D.C./D.S. `live_add_navigation`) |
 | D07 | Zeilen-/Seitenumbruch, Systeme je Seite | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_layout`) |

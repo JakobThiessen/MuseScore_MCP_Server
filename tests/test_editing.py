@@ -167,6 +167,21 @@ class EditingTests(unittest.TestCase):
         chord = scores.list_elements(path, types=["Chord"])["elements"]
         self.assertEqual([(e["measure"], e["name"]) for e in chord], [(2, None)])
 
+    def test_create_score_tempo_time_key_changes_roundtrip(self):
+        from musescore_mcp import structure
+        q = {"pitch": "C4", "duration": "quarter"}
+        spec = {"key_fifths": 0, "beats": 4, "beat_type": 4, "tempo_bpm": 90,
+                "changes": [{"measure": 2, "tempo_bpm": 140, "key_fifths": 2}, {"measure": 3, "beats": 3, "beat_type": 4}],
+                "parts": [{"measures": [[q, q, q, q], [q, q, q, q], [q, q, q], [q, q, q]]}]}
+        generate.create_score(spec, str(self.work / "changes.mscz"))
+        by = {m["measure"]: m for m in structure.score_structure(str(self.work / "changes.mscz"))["measures"]}
+        self.assertEqual(by[1]["tempo"], 90.0)
+        self.assertEqual(by[2]["tempo"], 140.0)
+        self.assertEqual(by[2]["key_fifths"], 2)
+        self.assertEqual(by[3]["time"], "3/4")
+        bad = dict(spec, parts=[{"measures": [[q, q, q, q], [q, q, q, q], [q, q, q, q], [q, q, q]]}])
+        self.assertEqual(code_of(generate.create_score, bad, str(self.work / "bad2.mscz")), "measure_length_mismatch")
+
     def test_create_score_errors_leave_nothing(self):
         before = set(self.work.iterdir())
         bad = {"parts": [{"measures": [[{"pitch": "C4", "duration": "half"}]]}]}

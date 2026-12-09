@@ -75,7 +75,20 @@ def build_musicxml(spec: dict) -> str:
     tempo = spec.get("tempo_bpm")
     if tempo is not None and not 20 <= tempo <= 400:
         raise _fail("tempo_bpm must be 20..400.")
-    expected = Fraction(beats * 4, beat_type)
+    changes: dict[int, dict] = {}
+    for change in spec.get("changes") or []:
+        at_measure = change.get("measure")
+        if not isinstance(at_measure, int) or at_measure < 2 or at_measure in changes:
+            raise _fail("changes: each entry needs a unique 'measure' >= 2 (measure 1 uses the score-level settings).")
+        if not any(k in change for k in ("tempo_bpm", "beats", "beat_type", "key_fifths")):
+            raise _fail(f"changes[measure {at_measure}]: give tempo_bpm, beats/beat_type or key_fifths.")
+        if ("beats" in change) != ("beat_type" in change):
+            raise _fail(f"changes[measure {at_measure}]: beats and beat_type must be given together.")
+        if "tempo_bpm" in change and not 20 <= change["tempo_bpm"] <= 400:
+            raise _fail("tempo_bpm must be 20..400.")
+        if "key_fifths" in change and not -7 <= change["key_fifths"] <= 7:
+            raise _fail("key_fifths must be -7..7.")
+        changes[at_measure] = change
     out = ['<?xml version="1.0" encoding="UTF-8"?>',
            '<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">',
            '<score-partwise version="3.1">']
@@ -95,11 +108,26 @@ def build_musicxml(spec: dict) -> str:
             raise _fail(f"{label}.clef must be one of {list(CLEFS)}.")
         sign, line = CLEFS[clef]
         out.append(f'<part id="P{index + 1}">')
+        cur_beats, cur_type = beats, beat_type
+        expected = Fraction(cur_beats * 4, cur_type)
         for number, events in enumerate(measures, start=1):
             where = f"{label}.measures[{number - 1}]"
             if not isinstance(events, list) or not 1 <= len(events) <= MAX_EVENTS:
                 raise _fail(f"{where} must contain 1..{MAX_EVENTS} events.")
             out.append(f'<measure number="{number}">')
+            change = changes.get(number)
+            if change:
+                bits = ""
+                if "key_fifths" in change:
+                    bits += f"<key><fifths>{change['key_fifths']}</fifths></key>"
+                if "beats" in change:
+                    cur_beats, cur_type = change["beats"], change["beat_type"]
+                    expected = Fraction(cur_beats * 4, cur_type)
+                    bits += f"<time><beats>{cur_beats}</beats><beat-type>{cur_type}</beat-type></time>"
+                if bits:
+                    out.append(f"<attributes>{bits}</attributes>")
+                if "tempo_bpm" in change and index == 0:
+                    out.append(f'<direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>{change["tempo_bpm"]}</per-minute></metronome></direction-type><sound tempo="{change["tempo_bpm"]}"/></direction>')
             if number == 1:
                 out.append(f"<attributes><divisions>{DIVISIONS}</divisions><key><fifths>{fifths}</fifths></key>"
                            f"<time><beats>{beats}</beats><beat-type>{beat_type}</beat-type></time><clef><sign>{sign}</sign><line>{line}</line></clef></attributes>")
@@ -133,7 +161,7 @@ def build_musicxml(spec: dict) -> str:
                                f"<duration>{duration}</duration><type>{event['duration']}</type>" + "<dot/>" * event.get("dots", 0) + lyric + "</note>")
             if total != expected:
                 raise MuseScoreError("measure_length_mismatch", f"{where} lasts {float(total)} quarter notes, expected {float(expected)} "
-                                     f"for {beats}/{beat_type}.", part=index, measure=number)
+                                     f"for {cur_beats}/{cur_type}.", part=index, measure=number)
             out.append("</measure>")
         out.append("</part>")
     out.append("</score-partwise>")

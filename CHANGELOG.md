@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - `create_score`: Tempo-, Taktart- und Tonartwechsel (`changes`)
+
+- Neu: `spec.changes` (Liste mit `measure` >= 2 und `tempo_bpm`, `beats`+`beat_type`, `key_fifths`); spaetere Takte werden gegen die dann gueltige Taktart geprueft. Test `test_create_score_tempo_time_key_changes_roundtrip` (MuseScore-Rundlauf: Tempo 90 -> 140, Tonart 0 -> 2, Taktart 4/4 -> 3/4, per `score_structure` zurueckgelesen). Damit ist auch das Lesen von Tonart/Tempo aus Dateien belegt.
+
 ## 2026-12-09 - Umsetzungsstand in den READMEs
 
 - Tabelle 'Implementation status' / 'Umsetzungsstand' (umgesetzt / nicht moeglich / offen) in README.md und README.de.md; veraltete Zeilen C05-C07 und G05 in `docs/COVERAGE.md` auf 4.7.8 korrigiert.
