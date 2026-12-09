@@ -102,7 +102,7 @@ Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, Mu
 | Instrumente und Parts | Instrument hinzufuegen, Schluessel, Staff ausblenden, Lautstaerke/Pan, Konzertton und notierte Schreibweise, Parts exportieren | Instrument entfernen, Stafflinien/Tab, Mute/Solo, Reihenfolge und Klammern, Parts umbenennen | - |
 | Text und Zeichen | Akkordsymbole, Liedtext, Staff-/Systemtext, Dynamik, Fingersatz, Bogenstriche, Metadaten, Anmerkungen entfernen | Hairpins, Gitarrengriffbilder | - |
 | Layout und Stil | Stil lesen/schreiben (Seite, Raender, Schriften, Abstaende) | - | - |
-| Dateien und Export | PDF, PNG, SVG, MusicXML, MIDI, Audio, Import, Stapel, Transponieren, Undo/Redo | MSCZ ohne MuseScore schreiben (bewusst nicht) | Guitar-Pro-Import, neue Partitur aus Vorlage, Schlagzeug-Charts |
+| Dateien und Export | PDF, PNG, SVG, MusicXML, MIDI, Audio, Import, Stapel, Transponieren, neue Partitur aus MuseScore-Vorlagen, Undo/Redo | MSCZ ohne MuseScore schreiben (bewusst nicht) | Guitar-Pro-Import, Schlagzeug-Charts |
 | Sonstiges | Skriptausfuehrung (opt-in), Hot-Reload fuer die Entwicklung | Wiedergabe (bewusst nicht) | Plugin-Installation manuell; Linux/macOS und MuseScore 4.6.5 ungeprueft |
 
 ## Bekannte Grenzen

@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Neue Partitur aus Vorlage
+
+- Neu: Tools `list_templates` (Vorlagen aus der MuseScore-Installation, `Documents\MuseScore4\Templates`, `MUSESCORE_MCP_TEMPLATES`) und `create_score_from_template` (Name oder Pfad; Vorlage bleibt unveraendert). Tests `tests/test_templates.py` (Rundlauf String_Quartet -> 4 Parts, Fehler `template_not_found`/`template_ambiguous`). Jetzt 55 Tools (57 mit Skript-Toolset).
+
 ## 2026-12-09 - `create_score`: Tempo-, Taktart- und Tonartwechsel (`changes`)
 
 - Neu: `spec.changes` (Liste mit `measure` >= 2 und `tempo_bpm`, `beats`+`beat_type`, `key_fifths`); spaetere Takte werden gegen die dann gueltige Taktart geprueft. Test `test_create_score_tempo_time_key_changes_roundtrip` (MuseScore-Rundlauf: Tempo 90 -> 140, Tonart 0 -> 2, Taktart 4/4 -> 3/4, per `score_structure` zurueckgelesen). Damit ist auch das Lesen von Tonart/Tempo aus Dateien belegt.

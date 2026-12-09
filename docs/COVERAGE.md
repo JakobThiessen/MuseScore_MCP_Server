@@ -155,7 +155,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
 | K01 | Neue Partitur aus strukturierter Beschreibung (JSON/MusicXML) | F | T S | P2 | ok |
-| K02 | Neue Partitur aus Vorlage (Template) | F+L | - | P2/P3 | offen (Vorlage: `create_score` aus Beschreibung statt Template) |
+| K02 | Neue Partitur aus Vorlage (Template) | F+L | - | P2/P3 | ok (`list_templates`, `create_score_from_template`: MuseScore-Vorlagen wie Jazz_Combo/SATB/String_Quartet, im Rundlauf geprueft; ohne Titel/Komponist: dafuer `live_set_metadata`) |
 | K03 | Lead-Sheet aus Akkordfolge | F | - | P2 | ok |
 | K04 | Schlagzeug-Chart/Grooves | L | G | P3 | ? |
 | K05 | Anleitung/Prompt fuer Partitur-Erzeugung (MCP-Prompt) | - | T | P1 | ok |

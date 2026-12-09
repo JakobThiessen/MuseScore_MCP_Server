@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, editing, generate, live, musescore, scores, scripting, structure, toolsets
+from . import __version__, editing, generate, live, musescore, scores, scripting, structure, templates, toolsets
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -125,6 +125,25 @@ def list_scores(
 ) -> dict[str, Any]:
     """List MuseScore files (.mscz, .mscx) in a directory with size and modification time. Read-only; does not open the files."""
     return _guard(scores.list_scores, directory, recursive, limit)
+
+
+@mcp.tool()
+def list_templates() -> dict[str, Any]:
+    """List score templates: those shipped with MuseScore (Treble Clef, SATB, Jazz Combo, String Quartet, ...), the user's Documents\MuseScore4\Templates folder and folders in MUSESCORE_MCP_TEMPLATES. Read-only."""
+    return _guard(templates.list_templates)
+
+
+@mcp.tool()
+def create_score_from_template(
+    template: Annotated[str, Field(min_length=1, description="Template name from list_templates (e.g. 'Jazz_Combo', 'SATB', 'String_Quartet') or an absolute .mscz/.mscx path.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute output file path; the extension selects the format (mscz, musicxml, pdf, ...).")],
+    overwrite: Annotated[bool, Field(strict=True, description="Replace existing output files.")] = False,
+) -> dict[str, Any]:
+    """Create a new, empty score with the instruments and layout of a template. The template is never changed. Afterwards open it in MuseScore and fill it with the live_* tools (title/composer: live_set_metadata).
+
+    Errors: template_not_found, template_ambiguous (lists candidates), file_exists, invalid_arguments, unsupported_format, musescore_failed, timeout.
+    """
+    return _guard(templates.create_from_template, template, output, overwrite)
 
 
 class ExportItem(BaseModel):
