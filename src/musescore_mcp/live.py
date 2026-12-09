@@ -6,11 +6,14 @@ it posts ``{id, ok, data|error}`` to ``/result``. The bridge binds 127.0.0.1 onl
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
+import re
 import threading
 import time
 import uuid
+from pathlib import Path
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .errors import MuseScoreError
@@ -18,6 +21,19 @@ from .errors import MuseScoreError
 DEFAULT_PORT = 8765
 CONNECTED_WITHIN_SECONDS = 3.0
 MAX_BODY = 1_000_000
+
+
+def _dev_core_source() -> str | None:
+    """The live plugin as a plain QML ``Item`` for the dev hot-reload loader (plugin/ next to the package, i.e. a source checkout)."""
+    path = Path(__file__).resolve().parents[2] / "plugin" / "musescore_mcp_live.qml"
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return None
+    text = text.replace("\r\n", "\n")
+    text = re.sub(r"^\s*(version|title|description|categoryCode|pluginType|dockArea|requiresScore):.*\n", "", text, flags=re.M)
+    text = text.replace("\nMuseScore {", "\nItem {", 1)
+    return text if "\nItem {" in text else None
 
 
 class LiveBridge:
@@ -30,6 +46,7 @@ class LiveBridge:
         self._results: dict[str, dict] = {}
         self._last_poll = 0.0
         self._plugin_info: dict = {}
+        self._shim_info: dict = {}
         self._server: ThreadingHTTPServer | None = None
 
     # -- HTTP side -----------------------------------------------------------------------------------------------
@@ -58,8 +75,21 @@ class LiveBridge:
                 self.end_headers()
                 self.wfile.write(data)
 
+            def do_GET(self):
+                if self.path in ("/core", "/core/version") and os.environ.get("MUSESCORE_MCP_DEV_RELOAD") == "1":
+                    source = _dev_core_source()
+                    if source is not None:
+                        self._reply(source if self.path == "/core" else hashlib.sha256(source.encode("utf-8")).hexdigest())
+                        return
+                self.send_response(404)
+                self.end_headers()
+
             def do_POST(self):
-                if self.path == "/poll":
+                if self.path == "/shim":
+                    with bridge._state:
+                        bridge._shim_info = self._body()
+                    self._reply("{}")
+                elif self.path == "/poll":
                     self._reply(bridge._poll(self._body()))
                 elif self.path == "/result":
                     bridge._result(self._body())
@@ -102,7 +132,7 @@ class LiveBridge:
         connected = age is not None and age <= CONNECTED_WITHIN_SECONDS
         return {"listening": self._server is not None, "port": self.port, "connected": connected,
                 "seconds_since_last_poll": None if age is None else round(age, 1),
-                "plugin": self._plugin_info if connected else {}}
+                "plugin": self._plugin_info if connected else {}, **({"dev_loader": self._shim_info} if self._shim_info else {})}
 
     def call(self, op: str, args: dict | None = None, timeout: float = 15.0) -> dict:
         self.start()

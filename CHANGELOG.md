@@ -2,6 +2,12 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Entwicklungs-Lader mit Hot-Reload (0.17.0)
+
+- **Neu:** `plugin_dev/musescore_mcp_live_dev.qml` (separat in `Documents/MuseScore4/Plugins/` ablegen und im Plug-ins-Manager aktivieren). Es holt den Plugin-Code per HTTP vom lokalen Server (`/core`, nur mit `MUSESCORE_MCP_DEV_RELOAD=1`), erzeugt ihn per `Qt.createQmlObject` und laedt ihn neu, sobald sich die Datei aendert (Pruefung alle 2 s). Belegt in 4.7.8: Kern laeuft (Poll, `curScore`, `cmd` mit Tie/Staccato/Vorschlagsnote), Versionswechsel nach Dateiaenderung ohne MuseScore-Neustart. `live_status` zeigt `dev_loader`.
+- **Sicherheit:** der Lader fuehrt vom Port gelieferten Code aus; nur zur Entwicklung, normales Plugin bleibt unveraendert.
+- Test: `DevCoreTest` in `tests/test_live.py`.
+
 ## 2026-12-09 - Neupruefung der LIMITS in 4.7.8: Haltebogen, Bindebogen, Vorschlagsnoten, Rahmen (0.16.0)
 
 - **Neu (live, ab 4.7.8):** `live_add_connection` (tie, slur, acciaccatura, appoggiatura), `live_insert_frame` (vbox, hbox, textframe). Belegt per MusicXML-Export der Testkopie (tie start/stop, slur start/stop, grace) und Rueckgabe im Plugin; Bild nicht angesehen.

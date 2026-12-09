@@ -121,6 +121,16 @@ class BridgeTests(unittest.TestCase):
         self.assertEqual(self.bridge._server.server_address[0], "127.0.0.1")
 
 
+class DevCoreTest(unittest.TestCase):
+    def test_dev_core_is_a_plain_item(self):
+        source = live._dev_core_source()
+        self.assertIsNotNone(source)
+        self.assertIn("\nItem {", source)
+        self.assertNotIn("pluginType", source)
+        self.assertNotIn("\nMuseScore {", source)
+        self.assertIn("function run(op, args)", source)
+
+
 if __name__ == "__main__":
     unittest.main()
 
