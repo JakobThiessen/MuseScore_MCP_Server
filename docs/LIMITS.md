@@ -19,6 +19,11 @@ dort, kommt der Wechsel in `CHANGELOG.md` und die Spalte hier wird aktualisiert.
 | Segment-Spanner lesen (`spannerForward`) | liefert nichts Brauchbares | Boegen nicht pruefbar | ungeprueft |
 | Kopieren/Einfuegen (`cmd(\"copy\")`/`cmd(\"paste\")`) | Paste mit Bereichsauswahl als Ziel: Dialog "Kein Ziel fuer's Einfuegen" (blockiert MuseScore!); mit Element als Ziel: MuseScore stuerzt ab | `live_copy_measures` (liest und schreibt neu, nur Noten/Akkorde/Pausen, keine Triolen) | ungeprueft |
 | Glissando | Spanner (wie Slur), nicht versucht | von Hand | ungeprueft |
+| Instrument/Part entfernen | keine API (`removePart` u. ae. fehlen; `Score.removeElement` fehlt) | Undo direkt nach `live_add_instrument`, sonst von Hand | ungeprueft |
+| Part stumm/solo | `Channel.mute` wird nicht uebernommen, `solo` fehlt; `volume`/`pan` gehen | `live_set_part` mit `volume=0` | ungeprueft |
+| Part-Namen aendern | `longName`/`shortName` schreibgeschuetzt | von Hand | ungeprueft |
+| Rahmen (VBox/HBox/TBox), Textblock | kein API-Weg gefunden (`insertMeasure` fehlt; Einfuegen per Befehl nicht versucht wegen Absturzrisiko) | von Hand | ungeprueft |
+| `Measure.lineBreak`/`pageBreak`-Eigenschaften | nicht echt (JS-Wrapper nimmt Zuweisungen an, MuseScore ignoriert sie) | Layout-Break-Element (`live_set_layout`) | ungeprueft |
 | Wiedergabe | bewusst nie gestartet (Benutzerwunsch: kein Ton) | - | - |
 
 ## Pruefplan fuer 4.7.x (spaeter)

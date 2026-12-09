@@ -43,8 +43,14 @@ MuseScore {
     }
 
     function opInfo() {
+        var parts = []
+        if (curScore) for (var i = 0; i < curScore.parts.length; i++) {
+            var p = curScore.parts[i], ch = p.instruments.length > 0 && p.instruments[0].channels.length > 0 ? p.instruments[0].channels[0] : null
+            parts.push({ index: i + 1, name: p.partName, instrument: p.instrumentId, first_staff: Math.floor(p.startTrack / 4) + 1, show: p.show,
+                         volume: ch ? ch.volume : null, pan: ch ? ch.pan : null })
+        }
         return { api: mscoreVersion, score: curScore ? curScore.scoreName : null, measures: curScore ? curScore.nmeasures : 0,
-                 staves: curScore ? curScore.nstaves : 0 }
+                 staves: curScore ? curScore.nstaves : 0, parts: parts }
     }
 
     function opRead(a) {
@@ -398,6 +404,47 @@ MuseScore {
         return { added: plan.length }
     }
 
+    function opLayout(a) {
+        if (!curScore) throw "no score open"
+        var m = measureRange(a.measure).m
+        curScore.startCmd()
+        try {
+            if (a.line_break !== undefined && a.line_break !== null) {
+                for (var j = m.elements.length - 1; j >= 0; j--) if (m.elements[j].type === Element.LAYOUT_BREAK) m.remove(m.elements[j])
+                if (a.line_break !== "none") {
+                    var lb = newElement(Element.LAYOUT_BREAK)
+                    lb.layoutBreakType = a.line_break === "page" ? 0 : 1
+                    var c = voiceCursor(1, 1, m.firstSegment.tick)
+                    c.add(lb)
+                }
+            }
+            if (a.stretch !== undefined && a.stretch !== null) m.userStretch = a.stretch
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        var br = "none"
+        for (var k = 0; k < m.elements.length; k++) if (m.elements[k].type === Element.LAYOUT_BREAK) br = m.elements[k].layoutBreakType === 0 ? "page" : "line"
+        return { measure: a.measure, break: br, stretch: m.userStretch }
+    }
+
+    function opPart(a) {
+        if (!curScore) throw "no score open"
+        var p = curScore.parts[a.part - 1]
+        if (!p) throw "part " + a.part + " does not exist"
+        curScore.startCmd()
+        try {
+            if (a.show !== undefined && a.show !== null) p.show = a.show
+            for (var i = 0; i < p.instruments.length; i++)
+                for (var c = 0; c < p.instruments[i].channels.length; c++) {
+                    var ch = p.instruments[i].channels[c]
+                    if (a.volume !== undefined && a.volume !== null) ch.volume = a.volume
+                    if (a.pan !== undefined && a.pan !== null) ch.pan = a.pan
+                }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        var ch0 = p.instruments[0].channels[0]
+        return { part: a.part, show: p.show, volume: ch0.volume, pan: ch0.pan }
+    }
+
     function opAppend(a) {
         if (!curScore) throw "no score open"
         curScore.startCmd()
@@ -559,6 +606,8 @@ MuseScore {
         if (op === "tuplet") return opTuplet(args)
         if (op === "articulations") return opArticulations(args)
         if (op === "clef") return opClef(args)
+        if (op === "layout") return opLayout(args)
+        if (op === "part") return opPart(args)
         if (op === "ornaments") return opOrnaments(args)
         if (op === "format") return opFormat(args)
         if (op === "style_get") return opStyleGet(args)

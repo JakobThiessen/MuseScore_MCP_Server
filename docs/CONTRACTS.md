@@ -1,6 +1,6 @@
 # Vertraege Phasen 1-4 (Datei-Backend, Live-Backend, Skript-Toolset)
 
-Stand: 2026-12-09, Paket `musescore-mcp-server` 0.10.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
+Stand: 2026-12-09, Paket `musescore-mcp-server` 0.11.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
 
 ## Referenzmodell
 
@@ -42,7 +42,7 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | Tool | Zweck |
 |---|---|
 | `live_status` | startet die Bruecke, meldet `connected`, Port, letzte Abfrage, Plugin-Info |
-| `live_info` | Name, Takt- und Staff-Anzahl der geoeffneten Partitur |
+| `live_info` (liefert zusaetzlich `parts` mit Nummer, Name, Instrument, show, volume, pan) | Name, Takt- und Staff-Anzahl der geoeffneten Partitur |
 | `live_read` | Akkorde/Pausen einer Staff/Stimme: Takt, Beat (Viertel ab Taktanfang), MIDI-Tonhoehen + Namen, Laenge in Vierteln; bei Noten zusaetzlich `lyrics` (Strophe + Text) und `chord_symbols`, falls vorhanden |
 | `live_write_measure` | Takt-Inhalt (Noten, Akkorde, Pausen) einer Staff/Stimme ersetzen; wird sofort in der GUI sichtbar; zu lange Eingaben werden abgelehnt; **ein** Undo-Schritt |
 | `live_set_lyrics` | Silben auf die Noten eines Takts (ab Taktanfang, `''` ueberspringt eine Note, Strophe 1-8); fuegt hinzu, ersetzt vorhandene Silben anderer Strophen nicht; **ein** Undo-Schritt |
@@ -58,6 +58,8 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `live_format_notes` | Farbe (`#rrggbb`), Sichtbarkeit, Notenkopf (normal, cross, plus, xcircle, withx, triangle_up/down, diamond), Hals (auto/up/down), Balkung (auto/begin/middle/end/none; Balkung nicht visuell geprueft); `live_read` zeigt `format` nur bei Abweichungen |
 | `live_add_ornaments` | Einzel-Tremolo (1-4 Balken: eighth/16th/32nd/64th, buzz) und Arpeggio (arpeggio, _up, _down; mind. 2 Noten) an Noten; ganzer Aufruf wird abgelehnt, wenn ein Beat nicht passt; Strichanzahl visuell zugeordnet (1 Balken = eighth, ..., 4 = 64th, buzz = Z-Roll) |
 | `live_copy_measures` | Takte kopieren durch Lesen und Neuschreiben (nur Noten, Akkorde, Pausen; keine Texte/Artikulationen/Formatierung, keine Triolen; Ziel muss existieren, Bereiche duerfen nicht ueberlappen) |
+| `live_set_layout` | Zeilen-/Seitenumbruch nach einem Takt (`line`/`page`/`none` entfernt bestehende) und/oder Breitenfaktor `stretch` (0,1..4); liefert den Ist-Zustand |
+| `live_set_part` | Part ein-/ausblenden (`show`), Lautstaerke und Pan aller seiner Kanaele (0..127); stumm nur ueber `volume=0`; startet keine Wiedergabe |
 | `live_set_repeats` | Wiederholungszeichen an einem Takt (Start, Ende, Anzahl 2..99); Voltas nicht moeglich (Plugin-API 4.6.5 legt Spanner nicht zuverlaessig an) |
 | `live_add_instrument` | Instrument (Stimme mit Staves) am Ende hinzufuegen, ID wie `violin`; unbekannte ID wird abgelehnt und zurueckgenommen |
 | `live_delete_range` | Noten eines Taktbereichs loeschen (werden zu Pausen, Takte bleiben) |
@@ -76,7 +78,7 @@ Einrichtung: Plugin-Datei nach `Documents\MuseScore4\Plugins\musescore_mcp_live\
 
 ## Toolsets und Skript-Toolset (Phase 4, opt-in)
 
-`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 37 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
+`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 39 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
 
 | Tool (nur mit `script`) | Zweck |
 |---|---|

@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Layout und Parts (0.11.0)
+
+- **Neu:** `live_set_layout`, `live_set_part`; `live_info` zeigt `parts`; `docs/LIMITS.md` um Instrument entfernen, Mute/Solo, Part-Namen, Rahmen und die unechten Measure-Eigenschaften ergaenzt.
+- **Tests:** Bridge-Tests erweitert, GUI-Test bestanden (Umbruch-Symbole sichtbar).
+
 ## 2026-12-09 - Tremolo, Arpeggio, Takte kopieren (0.10.0)
 
 - **Neu:** `live_add_ornaments`, `live_copy_measures`; `docs/LIMITS.md` um Kopieren/Einfuegen und Glissando ergaenzt.

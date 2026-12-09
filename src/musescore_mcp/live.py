@@ -439,3 +439,21 @@ def copy_measures(source_from: int, source_to: int, target_start: int, staff: in
             write_measure(target_start + offset, events, staff, voice)
             written += 1
     return {"copied_measures": written, "source": [source_from, source_to], "target_start": target_start, "note": "notes, chords and rests only"}
+
+
+def set_layout(measure: int, line_break: str | None, stretch: float | None) -> dict:
+    if line_break is None and stretch is None:
+        raise MuseScoreError("invalid_arguments", "Give line_break and/or stretch.")
+    if line_break not in (None, "none", "line", "page"):
+        raise MuseScoreError("invalid_arguments", "line_break must be none, line or page.")
+    if stretch is not None and not 0.1 <= stretch <= 4:
+        raise MuseScoreError("invalid_arguments", "stretch must be 0.1..4 (1 = normal width).")
+    return BRIDGE.call("layout", {"measure": measure, "line_break": line_break, "stretch": stretch})
+
+
+def set_part(part: int, show: bool | None, volume: int | None, pan: int | None) -> dict:
+    if show is None and volume is None and pan is None:
+        raise MuseScoreError("invalid_arguments", "Give show, volume and/or pan.")
+    if volume is not None and not 0 <= volume <= 127 or pan is not None and not 0 <= pan <= 127:
+        raise MuseScoreError("invalid_arguments", "volume and pan must be 0..127 (pan 64 = centre).")
+    return BRIDGE.call("part", {"part": part, "show": show, "volume": volume, "pan": pan})

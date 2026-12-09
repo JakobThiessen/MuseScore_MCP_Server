@@ -449,6 +449,27 @@ def live_copy_measures(
 
 
 @mcp.tool()
+def live_set_layout(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    line_break: Annotated[Literal["none", "line", "page"] | None, Field(description="Break after this measure: line (system break), page, or none to remove existing breaks.")] = None,
+    stretch: Annotated[float | None, Field(ge=0.1, le=4, description="Relative width of this measure (1 = automatic).")] = None,
+) -> dict[str, Any]:
+    """Set a line/page break and/or the width stretch of a measure in the open score (live). One undo step. Frames/text blocks are not supported (see docs/LIMITS.md)."""
+    return _guard(live.set_layout, measure, line_break, stretch)
+
+
+@mcp.tool()
+def live_set_part(
+    part: Annotated[int, Field(ge=1, le=64, description="1-based part number as listed by live_info.")],
+    show: Annotated[bool | None, Field(description="Show or hide the part in the score.")] = None,
+    volume: Annotated[int | None, Field(ge=0, le=127, description="Playback volume; 0 silences the part (a real mute switch is not available in 4.6.5).")] = None,
+    pan: Annotated[int | None, Field(ge=0, le=127, description="Stereo position, 64 = centre.")] = None,
+) -> dict[str, Any]:
+    """Show/hide a part and set its playback volume and pan (live, applies to all its sound channels). One undo step. Does not start playback."""
+    return _guard(live.set_part, part, show, volume, pan)
+
+
+@mcp.tool()
 def live_set_repeats(
     measure: Annotated[int, Field(ge=1, le=100000)],
     repeat_start: Annotated[bool | None, Field(description="Start repeat barline at the beginning of this measure.")] = None,
