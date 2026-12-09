@@ -2,6 +2,13 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Stimmen und Vorzeichen (0.8.0)
+
+- **Neu:** `live_respell_notes`; `live_read` zeigt `spelling`; Stimmen 2-4 schreibbar (Cursor-Helfer).
+- **Behoben:** Schreiben in Stimme 2+ ging ins Leere (Cursor ohne Segment).
+- **Nicht moeglich:** Vorschlagsnoten (4.6.5-API).
+- **Tests:** Bridge-Tests erweitert, GUI-Test bestanden.
+
 ## 2026-12-09 - Triolen, Artikulationen, Fermate, Schluessel (0.7.0)
 
 - **Neu:** `live_write_tuplet`, `live_add_articulations`, `live_set_clef`; `live_read` zeigt `articulations`; Skripte erhalten `SymId`, `Placement`, `Direction`, `NoteType`.

@@ -369,6 +369,23 @@ def live_set_clef(
     return _guard(live.set_clef, measure, clef, staff)
 
 
+class Respelling(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    beat: float = Field(ge=0, lt=64, description="Quarter notes from the measure start; must hit a note or chord.")
+    spellings: list[str] = Field(min_length=1, max_length=16, description="One note name per chord note in order, without octave: Db, C#, F##, Bbb, Fx. Must match the sounding pitch (enharmonic only).")
+
+
+@mcp.tool()
+def live_respell_notes(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    items: Annotated[list[Respelling], Field(min_length=1, max_length=32)],
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    voice: Annotated[int, Field(ge=1, le=4)] = 1,
+) -> dict[str, Any]:
+    """Change the spelling (accidental) of notes without changing the sound, e.g. C# to Db (live). A spelling that does not match the pitch is rejected before anything changes. One undo step."""
+    return _guard(live.respell_notes, measure, [i.model_dump() for i in items], staff, voice)
+
+
 @mcp.tool()
 def live_set_repeats(
     measure: Annotated[int, Field(ge=1, le=100000)],

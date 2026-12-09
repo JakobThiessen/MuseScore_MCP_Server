@@ -336,3 +336,16 @@ def set_clef(measure: int, clef: str, staff: int) -> dict:
     if clef not in CLEFS:
         raise MuseScoreError("invalid_arguments", f"clef must be one of {', '.join(CLEFS)}.")
     return BRIDGE.call("clef", {"measure": measure, "clef": clef, "staff": staff})
+
+
+def respell_notes(measure: int, items: list[dict], staff: int, voice: int) -> dict:
+    import re
+    if not 1 <= len(items) <= 32:
+        raise MuseScoreError("invalid_arguments", "items must contain 1..32 entries.")
+    for index, item in enumerate(items):
+        spellings = item.get("spellings")
+        if not isinstance(item.get("beat"), (int, float)) or not 0 <= item["beat"] < 64:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].beat must be 0..64.")
+        if not isinstance(spellings, list) or not 1 <= len(spellings) <= 16 or any(not isinstance(s, str) or not re.fullmatch(r"[A-G](#{1,2}|b{1,2}|x)?", s) for s in spellings):
+            raise MuseScoreError("invalid_arguments", f"items[{index}].spellings must be note names without octave such as Db, C#, F##, Bbb, Fx (one per chord note, in order).")
+    return BRIDGE.call("respell", {"measure": measure, "items": items, "staff": staff, "voice": voice})

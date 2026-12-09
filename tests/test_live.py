@@ -155,6 +155,7 @@ class TextAndSignatureTests(unittest.TestCase):
         self.assertEqual(live.write_tuplet(1, 0, 3, 2, 'eighth', [{'pitches': ['C4']}, {'rest': True}, {'pitches': ['E4']}], 1, 1)['echo'], 'tuplet')
         self.assertEqual(live.add_articulations(1, [{'kind': 'staccato', 'beat': 0}, {'kind': 'fermata', 'beat': 3}], 1, 1)['echo'], 'articulations')
         self.assertEqual(live.set_clef(2, 'bass', 1)['args']['clef'], 'bass')
+        self.assertEqual(live.respell_notes(1, [{'beat': 0, 'spellings': ['Db', 'F#']}], 1, 1)['echo'], 'respell')
         self.assertEqual(live.read_selection()["echo"], "selection")
 
     def test_invalid_input_never_reaches_plugin(self):
@@ -164,7 +165,7 @@ class TextAndSignatureTests(unittest.TestCase):
                lambda: live.set_key_signature(1, 9),
                lambda: live.append_measures(0), lambda: live.delete_range(3, 2, 1, None),
                lambda: live.add_markings(1, [{"kind": "tempo", "beat": 0}], 1), lambda: live.add_markings(1, [{"kind": "bogus", "beat": 0, "text": "x"}], 1),
-               lambda: live.set_metadata({"bad key": "x"}), lambda: live.set_time_signature(1, 4, 3), lambda: live.set_repeats(1, None, None, None), lambda: live.set_repeats(1, None, True, 1), lambda: live.add_instrument('Bad Id!'), lambda: live.add_articulations(1, [{'kind': 'nope', 'beat': 0}], 1, 1), lambda: live.set_clef(1, 'violin', 1), lambda: live.write_tuplet(1, 0, 3, 2, 'eighth', [{}, {}], 1, 1), lambda: live.write_tuplet(1, 0, 3, 3, 'eighth', [{}, {}, {}], 1, 1), lambda: live.set_pitch(1, 0, [200], 1, 1)]
+               lambda: live.set_metadata({"bad key": "x"}), lambda: live.set_time_signature(1, 4, 3), lambda: live.set_repeats(1, None, None, None), lambda: live.set_repeats(1, None, True, 1), lambda: live.add_instrument('Bad Id!'), lambda: live.respell_notes(1, [{'beat': 0, 'spellings': ['H']}], 1, 1), lambda: live.respell_notes(1, [{'beat': 0, 'spellings': ['Cbbb']}], 1, 1), lambda: live.add_articulations(1, [{'kind': 'nope', 'beat': 0}], 1, 1), lambda: live.set_clef(1, 'violin', 1), lambda: live.write_tuplet(1, 0, 3, 2, 'eighth', [{}, {}], 1, 1), lambda: live.write_tuplet(1, 0, 3, 3, 'eighth', [{}, {}, {}], 1, 1), lambda: live.set_pitch(1, 0, [200], 1, 1)]
         for call in bad:
             with self.assertRaises(MuseScoreError):
                 call()

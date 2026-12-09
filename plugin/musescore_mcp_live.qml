@@ -61,7 +61,14 @@ MuseScore {
                 if (e.type === Element.CHORD) {
                     var pitches = []
                     for (var i = 0; i < e.notes.length; i++) pitches.push(e.notes[i].pitch)
-                    var item = { measure: index, beat: (seg.tick - start) / ticksPerQuarter, type: "chord", pitches: pitches,
+                    var spell = []
+                    for (var sn = 0; sn < e.notes.length; sn++) {
+                        var line = e.notes[sn].tpc1 - 14, acc = Math.floor((line + 1) / 7), letter = "FCGDAEB".charAt(((line + 1) % 7 + 7) % 7)
+                        var mark = acc > 0 ? (acc === 2 ? "x" : "#") : ""
+                        if (acc < 0) mark = acc === -2 ? "bb" : "b"
+                        spell.push(letter + mark)
+                    }
+                    var item = { measure: index, beat: (seg.tick - start) / ticksPerQuarter, type: "chord", pitches: pitches, spelling: spell,
                                  ticks: e.duration.ticks }
                     if (e.articulations && e.articulations.length > 0) item.articulations = e.articulations.length
                     if (e.lyrics && e.lyrics.length > 0) {
@@ -91,6 +98,16 @@ MuseScore {
         return { events: out }
     }
 
+    // A cursor for voice 2-4 only gets a segment when it is positioned in voice 1 first and switched afterwards
+    function voiceCursor(staff, voice, tick) {
+        var c = curScore.newCursor()
+        c.staffIdx = (staff || 1) - 1
+        c.voice = 0
+        c.rewindToTick(tick)
+        c.voice = (voice || 1) - 1
+        return c
+    }
+
     function opWrite(a) {
         if (!curScore) throw "no score open"
         var m = measureAt(a.measure)
@@ -99,10 +116,7 @@ MuseScore {
         for (var k = 0; k < a.events.length; k++) length += durationOf(a.events[k].duration, a.events[k].dots || 0).ticks
         var cap = m.timesigActual ? ticksPerQuarter * 4 * m.timesigActual.numerator / m.timesigActual.denominator : -1
         if (cap > 0 && length > cap) throw "events last " + length / ticksPerQuarter + " quarters, the measure only " + cap / ticksPerQuarter
-        var cursor = curScore.newCursor()
-        cursor.staffIdx = (a.staff || 1) - 1
-        cursor.voice = (a.voice || 1) - 1
-        cursor.rewindToTick(m.firstSegment.tick)
+        var cursor = voiceCursor(a.staff, a.voice, m.firstSegment.tick)
         curScore.startCmd()
         try {
             for (var i = 0; i < a.events.length; i++) {
@@ -129,10 +143,7 @@ MuseScore {
     function opLyrics(a) {
         if (!curScore) throw "no score open"
         var r = measureRange(a.measure)
-        var cursor = curScore.newCursor()
-        cursor.staffIdx = (a.staff || 1) - 1
-        cursor.voice = (a.voice || 1) - 1
-        cursor.rewindToTick(r.start)
+        var cursor = voiceCursor(a.staff, a.voice, r.start)
         var used = 0, i = 0
         curScore.startCmd()
         try {
@@ -196,10 +207,7 @@ MuseScore {
     function exactCursor(measureIndex, beat, staff, voice) {
         var r = measureRange(measureIndex)
         var want = r.start + Math.round(beat * ticksPerQuarter)
-        var cursor = curScore.newCursor()
-        cursor.staffIdx = (staff || 1) - 1
-        cursor.voice = (voice || 1) - 1
-        cursor.rewindToTick(want)
+        var cursor = voiceCursor(staff, voice, want)
         if (!cursor.segment || cursor.tick !== want || cursor.tick >= r.end) throw "no note or rest starts at measure " + measureIndex + " beat " + beat
         return cursor
     }
@@ -268,6 +276,32 @@ MuseScore {
         } catch (e) { curScore.endCmd(true); throw e }
         curScore.endCmd()
         return { measure: a.measure, clef: a.clef }
+    }
+
+    function opRespell(a) {
+        if (!curScore) throw "no score open"
+        var line = { C: 0, G: 1, D: 2, A: 3, E: 4, B: 5, F: -1 }, natural = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
+        var plan = []
+        for (var i = 0; i < a.items.length; i++) {
+            var it = a.items[i]
+            var cursor = exactCursor(a.measure, it.beat, a.staff, a.voice)
+            var el = cursor.element
+            if (!el || el.type !== Element.CHORD) throw "no note at beat " + it.beat
+            if (el.notes.length !== it.spellings.length) throw "the chord at beat " + it.beat + " has " + el.notes.length + " notes, " + it.spellings.length + " spellings given"
+            for (var k = 0; k < el.notes.length; k++) {
+                var sp = it.spellings[k]
+                var acc = sp.length > 1 ? (sp.charAt(1) === "#" ? sp.length - 1 : (sp.charAt(1) === "x" ? 2 : -(sp.length - 1))) : 0
+                var letter = sp.charAt(0)
+                var pc = ((natural[letter] + acc) % 12 + 12) % 12
+                if (pc !== el.notes[k].pitch % 12) throw sp + " does not match the sounding pitch of note " + (k + 1) + " at beat " + it.beat
+                plan.push({ note: el.notes[k], tpc: 14 + line[letter] + 7 * acc })
+            }
+        }
+        curScore.startCmd()
+        try { for (var q = 0; q < plan.length; q++) { plan[q].note.tpc1 = plan[q].tpc; plan[q].note.tpc2 = plan[q].tpc } }
+        catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { respelled: plan.length }
     }
 
     function opAppend(a) {
@@ -431,6 +465,7 @@ MuseScore {
         if (op === "tuplet") return opTuplet(args)
         if (op === "articulations") return opArticulations(args)
         if (op === "clef") return opClef(args)
+        if (op === "respell") return opRespell(args)
         if (op === "delete") return opDelete(args)
         if (op === "insert") return opInsert(args)
         if (op === "repeats") return opRepeats(args)
