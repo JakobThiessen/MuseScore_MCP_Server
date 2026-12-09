@@ -4,10 +4,10 @@
   <a href="https://paypal.me/jthiessen80"><img src="https://img.shields.io/badge/PayPal-Donate-blue?style=for-the-badge&logo=paypal" alt="PayPal"></a>
   <a href="https://x.com/JakobThiessen"><img src="https://img.shields.io/badge/X-Follow-000000?style=for-the-badge&logo=x&logoColor=white" alt="X"></a>
   <a href="https://www.linkedin.com/in/jakob-thie%C3%9Fen-06369038a"><img src="https://img.shields.io/badge/LinkedIn-Profile-blue?style=for-the-badge" alt="LinkedIn"></a>
-  <a href="#status"><img src="https://img.shields.io/badge/status-planning-orange?style=for-the-badge" alt="Status: planning"></a>
-  <img src="https://img.shields.io/badge/MuseScore-4.6.5%20%2F%204.7.x-1A70B8?style=for-the-badge" alt="MuseScore 4.6.5 / 4.7.x">
+  <a href="#status"><img src="https://img.shields.io/badge/status-beta-yellow?style=for-the-badge" alt="Status: beta"></a>
+  <img src="https://img.shields.io/badge/MuseScore-4.7.8-1A70B8?style=for-the-badge" alt="MuseScore 4.7.8">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT license"></a>
-  <a href="#status"><img src="https://img.shields.io/badge/Windows-Referenz%20(geplant)-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows"></a>
+  <a href="#status"><img src="https://img.shields.io/badge/Windows-getestet-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows"></a>
 </p>
 <!-- Add when applicable: release / downloads / clones / license badges (as in the FreeCAD MCP Server README) once there is a public release. Linux badge only after Linux has been tested. -->
 
@@ -17,7 +17,7 @@ Ein MCP-Server, der KI-Assistenten (z. B. Claude) strukturierten Zugriff auf [Mu
 
 ## Status
 
-**Phasen 1-4 umgesetzt (2026-12-09, Version 0.17.2):** neu: ein optionales Entwicklungs-Ladeplugin (`plugin_dev/`, Hot-Reload des Live-Plugins ohne MuseScore-Neustart, Server-Variable `MUSESCORE_MCP_DEV_RELOAD=1`, nur zur Entwicklung); Live-Tools setzen Haltebogen, Bindebogen und Vorschlagsnoten und fuegen Rahmen ein (nur MuseScore 4.7.8; die anderen aelteren Grenzen wurden neu geprueft, siehe docs/LIMITS.md); Live-Tools markieren Songsektionen, blenden Notenzeilen aus/ein, bilden Krebs/Umkehrung/Augmentation/Diminution und fuehren Stimmen zusammen/trennen; Datei-Tools `score_structure` (Wiederholungen, Voltas, Segno/Coda, Tempo, Tonart/Taktart je Takt) und `find_repeated_measures` (gleiche Takte, wiederholte Bloecke); Live-Tools setzen Segno/Coda/To Coda/Fine/D.C./D.S., entfernen oder verschieben Akkordsymbole, Dynamik und Texte und setzen Auf-/Abstrich und Flageolett (53 Tools; 55 mit Skript-Toolset). Hairpins und Takte loeschen gehen ueber die Plugin-API nicht (siehe docs/LIMITS.md). Ab hier mit MuseScore 4.7.8 entwickelt und geprueft. Davor: das Live-Backend haengt jetzt auch Takte an, leert Takte, fuegt Takte ein, setzt Wiederholungszeichen, fuegt Instrumente hinzu, schreibt Triolen, Artikulationen/Fermaten und Schluesselwechsel, aendert Vorzeichen-Schreibweisen, schreibt Stimmen 2-4, liest/setzt Stil und Seitenlayout, formatiert Noten (Farbe, Kopf, Hals), setzt Tremolo und Arpeggio, kopiert Takte, setzt Zeilen-/Seitenumbrueche, Taktbreite sowie Part-Lautstaerke/Sichtbarkeit, Fingersaetze und Taktnummerierung, setzt Tempo, Dynamik, Text, Probenziffern, Taktarten, Metadaten und Tonhoehen (keine Halte-/Bindebogen: die Plugin-API kann sie nicht zuverlaessig erzeugen), liest die Auswahl und stellt wieder her (42 Tools; 44 mit Skript-Toolset). Frueherer Hinweis: das Live-Backend setzt jetzt auch Liedtext, Akkordsymbole und Tonart (17 Tools; 19 mit Skript-Toolset). Frueherer Hinweis: ein opt-in Toolset `script` (`MUSESCORE_MCP_TOOLSETS=core,script`) ergaenzt zwei freie Werkzeuge, `live_run_script` und `run_musescore_cli` (dann 19 Tools; **keine Sandbox**, standardmaessig aus und ohne Aktivierung nicht einmal gelistet).
+**Phasen 1-4 umgesetzt (2026-12-09, Version 0.18.0):** neu: ein optionales Entwicklungs-Ladeplugin (`plugin_dev/`, Hot-Reload des Live-Plugins ohne MuseScore-Neustart, Server-Variable `MUSESCORE_MCP_DEV_RELOAD=1`, nur zur Entwicklung); Live-Tools setzen Haltebogen, Bindebogen und Vorschlagsnoten und fuegen Rahmen ein (nur MuseScore 4.7.8; die anderen aelteren Grenzen wurden neu geprueft, siehe docs/LIMITS.md); Live-Tools markieren Songsektionen, blenden Notenzeilen aus/ein, bilden Krebs/Umkehrung/Augmentation/Diminution und fuehren Stimmen zusammen/trennen; Datei-Tools `score_structure` (Wiederholungen, Voltas, Segno/Coda, Tempo, Tonart/Taktart je Takt) und `find_repeated_measures` (gleiche Takte, wiederholte Bloecke); Live-Tools setzen Segno/Coda/To Coda/Fine/D.C./D.S., entfernen oder verschieben Akkordsymbole, Dynamik und Texte und setzen Auf-/Abstrich und Flageolett (53 Tools; 55 mit Skript-Toolset). Hairpins und Takte loeschen gehen ueber die Plugin-API nicht (siehe docs/LIMITS.md). Ab hier mit MuseScore 4.7.8 entwickelt und geprueft. Davor: das Live-Backend haengt jetzt auch Takte an, leert Takte, fuegt Takte ein, setzt Wiederholungszeichen, fuegt Instrumente hinzu, schreibt Triolen, Artikulationen/Fermaten und Schluesselwechsel, aendert Vorzeichen-Schreibweisen, schreibt Stimmen 2-4, liest/setzt Stil und Seitenlayout, formatiert Noten (Farbe, Kopf, Hals), setzt Tremolo und Arpeggio, kopiert Takte, setzt Zeilen-/Seitenumbrueche, Taktbreite sowie Part-Lautstaerke/Sichtbarkeit, Fingersaetze und Taktnummerierung, setzt Tempo, Dynamik, Text, Probenziffern, Taktarten, Metadaten und Tonhoehen (keine Halte-/Bindebogen: die Plugin-API kann sie nicht zuverlaessig erzeugen), liest die Auswahl und stellt wieder her (42 Tools; 44 mit Skript-Toolset). Frueherer Hinweis: das Live-Backend setzt jetzt auch Liedtext, Akkordsymbole und Tonart (17 Tools; 19 mit Skript-Toolset). Frueherer Hinweis: ein opt-in Toolset `script` (`MUSESCORE_MCP_TOOLSETS=core,script`) ergaenzt zwei freie Werkzeuge, `live_run_script` und `run_musescore_cli` (dann 19 Tools; **keine Sandbox**, standardmaessig aus und ohne Aktivierung nicht einmal gelistet).
 
 **Phasen 1-3 (Version 0.3.0):** das Live-Backend (Plugin in der geoeffneten MuseScore-GUI: `live_status`, `live_info`, `live_read`, `live_write_measure`, `live_undo`; insgesamt 14 Tools) wurde auf MuseScore 4.6.5 durchgaengig getestet.
 
@@ -47,7 +47,17 @@ Dieses Projekt plant beides in einer Tool-Schicht, mit einer Funktionsmatrix von
 | P3 | Live-Backend (wenn die Spikes bestehen): Verbinden, Lesen, Noten/Takte/Text mit Undo schreiben |
 | P4 | Opt-in Skript-Toolset |
 
-## Installation und Start (Entwicklung)
+## Installation
+
+Voraussetzung: Python 3.10+ und MuseScore Studio 4.x (getestet mit 4.7.8 unter Windows 11; `MUSESCORE_EXE` setzen, wenn es nicht im Standardordner liegt).
+
+1. Das Wheel aus dem [neuesten Release](https://github.com/JakobThiessen/MuseScore_MCP_Server/releases/latest) laden und installieren: `pip install musescore_mcp_server-<version>-py3-none-any.whl`
+2. Den Server im MCP-Client eintragen, z. B. Claude Desktop (`claude_desktop_config.json`): `{"mcpServers": {"musescore": {"command": "musescore-mcp"}}}`
+3. Optional, zum Bearbeiten der offenen Partitur: `musescore_mcp_live.qml` (im Plugin-Zip des Releases) nach `Documents\MuseScore4\Plugins\musescore_mcp_live\` kopieren, unter Plug-ins > Plug-ins verwalten aktivieren, eine Partitur oeffnen und einmal je MuseScore-Sitzung starten (Plug-ins > Kompositions-/Arrangierwerkzeuge > MuseScore MCP Live). MuseScore-Befehle wie Haltebogen brauchen das Hauptfenster im Vordergrund: nach dem Start den Reiter Partitur und eine Note anklicken.
+
+Das Live-Backend ist **Beta**: was die Plugin-API nicht kann, steht in [docs/LIMITS.md](docs/LIMITS.md).
+
+## Start aus dem Quellcode (Entwicklung)
 
 ```powershell
 python -m venv .venv
@@ -82,4 +92,4 @@ Inoffizielles Community-Projekt, nicht mit MuseScore oder Muse Group verbunden o
 
 ## Bekannte Grenzen
 
-Einige Funktionen (Halte-/Bindebogen, Voltas, Vorschlagsnoten) gehen ueber die Plugin-API von MuseScore 4.6.5 nicht; siehe [docs/LIMITS.md](docs/LIMITS.md). MuseScore 4.7.x wird spaeter geprueft.
+Entwickelt und geprueft mit MuseScore 4.7.8. Ueber die Plugin-API (4.7.8) nicht moeglich: Glissando, Voltas, Hairpins, Takte loeschen, Instrumentenreihenfolge/Klammern, Punkte in Griffbildern, Stafflinienzahl, Part-Namen aendern; siehe [docs/LIMITS.md](docs/LIMITS.md). Halte-/Bindebogen, Vorschlagsnoten und Rahmen gehen ab 4.7.8 (nicht in 4.6.5).

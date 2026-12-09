@@ -4,10 +4,10 @@
   <a href="https://paypal.me/jthiessen80"><img src="https://img.shields.io/badge/PayPal-Donate-blue?style=for-the-badge&logo=paypal" alt="PayPal"></a>
   <a href="https://x.com/JakobThiessen"><img src="https://img.shields.io/badge/X-Follow-000000?style=for-the-badge&logo=x&logoColor=white" alt="X"></a>
   <a href="https://www.linkedin.com/in/jakob-thie%C3%9Fen-06369038a"><img src="https://img.shields.io/badge/LinkedIn-Profile-blue?style=for-the-badge" alt="LinkedIn"></a>
-  <a href="#status"><img src="https://img.shields.io/badge/status-planning-orange?style=for-the-badge" alt="Status: planning"></a>
-  <img src="https://img.shields.io/badge/MuseScore-4.6.5%20%2F%204.7.x-1A70B8?style=for-the-badge" alt="MuseScore 4.6.5 / 4.7.x">
+  <a href="#status"><img src="https://img.shields.io/badge/status-beta-yellow?style=for-the-badge" alt="Status: beta"></a>
+  <img src="https://img.shields.io/badge/MuseScore-4.7.8-1A70B8?style=for-the-badge" alt="MuseScore 4.7.8">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT license"></a>
-  <a href="#status"><img src="https://img.shields.io/badge/Windows-reference%20(planned)-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows"></a>
+  <a href="#status"><img src="https://img.shields.io/badge/Windows-tested-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows"></a>
 </p>
 <!-- Add when applicable: release / downloads / clones / license badges (as in the FreeCAD MCP Server README) once there is a public release. Linux badge only after Linux has been tested. -->
 
@@ -17,7 +17,7 @@ An MCP server that gives AI assistants (e.g. Claude) structured access to [MuseS
 
 ## Status
 
-**Phases 1-4 implemented (2026-12-09, version 0.17.2):** new: an optional development loader plugin (`plugin_dev/`, hot reload of the live plugin without restarting MuseScore, server env `MUSESCORE_MCP_DEV_RELOAD=1`, development only); live tools add ties, slurs and grace notes and insert frames (MuseScore 4.7.8 only; the other earlier limits were re-checked, see docs/LIMITS.md); live tools mark song sections, hide/show staves, reverse/invert/augment/diminish passages and merge/split voices; file tools `score_structure` (repeats, voltas, segno/coda, tempo, key/time per measure) and `find_repeated_measures` (identical measures, repeated blocks); live tools add segno/coda/To Coda/Fine/D.C./D.S. marks, remove or move chord symbols, dynamics and texts, and add up/down bow and harmonic marks (53 tools; 55 with the script toolset). Hairpins and deleting measures are not possible in the plugin API (see docs/LIMITS.md). Developed and checked against MuseScore 4.7.8 from here on. Before that: the live backend now also appends/clears measures, inserts measures, sets repeat barlines, adds instruments, writes tuplets, articulations/fermatas and clef changes, respells accidentals, writes voices 2-4, reads/sets style and page layout, formats notes (color, head, stem), adds tremolos and arpeggios, copies measures, sets line/page breaks, measure width and part volume/visibility, fingerings and measure numbering, sets tempo, dynamics, text, rehearsal marks, time signatures, metadata and pitches (no ties/slurs: the plugin API cannot create them reliably), reads the selection and redoes (42 tools; 44 with the script toolset). Earlier note: the live backend also sets lyrics, chord symbols and key signatures (17 tools; 19 with the script toolset). Earlier note: an opt-in `script` toolset (`MUSESCORE_MCP_TOOLSETS=core,script`) adds two free-form tools, `live_run_script` and `run_musescore_cli` (19 tools then; **no sandbox**, off by default and not even listed unless enabled).
+**Phases 1-4 implemented (2026-12-09, version 0.18.0):** new: an optional development loader plugin (`plugin_dev/`, hot reload of the live plugin without restarting MuseScore, server env `MUSESCORE_MCP_DEV_RELOAD=1`, development only); live tools add ties, slurs and grace notes and insert frames (MuseScore 4.7.8 only; the other earlier limits were re-checked, see docs/LIMITS.md); live tools mark song sections, hide/show staves, reverse/invert/augment/diminish passages and merge/split voices; file tools `score_structure` (repeats, voltas, segno/coda, tempo, key/time per measure) and `find_repeated_measures` (identical measures, repeated blocks); live tools add segno/coda/To Coda/Fine/D.C./D.S. marks, remove or move chord symbols, dynamics and texts, and add up/down bow and harmonic marks (53 tools; 55 with the script toolset). Hairpins and deleting measures are not possible in the plugin API (see docs/LIMITS.md). Developed and checked against MuseScore 4.7.8 from here on. Before that: the live backend now also appends/clears measures, inserts measures, sets repeat barlines, adds instruments, writes tuplets, articulations/fermatas and clef changes, respells accidentals, writes voices 2-4, reads/sets style and page layout, formats notes (color, head, stem), adds tremolos and arpeggios, copies measures, sets line/page breaks, measure width and part volume/visibility, fingerings and measure numbering, sets tempo, dynamics, text, rehearsal marks, time signatures, metadata and pitches (no ties/slurs: the plugin API cannot create them reliably), reads the selection and redoes (42 tools; 44 with the script toolset). Earlier note: the live backend also sets lyrics, chord symbols and key signatures (17 tools; 19 with the script toolset). Earlier note: an opt-in `script` toolset (`MUSESCORE_MCP_TOOLSETS=core,script`) adds two free-form tools, `live_run_script` and `run_musescore_cli` (19 tools then; **no sandbox**, off by default and not even listed unless enabled).
 
 **Phases 1-3 (version 0.3.0):** the live backend (plugin in the open MuseScore: `live_status`, `live_info`, `live_read`, `live_write_measure`, `live_undo`; 14 tools in total) was tested end to end on MuseScore 4.6.5.
 
@@ -47,7 +47,17 @@ This project plans both in one tool layer, with a function matrix of about 105 e
 | P3 | Live backend (if the spikes pass): connect, read, write notes/measures/text with undo |
 | P4 | Opt-in script toolset |
 
-## Install and run (development)
+## Install
+
+Needs Python 3.10+ and MuseScore Studio 4.x (tested with 4.7.8 on Windows 11; set `MUSESCORE_EXE` if it is not in the default folder).
+
+1. Download the wheel from the [latest release](https://github.com/JakobThiessen/MuseScore_MCP_Server/releases/latest) and install it: `pip install musescore_mcp_server-<version>-py3-none-any.whl`
+2. Register the server with your MCP client, e.g. Claude Desktop (`claude_desktop_config.json`): `{"mcpServers": {"musescore": {"command": "musescore-mcp"}}}`
+3. Optional, for editing the open score: copy `musescore_mcp_live.qml` (in the release's plugin zip) to `Documents\MuseScore4\Plugins\musescore_mcp_live\`, enable it under Plug-ins > Manage plug-ins, open a score and start it once per MuseScore session (Plug-ins > Composing/arranging tools > MuseScore MCP Live). MuseScore commands such as ties need the main window in front: click the Score tab and a note after starting the plugin.
+
+The live backend is **beta**: see [docs/LIMITS.md](docs/LIMITS.md) (German) for what the plugin API cannot do.
+
+## Run from source (development)
 
 ```powershell
 python -m venv .venv
@@ -82,4 +92,4 @@ This is an unofficial, community project. It is not affiliated with, endorsed by
 
 ## Known limits
 
-Some functions (ties, slurs, voltas, grace notes) cannot be done through the MuseScore 4.6.5 plugin API; see [docs/LIMITS.md](docs/LIMITS.md) (German). MuseScore 4.7.x is to be checked later.
+Developed and checked against MuseScore 4.7.8. Not possible through the plugin API (4.7.8): glissandi, voltas, hairpins, deleting measures, instrument order/brackets, guitar fret-diagram dots, staff line count, renaming parts; see [docs/LIMITS.md](docs/LIMITS.md) (German). Ties, slurs, grace notes and frames work from 4.7.8 on (not in 4.6.5).

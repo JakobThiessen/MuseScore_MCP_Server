@@ -4,14 +4,26 @@ build-backend = "hatchling.build"
 
 [project]
 name = "musescore-mcp-server"
-version = "0.17.2"
-description = "MCP server for MuseScore Studio (file backend: score info, elements, export)"
+version = "0.18.0"
+description = "MCP server for MuseScore Studio: file backend (headless CLI) and live backend (plugin in the open score)"
+keywords = ["mcp", "model-context-protocol", "musescore", "music-notation"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio",
+]
 requires-python = ">=3.10"
 license = "MIT"
 readme = "README.md"
 dependencies = [
     "mcp[cli]>=2.3.0,<3",
 ]
+
+[project.urls]
+Homepage = "https://github.com/JakobThiessen/MuseScore_MCP_Server"
+Changelog = "https://github.com/JakobThiessen/MuseScore_MCP_Server/blob/main/CHANGELOG.md"
 
 [project.scripts]
 musescore-mcp = "musescore_mcp.server:main"

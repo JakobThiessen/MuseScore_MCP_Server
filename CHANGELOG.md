@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Release 0.18.0 (Beta)
+
+- Paketmetadaten (Schlagworte, Klassifizierer, URLs), README-Installationsabschnitt (Wheel + Plugin-Zip), Badges auf Beta/4.7.8, Bekannte Grenzen auf 4.7.8 aktualisiert.
+- **Geprueft:** `python -m build` (Wheel + sdist); Wheel in frischer venv (Python 3.10) installiert, `musescore-mcp` startet ueber stdio, 53 Tools, `live_status` antwortet. Nicht geprueft: Installation auf einem anderen Rechner, MuseScore 4.6.5, Linux/macOS, PyPI-Veroeffentlichung.
+
 ## 2026-12-09 - Plugin-Haertung: asynchrone HTTP-Abfragen, Fokus-Hinweis (0.17.2)
 
 - **Fix:** Plugin und Lade-Plugin fragen den Server jetzt asynchron ab (`XMLHttpRequest` ohne `false`); bisher fror MuseScore bei fehlendem oder haengendem Server ein ('reagiert nicht', Klicks gingen verloren). Belegt in 4.7.8: ohne Server laesst sich MuseScore bedienen, mit Server verbindet das Plugin; Tie, Vorschlagsnote, Slur, Rahmen und Krebs liefen danach fehlerfrei; Hot-Reload plus Syntaxfehler (alter Kern bleibt) erneut getestet, 29 Befehle ohne Fehler. Ein haengender Poll wird nach 15 s verworfen.

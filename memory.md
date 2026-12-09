@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-09 Release 0.18.0:** Wheel/sdist per `python -m build --outdir <temp>`, Plugin-Zip (`musescore_mcp_live/musescore_mcp_live.qml`), GitHub Release v0.18.0 (Repo ist PRIVAT, Beschreibung noch 'planning phase'). Offen: Repo-Beschreibung/Topics, Sichtbarkeit, PyPI/MCP-Registry (docs/PUBLISHING.md), Langzeittest.
+
 **2026-12-09 Plugin-Haertung (0.17.2):** HTTP im Plugin und im Lader asynchron (kein UI-Blockieren mehr bei fehlendem Server, belegt: Klicks gehen ohne Server durch); Poll-Wachhund 15 s; Fokus-Hinweis in den Tie/Grace-Fehlern. Nach MuseScore-Neustart muss der Lader (neue Datei) neu gestartet werden; normales Plugin braucht ebenfalls Neustart fuer die Aenderung (Hot-Reload nur ueber den Lader). Offen: Release-Frage (PyPI/GitHub Release), Langzeitbetrieb ueber Stunden.
 
 **2026-12-09 Live-/Bildpruefung E05 und Transformationen:** E05 (Klarinette in B, `concertPitch`, `written_spelling`) und die Transformations-/Stimmen-Tools sind live und im Screenshot belegt; `tests/live_transform_gui_check.py` ergaenzt (Argument: Sekunden, die der Server fuer Screenshots weiterlaeuft). Plugin-Fenster lag ueber der Partitur: per Ziehen der Titelleiste nach unten (Ziel im MuseScore-Fenster, nicht auf dem Desktop). Naechster Einstieg: Plugin-Haertung (laengeres Poll-Intervall bei Serverausfall, Fokus-Hinweis), Release-Frage.
