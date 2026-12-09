@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Taktstrichtypen und Ghost-Notes geprueft: in 4.7.8 nicht moeglich
+
+- Live gegen MuseScore 4.7.8 (Probe ueber `live_run_script`, per Undo zurueckgenommen): `BarLine.subtype` schreibgeschuetzt, `cmd()`-Namen ohne Wirkung; `Note.hasParentheses` nicht setzbar. Kein Tool umgesetzt; Dokumentation in `docs/LIMITS.md` und `docs/COVERAGE.md` (D11, C16).
+
 ## 2026-12-09 - L06 (Plugin per Kommandozeile starten) geprueft: nicht moeglich
 
 - MuseScore 4.7.8: `MuseScore4.exe -p p.qml score.mscz` -> 'Unknown option p', `--help` listet keine Plugin-Option. Kein Tool umgesetzt; Plugin-JS bleibt im Live-Backend (`live_run_script`, opt-in). Zeile L06 in `docs/COVERAGE.md` entsprechend.

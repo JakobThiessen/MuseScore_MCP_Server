@@ -35,6 +35,11 @@ dort, kommt der Wechsel in `CHANGELOG.md` und die Spalte hier wird aktualisiert.
 
 Nicht erneut probiert (Absturzrisiko): `Object.keys()` auf Measure/Cursor, Paste mit Element als Ziel, `newElement` fuer Spanner, Akkordsymbol-Text vor `cursor.add()`, `insert-measure` in `startCmd`.
 
+## Taktstrichtypen und Ghost-Notes (4.7.8 geprueft, 2026-12-10)
+
+- `BarLine.subtype` (und `subtypeName`) ist lesbar, aber schreibgeschuetzt (`Cannot assign to read-only property`); ein Enum `BarLineType` gibt es im Plugin nicht; `cmd("double-bar")` und aehnliche Namen bleiben ohne Wirkung. Doppel-/Schlussstrich ist daher nicht setzbar (nur Wiederholungsstriche ueber `Measure.repeatStart/End`).
+- `Note.hasParentheses` laesst sich lesen, aber Zuweisung (1, true, 2) aendert nichts; Klammern um Noten (Ghost Notes) gehen nicht. Kreuz-Notenkopf (`cross`) geht.
+
 ## Pruefplan fuer 4.7.x (spaeter)
 
 1. MuseScore 4.7.x installieren (separater Pfad, `MUSESCORE_MCP_EXE`), Plugin neu installieren, Gates: `tests/live_*_gui_check.py`.

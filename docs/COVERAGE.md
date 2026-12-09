@@ -55,7 +55,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | C13 | Artikulationen, Ornamente, Fermate | L | G | P3 | ok (live, 4.6.5, GUI) (`live_add_articulations`, Fermate) |
 | C14 | Tremolo, Arpeggio, Glissando | L | - | P3 | teilweise (Tremolo/Arpeggio ok, Glissando nicht) |
 | C15 | Notenkopf-Typ, Farbe, Sichtbarkeit | L | G | P3 | ok (live, 4.6.5, GUI) (`live_format_notes`) |
-| C16 | Ghost Notes (Schlagzeug) | L | G | P3 | offen (Notenkopf `cross`/Klammern ueber `live_format_notes` teilweise) |
+| C16 | Ghost Notes (Schlagzeug) | L | G | P3 | teilweise (Notenkopf `cross` ueber `live_format_notes`; Klammern/Ghost-Note nicht moeglich: `Note.hasParentheses` ist in 4.7.8 nicht setzbar) |
 | C17 | Bereich kopieren/einfuegen/duplizieren | L | - | P3 | teilweise (`live_copy_measures`: nur Noten) |
 | C18 | Rhythmus-/Pitch-Muster einfuegen (Mehrfach-Noten in einem Aufruf) | L | G | P3 | ok (live, 4.6.5, GUI) (mehrere Events je Aufruf) |
 
@@ -73,7 +73,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | D08 | Taktnummern, Auftakt | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_measure`) |
 | D09 | Mehrtaktpausen, Takt-Wiederholungszeichen | L | G | P3 | ok (live, 4.6.5, GUI) (Stil `createMultiMeasureRests`) |
 | D10 | Taktbreite (Stretch) | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_layout` stretch) |
-| D11 | Doppel-/Schlussstrich, Barlinie setzen | L | T G | P3 | teilweise (Wiederholungsstriche) |
+| D11 | Doppel-/Schlussstrich, Barlinie setzen | L | T G | P3 | teilweise (Wiederholungsstriche ok; Doppel-/Schlussstrich in 4.7.8 nicht moeglich: `BarLine.subtype` ist schreibgeschuetzt, nur lesbar; `cmd()`-Probe ohne Wirkung, LIMITS.md) |
 | D12 | Songform/Sektionen markieren | L | G | P3 | `live_mark_sections` (Probenziffer + optional Sektionsumbruch), `live_set_layout` `section` (4.7.8 live geprueft) |
 
 ## E. Instrumente, Staves, Parts
