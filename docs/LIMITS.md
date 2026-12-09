@@ -24,6 +24,8 @@ dort, kommt der Wechsel in `CHANGELOG.md` und die Spalte hier wird aktualisiert.
 | Part-Namen aendern | `longName`/`shortName` schreibgeschuetzt | von Hand | ungeprueft |
 | Rahmen (VBox/HBox/TBox), Textblock | kein API-Weg gefunden (`insertMeasure` fehlt; Einfuegen per Befehl nicht versucht wegen Absturzrisiko) | von Hand | ungeprueft |
 | `Measure.lineBreak`/`pageBreak`-Eigenschaften | nicht echt (JS-Wrapper nimmt Zuweisungen an, MuseScore ignoriert sie) | Layout-Break-Element (`live_set_layout`) | ungeprueft |
+| Staff-Linienzahl, Tabulatur, Staff ausblenden | `Staff.lines()` braucht ein Fraction-Argument und ist nur lesend, `show` schreibgeschuetzt, kein Setter fuer den Stafftyp | von Hand | ungeprueft |
+| Gitarrengriffbilder (FRET_DIAGRAM) | Element anlegbar, aber Punkte/Barre/Saiten nicht setzbar (`setDot` fehlt) | von Hand | ungeprueft |
 | Wiedergabe | bewusst nie gestartet (Benutzerwunsch: kein Ton) | - | - |
 
 ## Pruefplan fuer 4.7.x (spaeter)

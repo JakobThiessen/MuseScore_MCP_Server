@@ -498,6 +498,16 @@ def live_set_measure(
 
 
 @mcp.tool()
+def live_set_staff(
+    staff: Annotated[int, Field(ge=1, le=64)],
+    small: Annotated[bool | None, Field(description="Show the staff in small size (cue / ossia).")] = None,
+    color: Annotated[str | None, Field(pattern=r"^#[0-9a-fA-F]{6}$", description="Staff line color, e.g. #336699.")] = None,
+) -> dict[str, Any]:
+    """Change staff properties (small size, line color) in the open score (live). One undo step. Line count, tablature and hiding a staff are not available through the plugin API (see docs/LIMITS.md); multi-measure rests and hiding empty staves are style settings (live_set_style)."""
+    return _guard(live.set_staff, staff, small, color)
+
+
+@mcp.tool()
 def live_set_repeats(
     measure: Annotated[int, Field(ge=1, le=100000)],
     repeat_start: Annotated[bool | None, Field(description="Start repeat barline at the beginning of this measure.")] = None,

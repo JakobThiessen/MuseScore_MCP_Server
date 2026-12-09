@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-09 - Staff-Eigenschaften (0.13.0)
+
+- **Neu:** `live_set_staff`; LIMITS um Staff-Linien/Tab und Griffbilder ergaenzt.
+- **Tests:** Bridge-Tests erweitert, GUI-Test bestanden (inkl. Stilschluessel fuer Mehrtaktpausen/Taktnummern).
+
 ## 2026-12-09 - Fingersatz und Taktnummerierung (0.12.0)
 
 - **Neu:** `live_add_fingering`, `live_set_measure`; `live_read` zeigt `fingering`.

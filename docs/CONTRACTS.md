@@ -1,6 +1,6 @@
 # Vertraege Phasen 1-4 (Datei-Backend, Live-Backend, Skript-Toolset)
 
-Stand: 2026-12-09, Paket `musescore-mcp-server` 0.12.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
+Stand: 2026-12-09, Paket `musescore-mcp-server` 0.13.0, getestet mit MuseScore 4.6.5 (Windows). Tools und Schemas sind englisch (E4).
 
 ## Referenzmodell
 
@@ -62,6 +62,7 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `live_set_part` | Part ein-/ausblenden (`show`), Lautstaerke und Pan aller seiner Kanaele (0..127); stumm nur ueber `volume=0`; startet keine Wiedergabe |
 | `live_add_fingering` | Fingersatz-Text (1-8 Zeichen) an Noten, bei Akkorden waehlbar welche Note; `live_read` zeigt `fingering`; ganzer Aufruf wird abgelehnt, wenn ein Beat keine Note hat |
 | `live_set_measure` | Taktnummerierung: `number_offset` und `exclude_from_count` (Auftakt) |
+| `live_set_staff` | Staff klein (Cue/Ossia) und Linienfarbe; Mehrtaktpausen/leere Systeme ausblenden/Taktnummern sind Stil (`live_set_style`: `createMultiMeasureRests`, `hideEmptyStaves`, `showMeasureNumber`, `measureNumberInterval`; Schluessel per GUI geprueft) |
 | `live_set_repeats` | Wiederholungszeichen an einem Takt (Start, Ende, Anzahl 2..99); Voltas nicht moeglich (Plugin-API 4.6.5 legt Spanner nicht zuverlaessig an) |
 | `live_add_instrument` | Instrument (Stimme mit Staves) am Ende hinzufuegen, ID wie `violin`; unbekannte ID wird abgelehnt und zurueckgenommen |
 | `live_delete_range` | Noten eines Taktbereichs loeschen (werden zu Pausen, Takte bleiben) |
@@ -80,7 +81,7 @@ Einrichtung: Plugin-Datei nach `Documents\MuseScore4\Plugins\musescore_mcp_live\
 
 ## Toolsets und Skript-Toolset (Phase 4, opt-in)
 
-`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 41 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
+`MUSESCORE_MCP_TOOLSETS` (kommagetrennt): `core` = alle 42 strukturierten Tools (immer an), `script` = freier Code, `all` = beides. Standard: `core`. Unbekannte Namen verhindern den Start (`invalid_toolset`). `get_capabilities` meldet `toolsets`. Ohne `script` werden die beiden Tools **nicht registriert** (nicht in `tools/list`), und die Funktionen dahinter verweigern mit `toolset_disabled`.
 
 | Tool (nur mit `script`) | Zweck |
 |---|---|

@@ -479,3 +479,12 @@ def set_measure(measure: int, number_offset: int | None, exclude_from_count: boo
     if number_offset is not None and not -1000 <= number_offset <= 1000:
         raise MuseScoreError("invalid_arguments", "number_offset must be -1000..1000.")
     return BRIDGE.call("measure", {"measure": measure, "number_offset": number_offset, "exclude_from_count": exclude_from_count})
+
+
+def set_staff(staff: int, small: bool | None, color: str | None) -> dict:
+    import re
+    if small is None and color is None:
+        raise MuseScoreError("invalid_arguments", "Give small and/or color.")
+    if color is not None and not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+        raise MuseScoreError("invalid_arguments", "color must look like #336699.")
+    return BRIDGE.call("staff", {"staff": staff, "small": small, "color": color})

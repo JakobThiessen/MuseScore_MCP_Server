@@ -487,6 +487,19 @@ MuseScore {
         return { measure: a.measure, number_offset: m.noOffset, exclude_from_count: m.irregular }
     }
 
+    function opStaff(a) {
+        if (!curScore) throw "no score open"
+        var s = curScore.staves[a.staff - 1]
+        if (!s) throw "staff " + a.staff + " does not exist"
+        curScore.startCmd()
+        try {
+            if (a.small !== undefined && a.small !== null) s.small = a.small
+            if (a.color !== undefined && a.color !== null) s.color = a.color
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { staff: a.staff, small: s.small, color: "" + s.color }
+    }
+
     function opAppend(a) {
         if (!curScore) throw "no score open"
         curScore.startCmd()
@@ -648,6 +661,7 @@ MuseScore {
         if (op === "tuplet") return opTuplet(args)
         if (op === "articulations") return opArticulations(args)
         if (op === "clef") return opClef(args)
+        if (op === "staff") return opStaff(args)
         if (op === "fingering") return opFingering(args)
         if (op === "measure") return opMeasure(args)
         if (op === "layout") return opLayout(args)
