@@ -94,7 +94,7 @@ Inoffizielles Community-Projekt, nicht mit MuseScore oder Muse Group verbunden o
 
 Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, MuseScore 4.7.8, Windows 11). Einzelheiten je Eintrag dort.
 
-**Stand: 87 von 105 Funktionen umgesetzt, 13 teilweise, 5 nicht moeglich oder bewusst nicht** (56 Tools, 58 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
+**Stand: 89 von 105 Funktionen umgesetzt, 11 teilweise, 5 nicht moeglich oder bewusst nicht** (57 Tools, 59 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
 
 | Bereich | Umgesetzt | Nicht moeglich (Plugin-API) | Offen / ungeprueft |
 |---|---|---|---|

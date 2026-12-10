@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Tool `install_live_plugin` (A03)
+
+- Neues Tool: ohne Argument nur Status (installiert? aktuell per SHA-256?), mit `install=true` Plugin nach `Documents\MuseScore4\Plugins\musescore_mcp_live\` kopieren/aktualisieren (Ueberschreiben per Umgebungsvariable `MUSESCORE_MCP_PLUGIN_DIR` fuer Tests). Das Plugin ist jetzt im Wheel enthalten (`musescore_mcp/plugin/`, hatch force-include; Wheel-Inhalt geprueft). Aktivieren/Starten bleibt manuell (MuseScore-Grenze). Tests `tests/test_plugin_install.py`; Tool-Zahl 57 (59 mit Skript-Toolset); Smoke-Test ok. Zaehlung C11/A03: 89 von 105 umgesetzt, 11 teilweise.
+
 ## 2026-12-10 - Balkung (`live_format_notes.beam`) im Bild geprueft und korrigiert
 
 - Befund (4.7.8, Screenshot): `Chord.beamMode` nimmt 3 (end) und 4 (none) still nicht an; ein Ergebnis mit lauter `middle` zeigte gar keine Balken. Fix im Plugin: `none`/`end` = neue Balkengruppe an dieser und der naechsten Note (begin); `auto` unveraendert. Live: Achtel C D E F G A B C mit `none` bei Beat 1.5 -> Balken C-D-E, F und G einzeln, A-B-C (Bild geprueft). `middle` bleibt unzuverlaessig (dokumentiert). Plugin-Aenderung: MuseScore-Neustart noetig (Dev-Loader hat sie geladen).

@@ -30,3 +30,6 @@ musescore-mcp = "musescore_mcp.server:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/musescore_mcp"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"plugin/musescore_mcp_live.qml" = "musescore_mcp/plugin/musescore_mcp_live.qml"

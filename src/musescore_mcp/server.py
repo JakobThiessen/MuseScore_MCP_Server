@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, drums, editing, generate, live, musescore, scores, scripting, structure, templates, toolsets
+from . import __version__, drums, editing, generate, live, musescore, plugin_install, scores, scripting, structure, templates, toolsets
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -283,6 +283,14 @@ class LiveEvent(BaseModel):
     dots: int = Field(default=0, ge=0, le=2)
     pitches: list[str] | None = Field(default=None, max_length=8, description="Pitches such as C4, F#5, Bb3; several make a chord.")
     rest: bool = Field(default=False, description="True for a rest.")
+
+
+@mcp.tool()
+def install_live_plugin(
+    install: Annotated[bool, Field(strict=True, description="Copy the plugin into Documents/MuseScore4/Plugins/musescore_mcp_live/ (creates or replaces the file). False only reports the state.")] = False,
+) -> dict[str, Any]:
+    """Check (default) or install/update the 'MuseScore MCP Live' plugin file shipped with this server. Writes only the plugin file in the MuseScore plugin folder; enabling it in the plugin manager and starting it stays manual in MuseScore."""
+    return _guard(plugin_install.install_plugin, install)
 
 
 @mcp.tool()

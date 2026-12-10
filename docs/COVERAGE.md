@@ -12,7 +12,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 |---|---|---|---|---|---|
 | A01 | `get_capabilities`: MuseScore-Version/Pfad, Backends, Plugin verbunden, Toolsets | F+L | - | P1 | ok |
 | A02 | Live-Verbindung herstellen/trennen/pruefen (ping) | L | G T J | P3 | ok (live, 4.6.5, GUI) (`live_status`) |
-| A03 | Plugin installieren/aktualisieren/Status pruefen | L | - | P3 | teilweise (Plugin manuell kopieren, `plugin/`) |
+| A03 | Plugin installieren/aktualisieren/Status pruefen | L | - | P3 | ok (`install_live_plugin`: Status, Installieren/Aktualisieren; Aktivieren und Starten in MuseScore bleibt manuell) |
 | A04 | Konfiguration (Pfade, Timeouts, Temp-Ordner) anzeigen | F | S | P1 | ok |
 | A05 | Arbeitskopie-Verwaltung (Original nie veraendern, atomare Ausgabe) | F | - | P1 | ok |
 | A06 | Fehler-/Warnformat vereinheitlicht | F+L | - | P1 | ok |
