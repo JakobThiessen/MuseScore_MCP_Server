@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Version 0.24.0
+
+- Release 0.24.0 (79 Tools, 81 mit Skript-Toolset): Farbe, Systemsperren, Auswahl, Wiederholung zusammenfassen, Klang, Balken ueber Pausen, Metadaten, Tempo, Instrumentenliste, Akkordanalyse, Instrumentenauszug. CI-Lauf fuer 1be5464 gruen auf Windows/Linux/macOS.
+
 ## 2026-12-10 - Instrumentenauszug (79 Tools, 81 mit Skript-Toolset)
 
 - Neu: `export_instruments` (einzelne Instrumente als Notenblatt, Datei-Tool); `keep_parts` nimmt jetzt auch `staves` und darf Part 1 entfernen: Titelrahmen, Wiederholungen, Umbrueche, Tempo, Probenziffern, Voltas wandern auf die erste verbleibende Zeile. Geprueft: `tests.test_filemeta` (5 OK), Notenbild des Auszugs (Titel, Komponist, Tempo, nur Instrument C). `live_remove_instrument` hat `backup` (MusicXML-Export in den Temp-Ordner vor dem Entfernen): **ungeprueft** im laufenden MuseScore. Probe: Part-Partituren (Auszuege) lassen sich per Plugin-API nicht anlegen (`curScore.excerpts` nur lesbar, `cmd("parts")` oeffnet nur den Dialog); `make_part_score` der Konkurrenz ist ebenfalls eine Kopie mit weniger Instrumenten, nicht MuseScores Auszugsfunktion. Ungeprueft: Voltas/Mehrstimmen/Triolen beim Verschieben, Linux/macOS.
