@@ -203,3 +203,19 @@ Alle anderen Zeilen: nicht umgesetzt.
 - Realistisch pro Phase: P1 ca. 15-20, P2 ca. 30-40 weitere, P3 ca. 50-60 weitere, P4 2-3. Damit liegt die Marke von 73 (ghchen99) nach P2/P3 ueberschritten.
 - Zu viele Tools belasten den Kontext der KI (siehe FreeCAD: Toolsets `core`/opt-in). Empfehlung: Toolsets von Anfang an (`core`, `read`, `edit`, `layout`, `drums`, `convert`, `script`), nicht alles auf einmal anbieten.
 - Alle Live-Zeilen (Bk = L) haengen an Spike S2/S3: Ohne belegte Plugin-Schreibfaehigkeit auf 4.6.5/4.7 bleibt nur der Datei-Teil (ca. 40 Zeilen) sicher.
+
+## Nachtrag 2026-12-10 (Luecken zur Konkurrenz)
+
+Neue Tools, geprueft mit MuseScore 4.7.8 (Windows, Temp-Kopie) bzw. Unit-Tests; 4.6.5/Linux/macOS **ungeprueft**:
+
+| Funktion | Tool | Stand |
+|---|---|---|
+| Elemente faerben/zuruecksetzen | `live_color_range` | ok (4.7.8) |
+| Takte pro System | `live_set_measures_per_system` | ok (4.7.8) |
+| Taktbereich markieren | `live_select_measures` | ok (4.7.8) |
+| Gleiche Passagen zu Wiederholung | `live_collapse_repeat` | ok (4.7.8, braucht aktives Fenster) |
+| Klang (MIDI-Programm) | `live_set_part` `midi_program` | ok (4.7.8) |
+| Metadaten/Titelrahmen in Datei | `set_metadata` | ok (Unit-Test, Bild) |
+| Tempozeichen in Datei | `set_tempo` | ok (Unit-Test, Bild); Mehrstimmen ungeprueft |
+| Nur gewaehlte Parts behalten | `keep_parts` | ok (Unit-Test, Bild) |
+| Mute-Schalter | - | nicht moeglich (`Channel.mute` nicht setzbar) |
