@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - `list_elements`: Akkorde (gleichzeitige Noten) vollstaendig
+
+- **Ursache der Beobachtung bei Schlagzeug-Charts:** MuseScore 4.7.x meldet gleichzeitige Noten als ein Element `Chord` mit Liste `notes`; die Abfrage `types=["Note"]` sah sie nicht (betraf auch Klavierakkorde). **Fix:** `Note`-Abfragen expandieren Akkorde in einzelne Noten, `Chord`-Zeilen tragen `name` = `D2+F#2`. Test `tests/test_drums.py` (24 statt 16 Noten, Chord-Namen), `tests/test_integration.py` weiter gruen.
+
 ## 2026-12-10 - Fix: falsche Schreibweise nach Tonartwechsel (0.19.1)
 
 - **Ursache:** `live_set_key_signature` setzte nur `KeySig.key`; `concertKey` blieb ungueltig (-8). MuseScore leitete die Schreibweise spaeter geschriebener Noten daraus ab: in G-Dur wurde G zu Abb, E zu Fb, A zu Bbb.

@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-10 list_elements-Akkorde geklaert/behoben:** Ursache war nicht MuseScore, sondern `Chord`-Eintraege mit `notes`; jetzt expandiert.
+
 **2026-12-10 Tonart-Fix (0.19.1):** Ursache `KeySig.concertKey` = -8 (ungueltig) wenn nur `key` gesetzt wird; Fix in `opKey`, Test `tests/live_key_gui_check.py`. Kein Tag/Release fuer 0.19.1 (nur Auftrag fuer 0.19.0). Der ungeklaerte Eintrag zur Schreibweise ist damit geklaert.
 
 **2026-12-10 Live-Screenshots:** MuseScore-Instanz (PID 38292) mit `demo.mscz` (Temp), Dev-Plugin, Szenenskript `scene.py` im Scratchpad. Offen/ungeklaert: Schreibweise nach `live_set_key_signature` in frischer Partitur falsch (siehe CHANGELOG). Fenster per `win+up` maximieren, Zuschnitt per `zoom` mit `save_to_disk`; Datei-Oeffnen-Dialog: Pfad tippen, Return separat.

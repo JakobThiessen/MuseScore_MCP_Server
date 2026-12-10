@@ -30,9 +30,10 @@ class DrumTests(unittest.TestCase):
             result = drums.create_drum_chart({"pattern": ROCK, "bars": 2, "tempo_bpm": 100, "title": "Rock"}, str(out))
             self.assertEqual(result["hits"], (8 + 2 + 2) * 2)
             notes = scores.list_elements(str(out), ["Note"])["elements"]
-            # list_elements shows only one note per drum chord (hi-hat + snare on the same beat), so the count is a lower bound
-            self.assertGreaterEqual(len(notes), 16)
+            self.assertEqual(len(notes), 24)   # simultaneous notes (hi-hat + snare) are expanded from "Chord" entries
             self.assertEqual({n["voice"] for n in notes}, {1, 2})
+            chords = scores.list_elements(str(out), ["Chord"])["elements"]
+            self.assertTrue(chords and all("+" in c["name"] for c in chords))
             self.assertEqual(scores.score_info(str(out))["metadata"]["measures"], 2)
 
 

@@ -128,7 +128,18 @@ def list_elements(path: str, types: list[str] | None = None, part_id: str | None
         for group in part.get("types", []):
             for element_type, grouped in group.items():
                 entries += [(element_type, e) for e in grouped]
+        expanded = []
         for element_type, entry in entries:
+            # 4.7.x reports simultaneous notes as one "Chord" entry with a "notes" list; "Note" queries must see every note of it.
+            if element_type == "Chord" and isinstance(entry.get("notes"), list):
+                names = [n.get("name") for n in entry["notes"] if isinstance(n, dict)]
+                if wanted and "Note" in wanted:
+                    expanded += [("Note", {**{k: v for k, v in entry.items() if k != "notes"}, "name": n}) for n in names]
+                if wanted and "Chord" not in wanted:
+                    continue
+                entry = {**entry, "name": "+".join(str(n) for n in names)}
+            expanded.append((element_type, entry))
+        for element_type, entry in expanded:
             if wanted and element_type not in wanted:
                 continue
             name = entry.get("name") if entry.get("name") is not None else entry.get("text")
