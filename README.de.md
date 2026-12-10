@@ -119,6 +119,18 @@ Alle Bilder erzeugt der Server selbst (Datei-Backend, Export mit MuseScore); das
 |---|---|
 | ![Schlagzeug-Chart](docs/images/drum_chart.png) | ![Vorlage](docs/images/template.png) |
 
+### Live-Backend (Screenshots der offenen Partitur in MuseScore 4.7.8)
+
+Jeweils dieselbe Szene: ein KI-Assistent schreibt ueber das Plugin in die offene Partitur. Quelle: [tests/live_*_gui_check.py](tests).
+
+| `live_write_measure`, `live_set_chord_symbols`, `live_set_lyrics`, `live_add_markings`, `live_add_articulations` | `live_transform_measures`: Krebs der Takte 1-4, geschrieben in die Takte 5-8 |
+|---|---|
+| ![Live-Bearbeitung](docs/images/live_edit.jpg) | ![Live-Transformation](docs/images/live_transform.jpg) |
+
+| `live_add_instrument` + `live_write_measure`: Klarinette in B, notierte Tonhoehe (klingend C E G E steht als D Fis A Fis) |
+|---|
+| ![Transponierendes Instrument](docs/images/live_transposing.jpg) |
+
 ## Bekannte Grenzen
 
 Entwickelt und geprueft mit MuseScore 4.7.8. Ueber die Plugin-API (4.7.8) nicht moeglich: Glissando, Voltas, Hairpins, Takte loeschen, Instrumentenreihenfolge/Klammern, Punkte in Griffbildern, Stafflinienzahl, Part-Namen aendern; siehe [docs/LIMITS.md](docs/LIMITS.md). Halte-/Bindebogen, Vorschlagsnoten und Rahmen gehen ab 4.7.8 (nicht in 4.6.5).

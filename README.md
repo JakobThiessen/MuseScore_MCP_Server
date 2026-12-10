@@ -119,6 +119,18 @@ All images are produced by the server itself (file backend, exported with MuseSc
 |---|---|
 | ![drum chart](docs/images/drum_chart.png) | ![template](docs/images/template.png) |
 
+### Live backend (screenshots of the open score in MuseScore 4.7.8)
+
+The same scene each time: an AI assistant writes into the open score through the plugin. Source: [tests/live_*_gui_check.py](tests).
+
+| `live_write_measure`, `live_set_chord_symbols`, `live_set_lyrics`, `live_add_markings`, `live_add_articulations` | `live_transform_measures`: retrograde of measures 1-4 written to measures 5-8 |
+|---|---|
+| ![live edit](docs/images/live_edit.jpg) | ![live transform](docs/images/live_transform.jpg) |
+
+| `live_add_instrument` + `live_write_measure`: B-flat clarinet, written pitch (concert pitch C E G E shows as D F# A F#) |
+|---|
+| ![transposing instrument](docs/images/live_transposing.jpg) |
+
 ## Known limits
 
 Developed and checked against MuseScore 4.7.8. Not possible through the plugin API (4.7.8): glissandi, voltas, hairpins, deleting measures, instrument order/brackets, guitar fret-diagram dots, staff line count, renaming parts; see [docs/LIMITS.md](docs/LIMITS.md) (German). Ties, slurs, grace notes and frames work from 4.7.8 on (not in 4.6.5).

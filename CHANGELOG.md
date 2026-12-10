@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - README: Screenshots der Live-Funktionen
+
+- Drei Screenshots (MuseScore 4.7.8, Kopie `demo.mscz` im Temp-Ordner, Plugin per Hot-Reload-Lader): Schreiben/Akkorde/Text/Dynamik/Artikulation, Krebs, Klarinette in B. Zugeschnitten auf die Partitur.
+- **Beobachtung (ungeklaert):** In dieser frisch aus MusicXML erzeugten Partitur lieferte `live_set_key_signature` (G-Dur und danach C-Dur) fuer danach geschriebene Noten falsche Schreibweisen (E5 als Fb, G5 als Abb); ohne Tonartwechsel waren alle Noten korrekt. In der alten Test-Partitur trat das frueher nicht auf. Muss separat reproduziert werden.
+
 ## 2026-12-10 - README: Statusabschnitt entfernt, EN/DE angeglichen
 
 - Abschnitt 'Status' (Versionsverlauf, steht im CHANGELOG) aus README.md und README.de.md entfernt; Badges verlinken auf den Umsetzungsstand. Ziel, Architektur und Phasen auf den heutigen Stand gebracht (Phasen mit Stand-Spalte), beide Sprachen gleich aufgebaut.

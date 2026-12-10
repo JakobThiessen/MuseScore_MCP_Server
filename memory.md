@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-10 Live-Screenshots:** MuseScore-Instanz (PID 38292) mit `demo.mscz` (Temp), Dev-Plugin, Szenenskript `scene.py` im Scratchpad. Offen/ungeklaert: Schreibweise nach `live_set_key_signature` in frischer Partitur falsch (siehe CHANGELOG). Fenster per `win+up` maximieren, Zuschnitt per `zoom` mit `save_to_disk`; Datei-Oeffnen-Dialog: Pfad tippen, Return separat.
+
 **2026-12-10 Release 0.19.0:** umgesetzt und je einzeln committet/gepusht: `create_score` `changes`, Vorlagen-Tools, `create_drum_chart`; nicht moeglich (4.7.8, geprueft): `-p` auf der Kommandozeile, `BarLine.subtype` (read-only), `Note.hasParentheses`. Offen: Guitar-Pro-Import (keine Testdatei), `list_elements` zeigt bei Schlagzeugakkorden nur eine Note je Zeitpunkt (ungeklaert), `live_copy_measures` nur Noten, Langzeittest Hot-Reload.
 
 **2026-12-09 Release 0.18.0:** Wheel/sdist per `python -m build --outdir <temp>`, Plugin-Zip (`musescore_mcp_live/musescore_mcp_live.qml`), GitHub Release v0.18.0 (Repo ist PRIVAT, Beschreibung noch 'planning phase'). Offen: Repo-Beschreibung/Topics, Sichtbarkeit, PyPI/MCP-Registry (docs/PUBLISHING.md), Langzeittest.
