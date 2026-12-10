@@ -2,7 +2,7 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
-**2026-12-10 Datei-Tools:** glissandi (add_spanners), set_barlines, add_ghost_notes, delete_measures (scoreedit.py), Bilder add_spanners/file_edits. Release 0.22.0 (Tag v0.22.0). Offen: GP-Import, Live-Plugin macOS, PyPI/Registry, CI-Lauf dieses Commits pruefen.
+**2026-12-10 Datei-Tools:** glissandi (add_spanners), set_barlines, add_ghost_notes, delete_measures (scoreedit.py), Bilder add_spanners/file_edits. Release 0.22.0 (Tag v0.22.0); Wheel im frischen venv und 4.6.5-Suite (75 OK) geprueft. Offen: GP-Import, Live-Plugin macOS, PyPI/Registry, CI-Lauf dieses Commits pruefen.
 
 **2026-12-10 CI:** ci.yml (3 OS, echtes MuseScore) gruen, macOS-Datei-Backend geprueft, CI-Badge in READMEs. Offen: GP-Import, Live-Plugin macOS, PyPI/Registry, Release mit add_spanners (0.21.0?).
 

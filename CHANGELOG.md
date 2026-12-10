@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Nachpruefung 0.22.0
+
+- Frisches venv (Windows, `pip install` des 0.22.0-Wheels, `python -I`): Version 0.22.0, 61 Tools, Plugin-QML im Paket. MuseScore 4.6.5 (WSL, AppImage, offscreen): `tests.test_scoreedit`/`tests.test_spanners` OK; gesamte Suite 75 Tests OK (3 uebersprungen); Ghost-Notes-Test wird bei 4.6-Dateiformat bewusst uebersprungen (das Tool lehnt solche Dateien ab). Ungeprueft: Glissando zwischen Akkordnoten/Triolen, Live-Plugin macOS.
+
 ## 2026-12-10 - Version 0.22.0
 
 - Release 0.22.0 mit den Datei-Tools Glissando, `set_barlines`, `add_ghost_notes`, `delete_measures` (CI auf Windows/Linux/macOS gruen, Lauf 48514833477).
