@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/MuseScore-4.7.8-1A70B8?style=for-the-badge" alt="MuseScore 4.7.8">
   <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server/releases/latest"><img src="https://img.shields.io/github/v/release/JakobThiessen/MuseScore_MCP_Server?sort=semver&label=release&style=for-the-badge" alt="Release"></a>
   <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server/releases"><img src="https://img.shields.io/github/downloads/JakobThiessen/MuseScore_MCP_Server/total?style=for-the-badge" alt="Downloads"></a>
+  <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FJakobThiessen%2FMuseScore_MCP_Server%2Ftraffic-data%2Fbadge-clones.json&style=for-the-badge" alt="Clones"></a>
   <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server/commits/main"><img src="https://img.shields.io/github/last-commit/JakobThiessen/MuseScore_MCP_Server?style=for-the-badge" alt="Last commit"></a>
   <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server/stargazers"><img src="https://img.shields.io/github/stars/JakobThiessen/MuseScore_MCP_Server?style=for-the-badge" alt="Stars"></a>
   <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server/issues"><img src="https://img.shields.io/github/issues/JakobThiessen/MuseScore_MCP_Server?style=for-the-badge" alt="Issues"></a>

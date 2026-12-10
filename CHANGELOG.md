@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Clones-Badge
+
+- Workflow `traffic.yml` lief mit dem Secret `TRAFFIC_TOKEN` durch (Branch `traffic-data` angelegt); Clones-Badge in beiden READMEs ergaenzt.
+
 ## 2026-12-10 - Badges und Traffic-Sammler
 
 - README (EN/DE): Badges Release, Downloads, Last commit, Stars, Issues, Python, MCP, Lizenz (aus GitHub), Linux (nur Paket in WSL2 geprueft). Workflow `.github/workflows/traffic.yml` und `scripts/collect_traffic.py` aus dem FreeCAD-Projekt uebernommen (Verlauf der Clones auf Branch `traffic-data`). Das Clones-Badge fehlt noch: es braucht das Repository-Secret `TRAFFIC_TOKEN` und einen ersten Lauf (**ungeprueft**).
