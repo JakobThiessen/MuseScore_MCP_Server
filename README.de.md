@@ -94,15 +94,15 @@ Inoffizielles Community-Projekt, nicht mit MuseScore oder Muse Group verbunden o
 
 Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, MuseScore 4.7.8, Windows 11). Einzelheiten je Eintrag dort.
 
-**Stand: 89 von 105 Funktionen umgesetzt, 11 teilweise, 5 nicht moeglich oder bewusst nicht** (57 Tools, 59 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
+**Stand: 91 von 105 Funktionen umgesetzt, 9 teilweise, 5 nicht moeglich oder bewusst nicht** (58 Tools, 60 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
 
 | Bereich | Umgesetzt | Nicht moeglich (Plugin-API) | Offen / ungeprueft |
 |---|---|---|---|
 | Lesen und Auswerten | Score-Info, Elemente, Parts, Struktur, Statistik, Harmonien/Liedtext, Stil, Auswahl | - | - |
 | Noten und Rhythmus | Noten, Akkorde, Pausen, Triolen, Stimmen, Tonhoehe/Dauer aendern, Loeschen, Schreibweise, Artikulationen, Tremolo, Arpeggio, Fermate, Notenkoepfe, Halte-/Bindebogen, Vorschlagsnoten, Kopieren, Transformation (Krebs, Umkehrung, Augmentation, Diminution), Stimmen zusammenfuehren/trennen | Glissando, Klammern um Noten (Ghost Notes) | Ghost Notes (nur Kreuz-Notenkopf), Kopieren ohne Tempo, Artikulationen, Formatierung |
-| Takte und Form | Takte anhaengen/einfuegen, Taktart, Tonart, Wiederholungen, Probenziffern, Segno/Coda/D.C./D.S., Umbrueche, Stretch, Auftakt, Mehrtaktpausen, Sektionen, Rahmen | Takte loeschen, Voltas, Doppel-/Schlussstrich | Tempo bestehender Dateien nur live |
+| Takte und Form | Takte anhaengen/einfuegen, Taktart, Tonart, Wiederholungen, Probenziffern, Segno/Coda/D.C./D.S., Umbrueche, Stretch, Auftakt, Mehrtaktpausen, Sektionen, Rahmen, Voltas (Datei-Tool `add_spanners`) | Takte loeschen, Doppel-/Schlussstrich | Tempo bestehender Dateien nur live |
 | Instrumente und Parts | Instrument hinzufuegen, Schluessel, Staff ausblenden, Lautstaerke/Pan, Konzertton und notierte Schreibweise, Parts exportieren | Instrument entfernen, Stafflinien/Tab, Mute/Solo, Reihenfolge und Klammern, Parts umbenennen | - |
-| Text und Zeichen | Akkordsymbole, Liedtext, Staff-/Systemtext, Dynamik, Fingersatz, Bogenstriche, Metadaten, Anmerkungen entfernen | Hairpins, Gitarrengriffbilder | - |
+| Text und Zeichen | Akkordsymbole, Liedtext, Staff-/Systemtext, Dynamik, Hairpins (Datei-Tool `add_spanners`), Fingersatz, Bogenstriche, Metadaten, Anmerkungen entfernen | Gitarrengriffbilder | - |
 | Layout und Stil | Stil lesen/schreiben (Seite, Raender, Schriften, Abstaende) | - | - |
 | Dateien und Export | PDF, PNG, SVG, MusicXML, MIDI, Audio, Import, Stapel, Transponieren, neue Partitur aus MuseScore-Vorlagen, Schlagzeug-Charts, Undo/Redo | MSCZ ohne MuseScore schreiben (bewusst nicht) | Guitar-Pro-Import |
 | Sonstiges | Skriptausfuehrung (opt-in), Hot-Reload fuer die Entwicklung | Wiedergabe (bewusst nicht) | Aktivieren des Plugins in MuseScore manuell (`install_live_plugin` kopiert die Datei); macOS (Datei-Backend und Live-Plugin); das Datei-Backend lief zusaetzlich mit MuseScore 4.6.5 unter Linux (42 Tests, 4.6 listet Akkordnoten ohne Tonhoehe) und MuseScore 4.6.5 ungeprueft |
@@ -133,7 +133,7 @@ Jeweils dieselbe Szene: ein KI-Assistent schreibt ueber das Plugin in die offene
 
 ## Bekannte Grenzen
 
-Entwickelt und geprueft mit MuseScore 4.7.8. Ueber die Plugin-API (4.7.8) nicht moeglich: Glissando, Voltas, Hairpins, Takte loeschen, Instrumentenreihenfolge/Klammern, Punkte in Griffbildern, Stafflinienzahl, Part-Namen aendern; siehe [docs/LIMITS.md](docs/LIMITS.md). Halte-/Bindebogen, Vorschlagsnoten und Rahmen gehen ab 4.7.8 (nicht in 4.6.5).
+Entwickelt und geprueft mit MuseScore 4.7.8. Voltas und Hairpins lassen sich ueber die Plugin-API nicht erzeugen, das Datei-Tool `add_spanners` schreibt sie aber in eine Kopie der Partitur. Ueber die Plugin-API (4.7.8) nicht moeglich: Glissando, Takte loeschen, Instrumentenreihenfolge/Klammern, Punkte in Griffbildern, Stafflinienzahl, Part-Namen aendern; siehe [docs/LIMITS.md](docs/LIMITS.md). Halte-/Bindebogen, Vorschlagsnoten und Rahmen gehen ab 4.7.8 (nicht in 4.6.5).
 
 ## Star-Verlauf
 

@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Tool `add_spanners`: Voltas und Hairpins auf Dateiebene
+
+- Die Plugin-API kann beides nicht erzeugen; das neue Datei-Tool bearbeitet das MSCX (Format aus von MuseScore 4.7.8 selbst geschriebenen Referenzdateien, per MusicXML-Import von Wedges/Endings gewonnen) und schreibt eine Kopie. Relative `location`-Eintraege (Takte + Bruchteile), Enden am Taktende werden wie bei MuseScore auf den Beginn des Folgetakts gelegt, optional `repeat_end`. Pruefung: Ergebnis wird von MuseScore neu geoeffnet und gezaehlt, Test exportiert nach MusicXML und prueft die Positionen (Hairpin Beat 2 bis 4, ueber Takte, Volta 1 mit Wiederholung, Volta 2 offen). `tests/test_spanners.py` OK unter Windows 4.7.8 sowie Linux 4.7.8 und 4.6.5. **Ungeprueft:** Anzeige im Notenbild (nur Rundlauf/MusicXML), Mehrstimmen/Triolen-Takte (werden abgelehnt), mehrere Staves mit Voltas (nur Staff 1). Tools: 58 (60 mit Skript-Toolset); 91 von 105 umgesetzt.
+
 ## 2026-12-10 - MuseScore 4.6.5 (Linux/WSL, Datei-Backend)
 
 - AppImage 4.6.5 (Build 653f38d) in WSL2: `unittest tests.test_integration tests.test_editing tests.test_drums tests.test_templates tests.test_structure tests.test_transform tests.test_plugin_install` -> 42 Tests OK (2 uebersprungen). Unterschied zu 4.7.x: `--score-elements` liefert Akkorde ohne Tonhoehen, `list_elements` kann sie dort nicht expandieren; zwei Tests entsprechend versionstolerant gemacht. **Ungeprueft:** Live-Plugin unter 4.6.5 (nur frueher unter Windows genutzt, nicht neu).

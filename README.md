@@ -94,15 +94,15 @@ This is an unofficial, community project. It is not affiliated with, endorsed by
 
 Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, MuseScore 4.7.8, Windows 11). Details per entry there.
 
-**Progress: 89 of 105 functions implemented, 11 partly, 5 not possible or deliberately not done** (57 tools, 59 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
+**Progress: 91 of 105 functions implemented, 9 partly, 5 not possible or deliberately not done** (58 tools, 60 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
 
 | Area | Implemented | Not possible (plugin API) | Open / unverified |
 |---|---|---|---|
 | Read and analyse | score info, elements, parts, structure, statistics, harmony/lyrics, style, selection | - | - |
 | Notes and rhythm | notes, chords, rests, tuplets, voices, pitch/duration changes, delete, spelling, articulations, tremolo, arpeggio, fermata, note heads, ties, slurs, grace notes, copy, transform (retrograde, invert, augment, diminish), merge/split voices | glissando, ghost-note parentheses | ghost notes (cross note head only), copy skips tempo marks, articulations and formatting |
-| Measures and form | append/insert measures, time/key signature, repeats, rehearsal marks, segno/coda/D.C./D.S., breaks, stretch, pickup, multi-measure rests, sections, frames | delete measures, voltas, double/final barlines | tempo of existing files only live |
+| Measures and form | append/insert measures, time/key signature, repeats, rehearsal marks, segno/coda/D.C./D.S., breaks, stretch, pickup, multi-measure rests, sections, frames, voltas (file tool `add_spanners`) | delete measures, double/final barlines | tempo of existing files only live |
 | Instruments and parts | add instrument, clef, hide staff, volume/pan, concert pitch and written spelling, export parts | remove instrument, staff lines/tab, mute/solo, order and brackets, rename parts | - |
-| Text and markings | chord symbols, lyrics, staff/system text, dynamics, fingering, bowing, metadata, remove annotations | hairpins, guitar fret diagrams | - |
+| Text and markings | chord symbols, lyrics, staff/system text, dynamics, hairpins (file tool `add_spanners`), fingering, bowing, metadata, remove annotations | guitar fret diagrams | - |
 | Layout and style | read/write style (page, margins, fonts, spacing) | - | - |
 | Files and export | PDF, PNG, SVG, MusicXML, MIDI, audio export, import, batch, transpose, new score from MuseScore templates, drum charts, undo/redo | write MSCZ without MuseScore (deliberately not done) | Guitar Pro import |
 | Other | opt-in script execution, development hot reload | playback (deliberately not done) | enabling the plugin in MuseScore is manual (`install_live_plugin` copies the file); macOS (file backend and live plugin); the file backend was also run with MuseScore 4.6.5 on Linux (42 tests, 4.6 lists chord notes without pitches) and MuseScore 4.6.5 untested |
@@ -133,7 +133,7 @@ The same scene each time: an AI assistant writes into the open score through the
 
 ## Known limits
 
-Developed and checked against MuseScore 4.7.8. Not possible through the plugin API (4.7.8): glissandi, voltas, hairpins, deleting measures, instrument order/brackets, guitar fret-diagram dots, staff line count, renaming parts; see [docs/LIMITS.md](docs/LIMITS.md) (German). Ties, slurs, grace notes and frames work from 4.7.8 on (not in 4.6.5).
+Developed and checked against MuseScore 4.7.8. Voltas and hairpins cannot be created through the plugin API, but the file tool `add_spanners` writes them into a copy of the score. Not possible through the plugin API (4.7.8): glissandi, deleting measures, instrument order/brackets, guitar fret-diagram dots, staff line count, renaming parts; see [docs/LIMITS.md](docs/LIMITS.md) (German). Ties, slurs, grace notes and frames work from 4.7.8 on (not in 4.6.5).
 
 ## Star history
 

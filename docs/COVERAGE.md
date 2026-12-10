@@ -67,7 +67,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | D02 | Taktart setzen | L | G S T | P2/P3 | ok (live, 4.6.5, GUI) (`live_set_time_signature`) |
 | D03 | Tonart setzen | L | T | P3 | ok (live, 4.6.5, GUI) (`live_set_key_signature`) |
 | D04 | Tempo setzen/aendern | F+L | G T S | P2/P3 | ok (live: `live_add_markings`; Datei: `create_score` `tempo_bpm` und `changes` mit Tempo-, Taktart- und Tonartwechseln, Rundlauf geprueft; bestehende Dateien aendern nur live) |
-| D05 | Wiederholungen, Voltas | L | G | P3 | teilweise (Wiederholungszeichen ok, Voltas nicht moeglich) |
+| D05 | Wiederholungen, Voltas | L | G | P3 | ok (Wiederholungszeichen live; Voltas als Datei-Tool `add_spanners`, geprueft 4.7.8 und 4.6.5) |
 | D06 | Probenziffern, Marken (Segno/Coda), Dal Segno | L | G T | P3 | ok (live, 4.7.8, GUI) (Probenziffern `live_add_markings`; Segno/Coda/Fine/D.C./D.S. `live_add_navigation`) |
 | D07 | Zeilen-/Seitenumbruch, Systeme je Seite | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_layout`) |
 | D08 | Taktnummern, Auftakt | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_measure`) |
@@ -93,7 +93,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
 | F01 | Akkordsymbole setzen/verschieben | L | G T | P3 | ok (live, 4.7.8, GUI) (`live_set_chord_symbols`, `live_move_annotation`, `live_remove_annotations`) |
-| F02 | Dynamik, Crescendo/Decrescendo | L | T | P3 | teilweise (Dynamik ok; Hairpins nicht moeglich in 4.7.8, LIMITS.md) |
+| F02 | Dynamik, Crescendo/Decrescendo | L | T | P3 | ok (Dynamik live; Hairpins als Datei-Tool `add_spanners`, geprueft 4.7.8 und 4.6.5) |
 | F03 | Liedtext (mehrere Strophen) | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_lyrics`) |
 | F04 | Staff-/System-Text, Spieltechnik, Expression | L | G | P3 | ok (live, 4.6.5, GUI) (`live_add_markings`) |
 | F05 | Gitarrengriffbilder (Fretboard Diagrams) | L | - | P3 | nicht moeglich in 4.6.5 (LIMITS.md) |
