@@ -219,3 +219,8 @@ Neue Tools, geprueft mit MuseScore 4.7.8 (Windows, Temp-Kopie) bzw. Unit-Tests; 
 | Tempozeichen in Datei | `set_tempo` | ok (Unit-Test, Bild); Mehrstimmen ungeprueft |
 | Nur gewaehlte Parts behalten | `keep_parts` | ok (Unit-Test, Bild) |
 | Mute-Schalter | - | nicht moeglich (`Channel.mute` nicht setzbar) |
+| Balken ueber Pausen | `live_beam_over_rests` | ok (4.7.8, Notenbild) |
+| Instrumentenliste | `list_instruments` | ok (Windows); Linux-AppImage ohne Datei, `MUSESCORE_INSTRUMENTS` |
+| Akkordanalyse | `analyze_harmony` | ok (Unit-Test), Schablonenvergleich, keine Funktionsanalyse |
+| Einzelne Instrumente als Notenblatt | `export_instruments`, `keep_parts` (staves) | ok (Unit-Test, Notenbild); Voltas/Triolen ungeprueft |
+| Part-Partitur (MuseScore-Auszuege) | - | nicht moeglich per Plugin-API (Probe 4.7.8) |
