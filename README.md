@@ -95,14 +95,14 @@ This is an unofficial, community project. It is not affiliated with, endorsed by
 
 Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, MuseScore 4.7.8, Windows 11). Details per entry there.
 
-**Progress: 95 of 105 functions implemented, 5 partly, 5 not possible or deliberately not done** (61 tools, 63 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
+**Progress: 95 of 105 functions implemented, 5 partly, 5 not possible or deliberately not done** (68 tools, 70 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
 
 | Area | Implemented | Not possible (plugin API) | Open / unverified |
 |---|---|---|---|
 | Read and analyse | score info, elements, parts, structure, statistics, harmony/lyrics, style, selection | - | - |
 | Notes and rhythm | notes, chords, rests, tuplets, voices, pitch/duration changes, delete, spelling, articulations, tremolo, arpeggio, fermata, note heads, ties, slurs, grace notes, copy, transform (retrograde, invert, augment, diminish), merge/split voices, glissando and ghost-note parentheses (file tools `add_spanners`, `add_ghost_notes`) | - | copy skips tempo marks, articulations and formatting |
 | Measures and form | append/insert measures, time/key signature, repeats, rehearsal marks, segno/coda/D.C./D.S., breaks, stretch, pickup, multi-measure rests, sections, frames, voltas (file tool `add_spanners`), delete measures and barlines (file tools `delete_measures`, `set_barlines`) | - | tempo of existing files only live |
-| Instruments and parts | add instrument, clef, hide staff, volume/pan, concert pitch and written spelling, export parts | remove instrument, staff lines/tab, mute/solo, order and brackets, rename parts | - |
+| Instruments and parts | add, remove, rename and reorder instruments (live, MuseScore 4.7), clef, hide staff, volume/pan, concert pitch and written spelling, export parts | staff lines/tab, mute/solo, brackets | order/rename/remove verified on 4.7.8 only |
 | Text and markings | chord symbols, lyrics, staff/system text, dynamics, hairpins (file tool `add_spanners`), fingering, bowing, metadata, remove annotations | guitar fret diagrams | - |
 | Layout and style | read/write style (page, margins, fonts, spacing) | - | - |
 | Files and export | PDF, PNG, SVG, MusicXML, MIDI, audio export, import, batch, transpose, new score from MuseScore templates, drum charts, undo/redo | write MSCZ without MuseScore (deliberately not done) | Guitar Pro import |
@@ -142,7 +142,7 @@ The same scene each time: an AI assistant writes into the open score through the
 
 ## Known limits
 
-Developed and checked against MuseScore 4.7.8. Voltas, hairpins, glissandi, ghost-note parentheses, barlines and deleting measures cannot be done through the plugin API, but the file tools `add_spanners`, `add_ghost_notes`, `set_barlines` and `delete_measures` write them into a copy of the score. Not possible through the plugin API (4.7.8): instrument order/brackets, guitar fret-diagram dots, staff line count, renaming parts; see [docs/LIMITS.md](docs/LIMITS.md) (German). Ties, slurs, grace notes and frames work from 4.7.8 on (not in 4.6.5).
+Developed and checked against MuseScore 4.7.8. Glissandi cannot be created through the plugin API; the file tools `add_spanners`, `add_ghost_notes`, `set_barlines` and `delete_measures` write them (and voltas, hairpins, ghost-note parentheses, barlines, deleting measures) into a copy of the score without MuseScore running. With MuseScore 4.7.8 the live tools `live_add_spanners`, `live_set_barlines`, `live_set_ghost_notes`, `live_delete_measures` (needs MuseScore's window to be active) and `live_remove_instrument`/`live_rename_instrument`/`live_move_instrument` do the same on the open score. Not possible through the plugin API (4.7.8): brackets, guitar fret-diagram dots, staff line count (unclear); see [docs/LIMITS.md](docs/LIMITS.md) (German). Ties, slurs, grace notes and frames work from 4.7.8 on (not in 4.6.5).
 
 ## Star history
 

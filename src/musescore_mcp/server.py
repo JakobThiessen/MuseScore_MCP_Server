@@ -477,6 +477,37 @@ def live_set_key_signature(
     return _guard(live.set_key_signature, measure, fifths)
 
 
+class LiveHairpin(BaseModel):
+    kind: Literal["crescendo", "diminuendo"]
+    measure: Annotated[int, Field(ge=1, le=100000)]
+    beat: Annotated[float, Field(ge=0, le=64, description="0-based beat in quarter notes.")] = 0
+    to_measure: Annotated[int | None, Field(ge=1, le=100000, description="Default: same measure.")] = None
+    to_beat: Annotated[float, Field(ge=0, le=64)]
+    staff: Annotated[int, Field(ge=1, le=64)] = 1
+    voice: Annotated[int, Field(ge=1, le=4)] = 1
+
+
+class LiveVolta(BaseModel):
+    measure: Annotated[int, Field(ge=1, le=100000)]
+    to_measure: Annotated[int | None, Field(ge=1, le=100000, description="Last measure of the ending (default: same measure).")] = None
+    endings: Annotated[list[int], Field(min_length=1, max_length=4, description="Ending numbers, e.g. [1] or [2].")] = [1]
+    text: Annotated[str | None, Field(max_length=20, description="Label (default: '1.' / '2.').")] = None
+
+
+class LiveBarline(BaseModel):
+    measure: Annotated[int, Field(ge=1, le=100000)]
+    style: Literal["normal", "double", "dashed", "final", "dotted", "reverse_final", "heavy", "double_heavy"]
+
+
+class LiveGhostNote(BaseModel):
+    measure: Annotated[int, Field(ge=1, le=100000)]
+    beat: Annotated[float, Field(ge=0, le=64)] = 0
+    note: Annotated[int, Field(ge=1, le=32, description="Note of the chord, 1 = lowest in file order.")] = 1
+    ghost: bool = True
+    staff: Annotated[int, Field(ge=1, le=64)] = 1
+    voice: Annotated[int, Field(ge=1, le=4)] = 1
+
+
 class Marking(BaseModel):
     model_config = ConfigDict(extra="forbid")
     kind: Literal["tempo", "dynamic", "staff_text", "rehearsal_mark", "system_text"]
@@ -816,6 +847,61 @@ def live_set_repeats(
 def live_add_instrument(instrument_id: Annotated[str, Field(description="MuseScore instrument id, e.g. piano, violin, flute, voice, bass-guitar; an unknown id returns an error.")]) -> dict[str, Any]:
     """Add an instrument (a new part with its staves) at the end of the open score (live). One undo step. Returns the part list."""
     return _guard(live.add_instrument, instrument_id)
+
+
+@mcp.tool()
+def live_delete_measures(
+    measure_from: Annotated[int, Field(ge=1, le=100000)],
+    measure_to: Annotated[int, Field(ge=1, le=100000)],
+) -> dict[str, Any]:
+    """Remove whole measures (all staves) from the open score (live; later measures move up). One undo step. MuseScore only runs this while its own window is the active window: otherwise the call fails with an error and nothing changes. Keeps at least one measure."""
+    return _guard(live.delete_measures, measure_from, measure_to)
+
+
+@mcp.tool()
+def live_add_spanners(
+    hairpins: Annotated[list[LiveHairpin], Field(max_length=32)] = [],
+    voltas: Annotated[list[LiveVolta], Field(max_length=32)] = [],
+) -> dict[str, Any]:
+    """Add hairpins (crescendo/diminuendo, beat-precise, may cross measures) and voltas (1st/2nd endings over whole measures, staff 1) to the open score (live). One undo step. The file tool add_spanners does the same on a copy without MuseScore running."""
+    return _guard(live.add_spanners, [h.model_dump(exclude_none=True) for h in hairpins], [v.model_dump(exclude_none=True) for v in voltas])
+
+
+@mcp.tool()
+def live_set_barlines(items: Annotated[list[LiveBarline], Field(min_length=1, max_length=64)]) -> dict[str, Any]:
+    """Set the barline at the end of measures (all staves) in the open score (live): normal, double, dashed, final, dotted, reverse_final, heavy, double_heavy. One undo step."""
+    return _guard(live.set_barlines, [i.model_dump(exclude_none=True) for i in items])
+
+
+@mcp.tool()
+def live_set_ghost_notes(items: Annotated[list[LiveGhostNote], Field(min_length=1, max_length=64)]) -> dict[str, Any]:
+    """Put notes in parentheses (ghost notes) or take them out again (live). A note must start at the given beat. One undo step."""
+    return _guard(live.set_ghost_notes, [i.model_dump(exclude_none=True) for i in items])
+
+
+@mcp.tool()
+def live_remove_instrument(part: Annotated[int, Field(ge=1, le=64, description="1-based part number from live_info.")]) -> dict[str, Any]:
+    """Remove an instrument (part with its staves) from the open score (live). One undo step. The last remaining instrument cannot be removed."""
+    return _guard(live.edit_part, "remove", part)
+
+
+@mcp.tool()
+def live_rename_instrument(
+    part: Annotated[int, Field(ge=1, le=64)],
+    name: Annotated[str | None, Field(max_length=120, description="New long instrument name.")] = None,
+    abbreviation: Annotated[str | None, Field(max_length=60, description="New short name.")] = None,
+) -> dict[str, Any]:
+    """Rename an instrument (long and/or short name) in the open score (live). One undo step."""
+    return _guard(live.edit_part, "rename", part, name, abbreviation)
+
+
+@mcp.tool()
+def live_move_instrument(
+    part: Annotated[int, Field(ge=1, le=64)],
+    to_part: Annotated[int, Field(ge=1, le=64, description="Part number whose position the instrument takes.")],
+) -> dict[str, Any]:
+    """Move an instrument to another position in the score order (live). One undo step."""
+    return _guard(live.edit_part, "move", part, None, None, to_part)
 
 
 @mcp.tool()

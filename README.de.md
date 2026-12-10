@@ -95,14 +95,14 @@ Inoffizielles Community-Projekt, nicht mit MuseScore oder Muse Group verbunden o
 
 Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, MuseScore 4.7.8, Windows 11). Einzelheiten je Eintrag dort.
 
-**Stand: 95 von 105 Funktionen umgesetzt, 5 teilweise, 5 nicht moeglich oder bewusst nicht** (61 Tools, 63 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
+**Stand: 95 von 105 Funktionen umgesetzt, 5 teilweise, 5 nicht moeglich oder bewusst nicht** (68 Tools, 70 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
 
 | Bereich | Umgesetzt | Nicht moeglich (Plugin-API) | Offen / ungeprueft |
 |---|---|---|---|
 | Lesen und Auswerten | Score-Info, Elemente, Parts, Struktur, Statistik, Harmonien/Liedtext, Stil, Auswahl | - | - |
 | Noten und Rhythmus | Noten, Akkorde, Pausen, Triolen, Stimmen, Tonhoehe/Dauer aendern, Loeschen, Schreibweise, Artikulationen, Tremolo, Arpeggio, Fermate, Notenkoepfe, Halte-/Bindebogen, Vorschlagsnoten, Kopieren, Transformation (Krebs, Umkehrung, Augmentation, Diminution), Stimmen zusammenfuehren/trennen, Glissando und Klammern um Noten (Datei-Tools `add_spanners`, `add_ghost_notes`) | - | Kopieren ohne Tempo, Artikulationen, Formatierung |
 | Takte und Form | Takte anhaengen/einfuegen, Taktart, Tonart, Wiederholungen, Probenziffern, Segno/Coda/D.C./D.S., Umbrueche, Stretch, Auftakt, Mehrtaktpausen, Sektionen, Rahmen, Voltas (Datei-Tool `add_spanners`), Takte loeschen und Taktstriche (Datei-Tools `delete_measures`, `set_barlines`) | - | Tempo bestehender Dateien nur live |
-| Instrumente und Parts | Instrument hinzufuegen, Schluessel, Staff ausblenden, Lautstaerke/Pan, Konzertton und notierte Schreibweise, Parts exportieren | Instrument entfernen, Stafflinien/Tab, Mute/Solo, Reihenfolge und Klammern, Parts umbenennen | - |
+| Instrumente und Parts | Instrument hinzufuegen, entfernen, umbenennen und umordnen (live, MuseScore 4.7), Schluessel, Staff ausblenden, Lautstaerke/Pan, Konzertton und notierte Schreibweise, Parts exportieren | Stafflinien/Tab, Mute/Solo, Klammern | Reihenfolge/Umbenennen/Entfernen nur auf 4.7.8 geprueft |
 | Text und Zeichen | Akkordsymbole, Liedtext, Staff-/Systemtext, Dynamik, Hairpins (Datei-Tool `add_spanners`), Fingersatz, Bogenstriche, Metadaten, Anmerkungen entfernen | Gitarrengriffbilder | - |
 | Layout und Stil | Stil lesen/schreiben (Seite, Raender, Schriften, Abstaende) | - | - |
 | Dateien und Export | PDF, PNG, SVG, MusicXML, MIDI, Audio, Import, Stapel, Transponieren, neue Partitur aus MuseScore-Vorlagen, Schlagzeug-Charts, Undo/Redo | MSCZ ohne MuseScore schreiben (bewusst nicht) | Guitar-Pro-Import |
@@ -142,7 +142,7 @@ Jeweils dieselbe Szene: ein KI-Assistent schreibt ueber das Plugin in die offene
 
 ## Bekannte Grenzen
 
-Entwickelt und geprueft mit MuseScore 4.7.8. Voltas, Hairpins, Glissandi, Klammern um Noten, Taktstriche und Takte loeschen gehen ueber die Plugin-API nicht, die Datei-Tools `add_spanners`, `add_ghost_notes`, `set_barlines` und `delete_measures` schreiben sie aber in eine Kopie der Partitur. Ueber die Plugin-API (4.7.8) nicht moeglich: Instrumentenreihenfolge/Klammern, Punkte in Griffbildern, Stafflinienzahl, Part-Namen aendern; siehe [docs/LIMITS.md](docs/LIMITS.md). Halte-/Bindebogen, Vorschlagsnoten und Rahmen gehen ab 4.7.8 (nicht in 4.6.5).
+Entwickelt und geprueft mit MuseScore 4.7.8. Glissandi gehen ueber die Plugin-API nicht; die Datei-Tools `add_spanners`, `add_ghost_notes`, `set_barlines` und `delete_measures` schreiben sie (und Voltas, Hairpins, Klammern um Noten, Taktstriche, Takte loeschen) ohne laufendes MuseScore in eine Kopie der Partitur. Mit MuseScore 4.7.8 erledigen die Live-Tools `live_add_spanners`, `live_set_barlines`, `live_set_ghost_notes`, `live_delete_measures` (MuseScore-Fenster muss aktiv sein) und `live_remove_instrument`/`live_rename_instrument`/`live_move_instrument` dasselbe an der offenen Partitur. Ueber die Plugin-API (4.7.8) nicht moeglich: Klammern, Punkte in Griffbildern, Stafflinienzahl (unklar); frueher hier genannt: Instrumentenreihenfolge/Klammern, Punkte in Griffbildern, Stafflinienzahl, Part-Namen aendern; siehe [docs/LIMITS.md](docs/LIMITS.md). Halte-/Bindebogen, Vorschlagsnoten und Rahmen gehen ab 4.7.8 (nicht in 4.6.5).
 
 ## Star-Verlauf
 

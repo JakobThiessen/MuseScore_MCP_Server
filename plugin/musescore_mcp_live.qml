@@ -894,6 +894,154 @@ MuseScore {
         return { value: value === undefined ? null : value }
     }
 
+    // ---- operations the 4.7 plugin API allows once the right properties/commands are used (verified in 4.7.8) ----
+    property var barlineCodes: ({ normal: 1, double: 2, dashed: 16, final: 32, dotted: 128, reverse_final: 256, heavy: 512, double_heavy: 1024 })
+
+    function opDeleteMeasures(a) {
+        if (!curScore) throw "no score open"
+        if (a.measure_to < a.measure_from) throw "measure_to must not be smaller than measure_from"
+        var before = curScore.nmeasures, count = a.measure_to - a.measure_from + 1
+        if (a.measure_to > before) throw "measure " + a.measure_to + " does not exist"
+        if (count >= before) throw "a score must keep at least one measure"
+        var from = measureRange(a.measure_from), to = measureRange(a.measure_to)
+        var mm = curScore.style.value("createMultiMeasureRests")
+        if (mm) { curScore.startCmd(); curScore.style.setValue("createMultiMeasureRests", false); curScore.endCmd() }
+        curScore.selection.clear()
+        curScore.selection.selectRange(from.start, to.end === 2147483647 ? curScore.lastSegment.tick + 1 : to.end, 0, curScore.nstaves)
+        cmd("time-delete")   // outside startCmd; MuseScore only runs it while its main window is active
+        curScore.selection.clear()
+        if (mm) { curScore.startCmd(); curScore.style.setValue("createMultiMeasureRests", true); curScore.endCmd() }
+        var deleted = before - curScore.nmeasures
+        if (deleted !== count)
+            throw "MuseScore removed " + deleted + " of " + count + " measures (the score has " + curScore.nmeasures + "). The MuseScore window must be the active window for this command; bring it to the front and try again."
+        return { deleted: deleted, measures: curScore.nmeasures }
+    }
+
+    function tickOf(measure, beat) {
+        var r = measureRange(measure)
+        return r.start + Math.round(beat * ticksPerQuarter)
+    }
+
+    function addSpannerElement(kind, tick, ticks, staff, voice, setup) {
+        var el = newElement(kind)
+        el.spannerTick = fraction(tick, ticksPerQuarter * 4)
+        el.spannerTicks = fraction(ticks, ticksPerQuarter * 4)
+        if (setup) setup(el)
+        var c = curScore.newCursor()
+        c.staffIdx = staff - 1
+        c.voice = voice - 1
+        c.rewindToTick(tick)
+        c.add(el)
+        return el
+    }
+
+    function opSpanners(a) {
+        if (!curScore) throw "no score open"
+        var hairpins = a.hairpins || [], voltas = a.voltas || []
+        var plan = []
+        for (var i = 0; i < hairpins.length; i++) {
+            var h = hairpins[i]
+            var s = tickOf(h.measure, h.beat), e = tickOf(h.to_measure || h.measure, h.to_beat)
+            if (e <= s) throw "hairpins[" + i + "]: the end must be after the start"
+            plan.push({ kind: "hairpin", s: s, e: e, spec: h })
+        }
+        for (var j = 0; j < voltas.length; j++) {
+            var v = voltas[j]
+            var first = measureRange(v.measure), last = measureRange(v.to_measure || v.measure)
+            plan.push({ kind: "volta", s: first.start, e: last.end === 2147483647 ? curScore.lastSegment.tick : last.end, spec: v })
+        }
+        curScore.startCmd()
+        try {
+            for (var k = 0; k < plan.length; k++) {
+                var p = plan[k], sp = p.spec
+                if (p.kind === "hairpin")
+                    addSpannerElement(Element.HAIRPIN, p.s, p.e - p.s, sp.staff || 1, sp.voice || 1, function (el) { el.hairpinType = sp.kind === "diminuendo" ? 1 : 0 })
+                else
+                    addSpannerElement(Element.VOLTA, p.s, p.e - p.s, 1, 1, function (el) {
+                        var endings = sp.endings && sp.endings.length ? sp.endings : [1]
+                        el.beginText = sp.text || (endings.join(", ") + ".")
+                        try { el.endings = endings } catch (err) { }
+                    })
+            }
+        } catch (e2) { curScore.endCmd(true); throw e2 }
+        curScore.endCmd()
+        return { hairpins: hairpins.length, voltas: voltas.length }
+    }
+
+    function opBarlines(a) {
+        if (!curScore) throw "no score open"
+        curScore.startCmd()
+        try {
+            for (var i = 0; i < a.items.length; i++) {
+                var it = a.items[i], code = barlineCodes[it.style]
+                if (code === undefined) throw "items[" + i + "]: unknown style " + it.style
+                var m = measureRange(it.measure).m, seg = m.lastSegment, done = 0
+                for (var st = 0; st < curScore.nstaves; st++) {
+                    var bl = seg ? seg.elementAt(st * 4) : null
+                    if (bl && bl.type === Element.BAR_LINE) { bl.barlineType = code; done++ }
+                }
+                if (done === 0) throw "items[" + i + "]: measure " + it.measure + " has no end barline to change"
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { changed: a.items.length }
+    }
+
+    function opGhostNotes(a) {
+        if (!curScore) throw "no score open"
+        curScore.startCmd()
+        try {
+            for (var i = 0; i < a.items.length; i++) {
+                var it = a.items[i]
+                var c = curScore.newCursor()
+                c.staffIdx = (it.staff || 1) - 1
+                c.voice = (it.voice || 1) - 1
+                c.rewindToTick(tickOf(it.measure, it.beat))
+                var el = c.element
+                if (!el || el.type !== Element.CHORD || c.tick !== tickOf(it.measure, it.beat)) throw "items[" + i + "]: no note starts at measure " + it.measure + ", beat " + it.beat
+                var n = el.notes[(it.note || 1) - 1]
+                if (!n) throw "items[" + i + "]: the chord has " + el.notes.length + " note(s)"
+                n.ghost = it.ghost !== false
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { changed: a.items.length }
+    }
+
+    function partNames() {
+        var names = []
+        for (var i = 0; i < curScore.parts.length; i++) names.push(curScore.parts[i].partName + "|" + curScore.parts[i].instrumentId)
+        return names
+    }
+
+    function opPartEdit(a) {
+        if (!curScore) throw "no score open"
+        var p = curScore.parts[a.part - 1]
+        if (!p) throw "part " + a.part + " does not exist"
+        if (a.action === "remove") {
+            if (curScore.parts.length < 2) throw "a score must keep at least one instrument"
+            curScore.startCmd()
+            try { curScore.removeParts([p]) } catch (e) { curScore.endCmd(true); throw e }
+            curScore.endCmd()
+        } else if (a.action === "rename") {
+            curScore.startCmd()
+            try {
+                if (a.name !== undefined && a.name !== null) curScore.setInstrumentName(p, fraction(0, 1), a.name)
+                if (a.abbreviation !== undefined && a.abbreviation !== null) curScore.setInstrumentAbbreviature(p, fraction(0, 1), a.abbreviation)
+            } catch (e2) { curScore.endCmd(true); throw e2 }
+            curScore.endCmd()
+        } else if (a.action === "move") {
+            var target = curScore.parts[a.to_part - 1]
+            if (!target) throw "part " + a.to_part + " does not exist"
+            if (target !== p) {
+                curScore.startCmd()
+                try { curScore.moveParts([p], target, a.to_part > a.part) } catch (e3) { curScore.endCmd(true); throw e3 }
+                curScore.endCmd()
+            }
+        } else throw "unknown action " + a.action
+        return { parts: partNames() }
+    }
+
     function run(op, args) {
         if (op === "info") return opInfo()
         if (op === "read") return opRead(args)
@@ -930,6 +1078,11 @@ MuseScore {
         if (op === "timesig") return opTimeSig(args)
         if (op === "set_pitch") return opSetPitch(args)
         if (op === "selection") return opSelection()
+        if (op === "delete_measures") return opDeleteMeasures(args)
+        if (op === "spanners") return opSpanners(args)
+        if (op === "barlines") return opBarlines(args)
+        if (op === "ghost_notes") return opGhostNotes(args)
+        if (op === "part_edit") return opPartEdit(args)
         if (op === "redo") { cmd("redo"); return { redone: true } }
         if (op === "script") return runScript(args.code)
         if (op === "undo") { cmd("undo"); return { undone: true } }

@@ -2,7 +2,7 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
-**2026-12-10 Datei-Tools:** glissandi (add_spanners), set_barlines, add_ghost_notes, delete_measures (scoreedit.py), Bilder add_spanners/file_edits. Release 0.22.0 (Tag v0.22.0); Wheel im frischen venv und 4.6.5-Suite (75 OK) geprueft; Glissando Akkord/Triole/Mehrstimmen geprueft (Windows 4.7.8); GP-Import (basic-bend gp5/gp/gpx) ok, Bends nicht im MusicXML; Live-Plugin 4.6.5 (Linux/Xvfb) lesen/schreiben/Akkord/Tonart ok. Neupruefung Plugin-Grenzen: viele gehen doch (siehe LIMITS.md Korrektur 2026-12-10, Live-Tools noch nicht gebaut). Probe-Harness im Temp (probe465: daemon.py + run.sh, eigene PIDs). Offen: GP-Import, Live-Plugin macOS, PyPI/Registry, CI-Lauf dieses Commits pruefen.
+**2026-12-10 Datei-Tools:** glissandi (add_spanners), set_barlines, add_ghost_notes, delete_measures (scoreedit.py), Bilder add_spanners/file_edits. Release 0.22.0 (Tag v0.22.0); Wheel im frischen venv und 4.6.5-Suite (75 OK) geprueft; Glissando Akkord/Triole/Mehrstimmen geprueft (Windows 4.7.8); GP-Import (basic-bend gp5/gp/gpx) ok, Bends nicht im MusicXML; Live-Plugin 4.6.5 (Linux/Xvfb) lesen/schreiben/Akkord/Tonart ok. Neupruefung Plugin-Grenzen: viele gehen doch (siehe LIMITS.md Korrektur 2026-12-10, Live-Tools gebaut: 7 neue, 68 Tools, GUI-Check `tests/live_newtools_gui_check.py` 4.7.8 ok). Probe-Harness im Temp (probe465: daemon.py + run.sh, eigene PIDs). Offen: GP-Import, Live-Plugin macOS, PyPI/Registry, CI-Lauf dieses Commits pruefen.
 
 **2026-12-10 CI:** ci.yml (3 OS, echtes MuseScore) gruen, macOS-Datei-Backend geprueft, CI-Badge in READMEs. Offen: GP-Import, Live-Plugin macOS, PyPI/Registry, Release mit add_spanners (0.21.0?).
 

@@ -834,3 +834,45 @@ def rearrange_voices(measure_from: int, measure_to: int, staff: int, mode: str, 
             _write_all(n, upper[n], staff, voice, capacity[n])
             _write_all(n, lower[n], staff, other_voice, capacity[n])
     return {"mode": mode, "measures": [measure_from, measure_to]}
+
+
+BARLINE_STYLES = ("normal", "double", "dashed", "final", "dotted", "reverse_final", "heavy", "double_heavy")
+
+
+def delete_measures(measure_from: int, measure_to: int) -> dict:
+    if measure_to < measure_from:
+        raise MuseScoreError("invalid_arguments", "measure_to must not be smaller than measure_from.")
+    return BRIDGE.call("delete_measures", {"measure_from": measure_from, "measure_to": measure_to})
+
+
+def add_spanners(hairpins: list[dict], voltas: list[dict]) -> dict:
+    if not hairpins and not voltas:
+        raise MuseScoreError("invalid_arguments", "Give at least one hairpin or volta.")
+    if len(hairpins) + len(voltas) > 32:
+        raise MuseScoreError("invalid_arguments", "At most 32 spanners per call.")
+    return BRIDGE.call("spanners", {"hairpins": hairpins, "voltas": voltas})
+
+
+def set_barlines(items: list[dict]) -> dict:
+    if not 1 <= len(items) <= 64:
+        raise MuseScoreError("invalid_arguments", "items must contain 1..64 entries.")
+    for index, item in enumerate(items):
+        if item.get("style") not in BARLINE_STYLES:
+            raise MuseScoreError("invalid_arguments", f"items[{index}].style must be one of {', '.join(BARLINE_STYLES)}.")
+    return BRIDGE.call("barlines", {"items": items})
+
+
+def set_ghost_notes(items: list[dict]) -> dict:
+    if not 1 <= len(items) <= 64:
+        raise MuseScoreError("invalid_arguments", "items must contain 1..64 entries.")
+    return BRIDGE.call("ghost_notes", {"items": items})
+
+
+def edit_part(action: str, part: int, name: str | None = None, abbreviation: str | None = None, to_part: int | None = None) -> dict:
+    if action not in ("remove", "rename", "move"):
+        raise MuseScoreError("invalid_arguments", "action must be remove, rename or move.")
+    if action == "rename" and name is None and abbreviation is None:
+        raise MuseScoreError("invalid_arguments", "rename needs name and/or abbreviation.")
+    if action == "move" and to_part is None:
+        raise MuseScoreError("invalid_arguments", "move needs to_part.")
+    return BRIDGE.call("part_edit", {"action": action, "part": part, "name": name, "abbreviation": abbreviation, "to_part": to_part})

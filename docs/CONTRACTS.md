@@ -85,6 +85,13 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `live_set_repeats` | Wiederholungszeichen an einem Takt (Start, Ende, Anzahl 2..99); Voltas nicht moeglich (Plugin-API 4.6.5 legt Spanner nicht zuverlaessig an) |
 | `live_add_instrument` | Instrument (Stimme mit Staves) am Ende hinzufuegen, ID wie `violin`; unbekannte ID wird abgelehnt und zurueckgenommen |
 | `live_delete_range` | Noten eines Taktbereichs loeschen (werden zu Pausen, Takte bleiben) |
+| `live_delete_measures` | Takte (alle Staves) aus der offenen Partitur entfernen; `cmd('time-delete')`, wirkt nur bei aktivem MuseScore-Fenster, sonst Fehler (Taktzahl wird geprueft); mind. 1 Takt bleibt |
+| `live_add_spanners` | Hairpins (crescendo/diminuendo, beat-genau) und Voltas (ganze Takte, Staff 1) per `newElement` + `spannerTick/spannerTicks` + `cursor.add` |
+| `live_set_barlines` | Taktstrich am Taktende (alle Staves): normal, double, dashed, final, dotted, reverse_final, heavy, double_heavy (`barlineType`) |
+| `live_set_ghost_notes` | Noten in Klammern (`note.ghost`), Note muss am Beat beginnen |
+| `live_remove_instrument` | Part entfernen (`removeParts`); letzter Part bleibt |
+| `live_rename_instrument` | Lang-/Kurzname (`setInstrumentName`/`setInstrumentAbbreviature`) |
+| `live_move_instrument` | Reihenfolge (`moveParts`) |
 | `live_add_markings` | Tempo (bpm), Dynamik, Staff-/Systemtext, Probenziffer an Beats eines Takts; Beats ohne Note/Pause lehnen den ganzen Aufruf ab |
 | `live_set_metadata` | Meta-Tags (title, composer, lyricist, copyright, ...) setzen und zurueckgeben |
 | `live_set_time_signature` | Taktart ab einem Takt einfuegen |

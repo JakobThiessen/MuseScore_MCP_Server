@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Sieben neue Live-Tools (68 Tools, 70 mit Skript-Toolset)
+
+- Neu: `live_delete_measures`, `live_add_spanners` (Hairpins, Voltas), `live_set_barlines`, `live_set_ghost_notes`, `live_remove_instrument`, `live_rename_instrument`, `live_move_instrument` (Plugin-Ops `delete_measures`, `spanners`, `barlines`, `ghost_notes`, `part_edit`). Geprueft mit MuseScore 4.7.8 (Windows, eigene Instanz, Temp-Kopie) ueber `tests/live_newtools_gui_check.py`: alle Aufrufe OK, Fehlerfaelle (Takt 50, Part 9) als Fehler; Ergebnis nach Speichern per MusicXML-/MSCX-Pruefung und PNG: Taktstriche double/dashed/end/dotted/heavy, Voltas 1./2., Crescendo/Diminuendo (Subtype 0/1), Ghost-Notes mit Klammern, Instrumente umbenannt (Geige), umgeordnet, entfernt, Takte 10 -> 6. `live_delete_measures` braucht das aktive MuseScore-Fenster (sonst Fehler, nichts geaendert). Ungeprueft: 4.6.5 (API-Methoden fehlen dort vermutlich), Linux/macOS, Hairpin in Mehrstimmen, andere Barline-Typen (reverse_final, double_heavy) einzeln, Hairpin ueber Taktgrenzen. Tests: `tests/test_script.py` Zaehlung 68/70, `tests/mcp_smoke.py` erweitert.
+
 ## 2026-12-10 - Konkurrenzvergleich und Neupruefung der Plugin-Grenzen
 
 - Konkurrenz aus dem Quellcode: ghchen99/mcp-musescore 73 Tools (hat `delete_measures`, `add_volta`, Ghost-Note-Liste/Entfernen, Dateimodul `src/mscz`), mcp-score ca. 23 (mit `set_live_barline`), strongbeen04 20, JordanSucher 5 aktiv. Meine Vergleichsaussage "Voltas/Takte loeschen nur bei mir" war falsch. Neupruefung mit eigener MuseScore-Instanz (4.7.8, Windows, Temp-Kopie): Takte loeschen, Hairpin, Volta, Doppelstrich (`barlineType`), Ghost Note (`note.ghost`), Instrument entfernen (`removeParts`), Instrument umbenennen (`setInstrumentName`), Reihenfolge (`moveParts`) gehen live; Glissando nicht. Details in `docs/LIMITS.md`. Live-Tools dazu noch nicht gebaut. Ungeprueft: 4.6.5, Linux/macOS, Staff-Linien.

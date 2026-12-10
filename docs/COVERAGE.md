@@ -80,12 +80,12 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
-| E01 | Instrument hinzufuegen/entfernen | L | G | P3 | teilweise (`live_add_instrument`, Entfernen nicht moeglich) |
+| E01 | Instrument hinzufuegen/entfernen | L | G | P3 | ok (`live_add_instrument`, `live_remove_instrument`, `live_rename_instrument`; 4.7.8 geprueft) |
 | E02 | Staff-Eigenschaften (Schluessel, Linien, Tab, Schlagzeug) | L | - | P3 | teilweise (Schluessel ok; Linien/Tab nicht moeglich) |
 | E03 | Stimme stumm/Solo, Instrumentenklang | L | G | P3 | teilweise (`live_set_part` volume/pan; Mute/Solo nicht moeglich) |
 | E04 | Parts (Einzelstimmen) erzeugen/exportieren | F | S G | P2 | ok (`--score-parts`) |
 | E05 | Transponierende Instrumente (Klingend/Notiert) | F+L | G | P2 | Live: Stil `concertPitch` (`live_set_style`), `live_info.concert_pitch`, `live_read.written_spelling`; Datei: `score_structure.transposition`. live und im Bild geprueft (Klarinette in B: klingend C D E F#, geschrieben D E F# G#) |
-| E06 | Instrumentenreihenfolge, Klammern | L | - | P3 | nicht moeglich (4.7.8: `newElement(BRACKET_ITEM)` liefert null, keine Reihenfolge-API), siehe LIMITS.md |
+| E06 | Instrumentenreihenfolge, Klammern | L | - | P3 | teilweise (Reihenfolge: `live_move_instrument`, 4.7.8 geprueft; Klammern nicht moeglich: `newElement(BRACKET_ITEM)` liefert null), siehe LIMITS.md |
 | E07 | Kopf-Info: Titel, Komponist, Text, Fussnote | F+L | G S | P2/P3 | ok live (`live_set_metadata`) |
 
 ## F. Text und Beschriftung
