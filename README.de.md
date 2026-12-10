@@ -134,3 +134,13 @@ Jeweils dieselbe Szene: ein KI-Assistent schreibt ueber das Plugin in die offene
 ## Bekannte Grenzen
 
 Entwickelt und geprueft mit MuseScore 4.7.8. Ueber die Plugin-API (4.7.8) nicht moeglich: Glissando, Voltas, Hairpins, Takte loeschen, Instrumentenreihenfolge/Klammern, Punkte in Griffbildern, Stafflinienzahl, Part-Namen aendern; siehe [docs/LIMITS.md](docs/LIMITS.md). Halte-/Bindebogen, Vorschlagsnoten und Rahmen gehen ab 4.7.8 (nicht in 4.6.5).
+
+## Star-Verlauf
+
+<a href="https://star-history.com/#JakobThiessen/MuseScore_MCP_Server&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=JakobThiessen/MuseScore_MCP_Server&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=JakobThiessen/MuseScore_MCP_Server&type=Date" />
+    <img alt="Star-Verlaufsdiagramm" src="https://api.star-history.com/svg?repos=JakobThiessen/MuseScore_MCP_Server&type=Date" />
+  </picture>
+</a>

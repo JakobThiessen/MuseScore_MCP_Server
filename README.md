@@ -134,3 +134,13 @@ The same scene each time: an AI assistant writes into the open score through the
 ## Known limits
 
 Developed and checked against MuseScore 4.7.8. Not possible through the plugin API (4.7.8): glissandi, voltas, hairpins, deleting measures, instrument order/brackets, guitar fret-diagram dots, staff line count, renaming parts; see [docs/LIMITS.md](docs/LIMITS.md) (German). Ties, slurs, grace notes and frames work from 4.7.8 on (not in 4.6.5).
+
+## Star history
+
+<a href="https://star-history.com/#JakobThiessen/MuseScore_MCP_Server&Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=JakobThiessen/MuseScore_MCP_Server&type=Date&theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=JakobThiessen/MuseScore_MCP_Server&type=Date" />
+    <img alt="Star history chart" src="https://api.star-history.com/svg?repos=JakobThiessen/MuseScore_MCP_Server&type=Date" />
+  </picture>
+</a>
