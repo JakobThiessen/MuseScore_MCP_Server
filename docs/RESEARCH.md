@@ -65,7 +65,7 @@ Vor dem Bau lohnt ein Blick in zwei dieser Projekte (Lizenz, Protokoll, Lernpunk
 4. S4: Kann der Server das Plugin selbst (nach-)starten oder braucht der Benutzer immer einen Klick? Gibt es einen automatischen Start (Extension-Autostart)?
 5. S5: Rundlauf MusicXML (Import/Export) und MSCZ-Lesen als Verlust-/Treuetest mit den Benutzerscores.
 
-6. L1 (Lizenz): MuseScore steht unter GPL. Der Python-Server laeuft als eigener Prozess (CLI/WebSocket) und ist MIT; **vor einer Veroeffentlichung die Lizenzhinweise von MuseScore zu Plugins/Extensions nachlesen**, weil das QML-Plugin im MuseScore-Prozess laeuft (**ungeprueft**).
+6. L1 (Lizenz): MuseScore steht unter GPL. Der Python-Server laeuft als eigener Prozess (CLI/WebSocket) und ist MIT; **vor einer Veroeffentlichung die Lizenzhinweise von MuseScore zu Plugins/Extensions nachlesen**, weil das QML-Plugin im MuseScore-Prozess laeuft (**ungeprueft**). *Recherche 2026-12-10:* In den gefundenen Quellen steht keine allgemeine GPL-Pflicht fuer Drittanbieter-Plugins unter MuseScore 4. Das 1.x-Handbuch (veraltet) nennt eine scheinbare GPL-Pflicht bei Nutzung der Qt-Bindings; das 3.x-Handbuch halt GPL-Einbindung durch reine QML-Plugins fuer unwahrscheinlich; die GPLv3-Umstellung betrifft laut Ankuendigung die mitgelieferten Plugins. Das Plugin dieser Repo ist eigener Code ohne uebernommenen MuseScore-Code und steht unter MIT; **keine Rechtsberatung, offiziell nicht bestaetigt** (Forumsfrage an MuseScore waere der naechste Schritt).
 
 ## Quellen
 

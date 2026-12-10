@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Volle Testsuite, Live-Plugin unter Linux, Lizenzrecherche
+
+- `python -m unittest discover -s tests -p "test_*.py"` unter Windows: 69 Tests OK (224 s). Live-Plugin unter Linux (WSL2, AppImage 4.7.8 unter Xvfb, `QT_QUICK_BACKEND=software`): Plugin im Plugin-Manager aktiviert, Tastenkuerzel Ctrl+Alt+M vergeben (Untermenue per xdotool nicht bedienbar), Bridge im WSL-venv: `read_measures` (C D E F), `write_measure`, `set_chord_symbols` (Am), `set_key_signature` -> korrekt gelesen. **Nebenbei:** WSL2 und Windows teilen `127.0.0.1`; beim ersten Versuch hat das Windows-Plugin meiner Demo-Instanz (Temp-Kopie, PID 38292, eigener Prozess) die WSL-Bridge angesprochen und Takt 2/Akkordsymbol/Tonart der Demo-Kopie veraendert; ich habe diese Demo-Instanz beendet und den Test wiederholt. Lehre: Live-Tests unter WSL nur ohne laufende Windows-Plugin-Instanz. Lizenz-Recherche (L1) siehe `docs/RESEARCH.md`: keine allgemeine GPL-Pflicht gefunden, nicht offiziell bestaetigt. macOS weiter ungeprueft.
+
 ## 2026-12-10 - Version 0.20.0
 
 - Release mit: `list_elements` Akkord-Expansion, `live_copy_measures` `with_text`, Balkungs-Fix, `install_live_plugin`, Linux-Test mit MuseScore 4.7.8. Versionsnummer 0.20.0.

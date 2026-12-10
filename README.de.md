@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/MCP-server-6E56CF?style=for-the-badge" alt="MCP server">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/JakobThiessen/MuseScore_MCP_Server?style=for-the-badge" alt="MIT license"></a>
   <a href="#umsetzungsstand"><img src="https://img.shields.io/badge/Windows-getestet-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows"></a>
-  <a href="#installation"><img src="https://img.shields.io/badge/Linux-CLI%20tested%20(WSL2)-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux"></a>
+  <a href="#installation"><img src="https://img.shields.io/badge/Linux-tested%20(WSL2)-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux"></a>
 </p>
 
 [English](README.md) | **Deutsch**
@@ -53,7 +53,7 @@ Voraussetzung: Python 3.10+ und MuseScore Studio 4.x (getestet mit 4.7.8 unter W
 2. Den Server im MCP-Client eintragen, z. B. Claude Desktop (`claude_desktop_config.json`): `{"mcpServers": {"musescore": {"command": "musescore-mcp"}}}`
 3. Optional, zum Bearbeiten der offenen Partitur: `musescore_mcp_live.qml` (im Plugin-Zip des Releases) nach `Documents\MuseScore4\Plugins\musescore_mcp_live\` kopieren, unter Plug-ins > Plug-ins verwalten aktivieren, eine Partitur oeffnen und einmal je MuseScore-Sitzung starten (Plug-ins > Kompositions-/Arrangierwerkzeuge > MuseScore MCP Live). MuseScore-Befehle wie Haltebogen brauchen das Hauptfenster im Vordergrund: nach dem Start den Reiter Partitur und eine Note anklicken.
 
-Linux: das Python-Paket und das Datei-Backend (Integrations-, Editier-, Schlagzeug- und Vorlagentests mit dem offiziellen MuseScore-4.7.8-AppImage, headless mit `QT_QPA_PLATFORM=offscreen`, `MUSESCORE_EXE` setzen) wurden in WSL2 / Ubuntu 24.04 geprueft. Das Live-Plugin ist nur unter Windows getestet.
+Linux: das Python-Paket und das Datei-Backend (Integrations-, Editier-, Schlagzeug- und Vorlagentests mit dem offiziellen MuseScore-4.7.8-AppImage, headless mit `QT_QPA_PLATFORM=offscreen`, `MUSESCORE_EXE` setzen) wurden in WSL2 / Ubuntu 24.04 geprueft. Das Live-Plugin wurde ebenfalls unter Linux geprueft (gleiches AppImage unter Xvfb: Plugin im Plugin-Manager aktiviert, per Tastenkuerzel gestartet; Lesen, Schreiben, Akkordsymbol und Tonart funktionierten). Nicht getestet: macOS.
 
 Das Live-Backend ist **Beta**: was die Plugin-API nicht kann, steht in [docs/LIMITS.md](docs/LIMITS.md).
 
@@ -105,7 +105,7 @@ Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, Mu
 | Text und Zeichen | Akkordsymbole, Liedtext, Staff-/Systemtext, Dynamik, Fingersatz, Bogenstriche, Metadaten, Anmerkungen entfernen | Hairpins, Gitarrengriffbilder | - |
 | Layout und Stil | Stil lesen/schreiben (Seite, Raender, Schriften, Abstaende) | - | - |
 | Dateien und Export | PDF, PNG, SVG, MusicXML, MIDI, Audio, Import, Stapel, Transponieren, neue Partitur aus MuseScore-Vorlagen, Schlagzeug-Charts, Undo/Redo | MSCZ ohne MuseScore schreiben (bewusst nicht) | Guitar-Pro-Import |
-| Sonstiges | Skriptausfuehrung (opt-in), Hot-Reload fuer die Entwicklung | Wiedergabe (bewusst nicht) | Aktivieren des Plugins in MuseScore manuell (`install_live_plugin` kopiert die Datei); Live-Plugin unter Linux/macOS, Datei-Backend unter macOS und MuseScore 4.6.5 ungeprueft |
+| Sonstiges | Skriptausfuehrung (opt-in), Hot-Reload fuer die Entwicklung | Wiedergabe (bewusst nicht) | Aktivieren des Plugins in MuseScore manuell (`install_live_plugin` kopiert die Datei); macOS (Datei-Backend und Live-Plugin) und MuseScore 4.6.5 ungeprueft |
 
 ## Beispiele
 

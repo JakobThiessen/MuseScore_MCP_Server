@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-10 Testsuite/Linux-Plugin/Lizenz:** 69 Tests OK; Live-Plugin unter Linux (WSL, Xvfb, Ctrl+Alt+M) geprueft; Lizenz L1 recherchiert (nicht offiziell bestaetigt). WSL und Windows teilen localhost:8765 - Live-Tests nie parallel. Offen: GP-Import, macOS, MuseScore 4.6.5, PyPI/Registry.
+
 **2026-12-10 Offene Punkte abgearbeitet (nach 0.19.1):** list_elements-Akkorde, `live_copy_measures` with_text, Balkung (none/end ueber begin) im Bild geprueft, Tool `install_live_plugin` (57 Tools, Plugin im Wheel), Linux-CLI mit AppImage 4.7.8 in WSL (27 Tests OK). Offen: GP-Import (keine Testdatei), Live-Plugin Linux/macOS, MuseScore 4.6.5, Release 0.20.0 nicht gebaut/getaggt, PyPI/Registry zurueckgestellt.
 
 **2026-12-10 list_elements-Akkorde geklaert/behoben:** Ursache war nicht MuseScore, sondern `Chord`-Eintraege mit `notes`; jetzt expandiert.
