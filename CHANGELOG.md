@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Glissando bei Akkorden und Triolen geprueft
+
+- `add_spanners` `glissandi` mit `note`/`to_note` (Akkordnoten) und Triolen-Positionen (1/3, 2/3 Schlag) auf Windows, MuseScore 4.7.8: Wiedereinlesen 4 Glissandi, MusicXML-Export zeigt slide start/stop auf E4 -> F4 (zweite Akkordnote) und der Kette C-D-E-F der Triole, Notenbild bestaetigt (auch welliges Glissando ueber den Taktstrich). Neuer Test `test_glissando_chord_and_tuplet`. Ungeprueft: Test unter Linux/4.6.5/CI, Glissando in Mehrstimmen mit Triolen in zweiter Stimme.
+
 ## 2026-12-10 - Nachpruefung 0.22.0
 
 - Frisches venv (Windows, `pip install` des 0.22.0-Wheels, `python -I`): Version 0.22.0, 61 Tools, Plugin-QML im Paket. MuseScore 4.6.5 (WSL, AppImage, offscreen): `tests.test_scoreedit`/`tests.test_spanners` OK; gesamte Suite 75 Tests OK (3 uebersprungen); Ghost-Notes-Test wird bei 4.6-Dateiformat bewusst uebersprungen (das Tool lehnt solche Dateien ab). Ungeprueft: Glissando zwischen Akkordnoten/Triolen, Live-Plugin macOS.

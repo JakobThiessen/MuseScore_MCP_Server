@@ -50,6 +50,35 @@ class FileEditTests(unittest.TestCase):
         with self.assertRaises(MuseScoreError):
             spanners.add_spanners(str(self.mscz), str(self.dir / "x.mscz"), glissandi=[{"measure": 1, "beat": 0.5, "to_beat": 2}])
 
+    def test_glissando_chord_and_tuplet(self):
+        d = self.dir
+        tm = "<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>"
+        def n(s, typ="quarter", dur=2, extra="", chord=False):
+            return f'<note>{"<chord/>" if chord else ""}<pitch><step>{s}</step><octave>4</octave></pitch><duration>{dur}</duration><type>{typ}</type>{extra}</note>'
+        attrs = '<attributes><divisions>2</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>'
+        m1 = attrs + n("C", "half", 4) + n("E", "half", 4, chord=True) + n("D", "half", 4) + n("F", "half", 4, chord=True)
+        m2 = "".join(n(s, "eighth", 1, tm) for s in "CDE") + "".join(n(s) for s in "FGA")
+        src = d / "t.musicxml"
+        src.write_text('<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>P</part-name></score-part></part-list><part id="P1">'
+                       f'<measure number="1">{m1}</measure><measure number="2">{m2}</measure></part></score-partwise>', encoding="utf8")
+        mz = d / "t.mscz"
+        scores.export_score(str(src), str(mz))
+        out = d / "tg.mscz"
+        result = spanners.add_spanners(str(mz), str(out), glissandi=[
+            {"measure": 1, "beat": 0, "to_measure": 1, "to_beat": 2, "note": 2, "to_note": 2},
+            {"measure": 2, "beat": 0, "to_measure": 2, "to_beat": 1 / 3},
+            {"measure": 2, "beat": 1 / 3, "to_measure": 2, "to_beat": 2 / 3},
+            {"measure": 2, "beat": 2 / 3, "to_measure": 2, "to_beat": 1}])
+        self.assertEqual(result["verified_in_musescore"].get("Glissando"), 4)
+        x = d / "tg.musicxml"
+        scores.export_score(str(out), str(x))
+        xml = x.read_text(encoding="utf8")
+        self.assertEqual(len(re.findall(r'<slide [^>]*type="start"', xml)), 4)
+        # chord glissando joins the second chord notes (E4 -> F4)
+        notes = re.findall(r"<note[ >].*?</note>", xml, re.S)
+        self.assertIn("<chord/>", notes[1]); self.assertIn('type="start"', notes[1])
+        self.assertIn("<step>F</step>", notes[3]); self.assertIn('type="stop"', notes[3])
+
     def test_ghost_notes(self):
         out = self.dir / "n.mscz"
         version = musescore.version() if hasattr(musescore, "version") else ""
