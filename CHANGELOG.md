@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Live-Plugin unter MuseScore 4.6.5 geprueft
+
+- CI-Lauf 48538722513 (Commit 82735d7) gruen. Live-Plugin unter Linux (WSL, Xvfb, AppImage MuseScore 4.6.5, Plugin-API 40605, Start per Ctrl+Alt+M): Bridge verbunden, `read_measures` (6 Ereignisse), `write_measure` (3 Ereignisse), `set_chord_symbols` (Am), `set_key_signature` (1 Vorzeichen ab Takt 2) und Rueckpruefung per Lesen erfolgreich. Ungeprueft: Darstellung im Bild, uebrige Live-Tools unter 4.6.5, macOS.
+
 ## 2026-12-10 - Glissando in Mehrstimmen, Guitar-Pro-Import, CI
 
 - CI-Lauf 48535766663 (Commit 46fd850) gruen auf Windows/Linux/macOS. `tests.test_scoreedit` unter MuseScore 4.6.5 (WSL) OK (5 Tests, Ghost Notes uebersprungen). Neuer Test `test_glissando_two_voices` (Stimme 1 + Stimme 2 mit Triole, Windows 4.7.8 OK). **Guitar-Pro-Import:** `basic-bend` aus den Testdaten des MuseScore-Repositorys (GPL, nur in Temp, nicht im Repo) als `.gp5`, `.gp`, `.gpx` ueber `export_score` nach `.mscz` und MusicXML importiert (MuseScore 4.7.8, Windows): Noten vorhanden (5 bzw. 9), Bendings erscheinen nicht im MusicXML-Export. Ungeprueft: Tabulatur-Darstellung, weitere GP-Dateien, Linux/macOS.
