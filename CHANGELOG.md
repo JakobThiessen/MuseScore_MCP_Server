@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Version 0.20.0
+
+- Release mit: `list_elements` Akkord-Expansion, `live_copy_measures` `with_text`, Balkungs-Fix, `install_live_plugin`, Linux-Test mit MuseScore 4.7.8. Versionsnummer 0.20.0.
+
 ## 2026-12-10 - Linux mit echtem MuseScore (Datei-Backend)
 
 - Offizielles AppImage 4.7.8 (x86_64, von github.com/musescore/MuseScore) in WSL2 / Ubuntu 24.04 entpackt (`--appimage-extract`), Systembibliothek `libasound2t64` nachinstalliert, `QT_QPA_PLATFORM=offscreen`, `MUSESCORE_EXE=.../squashfs-root/AppRun`. Frische venv aus dem GitHub-Klon: `python -m unittest tests.test_integration tests.test_editing tests.test_drums tests.test_templates tests.test_plugin_install` -> 27 Tests OK (2 uebersprungen). Dabei fand sich nebenbei eine Test-Abweichung (Chord-Namen), behoben. **Ungeprueft:** Live-Plugin unter Linux (GUI), macOS, MuseScore 4.6.5.
