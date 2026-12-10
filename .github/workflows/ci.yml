@@ -36,7 +36,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq libasound2t64 libnss3 libxkbcommon0 libgl1 libopengl0 libjack-jackd2-0 libpulse0 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0
+          sudo apt-get install -y -qq libasound2t64 libnss3 libxkbcommon0 libgl1 libegl1 libopengl0 libjack-jackd2-0 libpulse0 libxcb-cursor0 libxkbcommon-x11-0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-render-util0 libxcb-shape0
           gh release download "$MUSESCORE_TAG" -R musescore/MuseScore -p '*x86_64.AppImage' -O ms.AppImage
           chmod +x ms.AppImage
           ./ms.AppImage --appimage-extract > /dev/null
