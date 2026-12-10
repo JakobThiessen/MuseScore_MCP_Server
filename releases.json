@@ -1,0 +1,38 @@
+{
+  "2026-12-10": [
+    {
+      "assets": [
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_live_plugin-0.19.0.zip"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.19.0-py3-none-any.whl"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.19.0.tar.gz"
+        }
+      ],
+      "tag": "v0.19.0"
+    },
+    {
+      "assets": [
+        {
+          "downloads": 0,
+          "name": "musescore_mcp_live_plugin-0.18.0.zip"
+        },
+        {
+          "downloads": 2,
+          "name": "musescore_mcp_server-0.18.0-py3-none-any.whl"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.18.0.tar.gz"
+        }
+      ],
+      "tag": "v0.18.0"
+    }
+  ]
+}
