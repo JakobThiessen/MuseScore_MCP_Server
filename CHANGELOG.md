@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Linux mit echtem MuseScore (Datei-Backend)
+
+- Offizielles AppImage 4.7.8 (x86_64, von github.com/musescore/MuseScore) in WSL2 / Ubuntu 24.04 entpackt (`--appimage-extract`), Systembibliothek `libasound2t64` nachinstalliert, `QT_QPA_PLATFORM=offscreen`, `MUSESCORE_EXE=.../squashfs-root/AppRun`. Frische venv aus dem GitHub-Klon: `python -m unittest tests.test_integration tests.test_editing tests.test_drums tests.test_templates tests.test_plugin_install` -> 27 Tests OK (2 uebersprungen). Dabei fand sich nebenbei eine Test-Abweichung (Chord-Namen), behoben. **Ungeprueft:** Live-Plugin unter Linux (GUI), macOS, MuseScore 4.6.5.
+
+
 ## 2026-12-10 - Tool `install_live_plugin` (A03)
 
 - Neues Tool: ohne Argument nur Status (installiert? aktuell per SHA-256?), mit `install=true` Plugin nach `Documents\MuseScore4\Plugins\musescore_mcp_live\` kopieren/aktualisieren (Ueberschreiben per Umgebungsvariable `MUSESCORE_MCP_PLUGIN_DIR` fuer Tests). Das Plugin ist jetzt im Wheel enthalten (`musescore_mcp/plugin/`, hatch force-include; Wheel-Inhalt geprueft). Aktivieren/Starten bleibt manuell (MuseScore-Grenze). Tests `tests/test_plugin_install.py`; Tool-Zahl 57 (59 mit Skript-Toolset); Smoke-Test ok. Zaehlung C11/A03: 89 von 105 umgesetzt, 11 teilweise.

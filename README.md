@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/MCP-server-6E56CF?style=for-the-badge" alt="MCP server">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/JakobThiessen/MuseScore_MCP_Server?style=for-the-badge" alt="MIT license"></a>
   <a href="#implementation-status"><img src="https://img.shields.io/badge/Windows-tested-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows"></a>
-  <a href="#install"><img src="https://img.shields.io/badge/Linux-package%20tested%20(WSL2)-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Linux-CLI%20tested%20(WSL2)-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux"></a>
 </p>
 
 **English** | [Deutsch](README.de.md)
@@ -53,7 +53,7 @@ Needs Python 3.10+ and MuseScore Studio 4.x (tested with 4.7.8 on Windows 11; se
 2. Register the server with your MCP client, e.g. Claude Desktop (`claude_desktop_config.json`): `{"mcpServers": {"musescore": {"command": "musescore-mcp"}}}`
 3. Optional, for editing the open score: copy `musescore_mcp_live.qml` (in the release's plugin zip) to `Documents\MuseScore4\Plugins\musescore_mcp_live\`, enable it under Plug-ins > Manage plug-ins, open a score and start it once per MuseScore session (Plug-ins > Composing/arranging tools > MuseScore MCP Live). MuseScore commands such as ties need the main window in front: click the Score tab and a note after starting the plugin.
 
-Linux: the Python package (install, tool list over stdio, unit tests) was checked in WSL2 / Ubuntu 24.04 without MuseScore; MuseScore functions themselves are only tested on Windows.
+Linux: the Python package and the file backend (integration, editing, drum and template tests with the official MuseScore 4.7.8 AppImage, headless with `QT_QPA_PLATFORM=offscreen`, set `MUSESCORE_EXE`) were checked in WSL2 / Ubuntu 24.04. The live plugin was tested only on Windows.
 
 The live backend is **beta**: see [docs/LIMITS.md](docs/LIMITS.md) (German) for what the plugin API cannot do.
 
@@ -105,7 +105,7 @@ Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, 
 | Text and markings | chord symbols, lyrics, staff/system text, dynamics, fingering, bowing, metadata, remove annotations | hairpins, guitar fret diagrams | - |
 | Layout and style | read/write style (page, margins, fonts, spacing) | - | - |
 | Files and export | PDF, PNG, SVG, MusicXML, MIDI, audio export, import, batch, transpose, new score from MuseScore templates, drum charts, undo/redo | write MSCZ without MuseScore (deliberately not done) | Guitar Pro import |
-| Other | opt-in script execution, development hot reload | playback (deliberately not done) | installing the plugin is manual; Linux/macOS and MuseScore 4.6.5 untested |
+| Other | opt-in script execution, development hot reload | playback (deliberately not done) | enabling the plugin in MuseScore is manual (`install_live_plugin` copies the file); live plugin on Linux/macOS, file backend on macOS and MuseScore 4.6.5 untested |
 
 ## Examples
 
