@@ -95,13 +95,13 @@ Inoffizielles Community-Projekt, nicht mit MuseScore oder Muse Group verbunden o
 
 Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, MuseScore 4.7.8, Windows 11). Einzelheiten je Eintrag dort.
 
-**Stand: 91 von 105 Funktionen umgesetzt, 9 teilweise, 5 nicht moeglich oder bewusst nicht** (58 Tools, 60 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
+**Stand: 95 von 105 Funktionen umgesetzt, 5 teilweise, 5 nicht moeglich oder bewusst nicht** (61 Tools, 63 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
 
 | Bereich | Umgesetzt | Nicht moeglich (Plugin-API) | Offen / ungeprueft |
 |---|---|---|---|
 | Lesen und Auswerten | Score-Info, Elemente, Parts, Struktur, Statistik, Harmonien/Liedtext, Stil, Auswahl | - | - |
-| Noten und Rhythmus | Noten, Akkorde, Pausen, Triolen, Stimmen, Tonhoehe/Dauer aendern, Loeschen, Schreibweise, Artikulationen, Tremolo, Arpeggio, Fermate, Notenkoepfe, Halte-/Bindebogen, Vorschlagsnoten, Kopieren, Transformation (Krebs, Umkehrung, Augmentation, Diminution), Stimmen zusammenfuehren/trennen | Glissando, Klammern um Noten (Ghost Notes) | Ghost Notes (nur Kreuz-Notenkopf), Kopieren ohne Tempo, Artikulationen, Formatierung |
-| Takte und Form | Takte anhaengen/einfuegen, Taktart, Tonart, Wiederholungen, Probenziffern, Segno/Coda/D.C./D.S., Umbrueche, Stretch, Auftakt, Mehrtaktpausen, Sektionen, Rahmen, Voltas (Datei-Tool `add_spanners`) | Takte loeschen, Doppel-/Schlussstrich | Tempo bestehender Dateien nur live |
+| Noten und Rhythmus | Noten, Akkorde, Pausen, Triolen, Stimmen, Tonhoehe/Dauer aendern, Loeschen, Schreibweise, Artikulationen, Tremolo, Arpeggio, Fermate, Notenkoepfe, Halte-/Bindebogen, Vorschlagsnoten, Kopieren, Transformation (Krebs, Umkehrung, Augmentation, Diminution), Stimmen zusammenfuehren/trennen, Glissando und Klammern um Noten (Datei-Tools `add_spanners`, `add_ghost_notes`) | - | Kopieren ohne Tempo, Artikulationen, Formatierung |
+| Takte und Form | Takte anhaengen/einfuegen, Taktart, Tonart, Wiederholungen, Probenziffern, Segno/Coda/D.C./D.S., Umbrueche, Stretch, Auftakt, Mehrtaktpausen, Sektionen, Rahmen, Voltas (Datei-Tool `add_spanners`), Takte loeschen und Taktstriche (Datei-Tools `delete_measures`, `set_barlines`) | - | Tempo bestehender Dateien nur live |
 | Instrumente und Parts | Instrument hinzufuegen, Schluessel, Staff ausblenden, Lautstaerke/Pan, Konzertton und notierte Schreibweise, Parts exportieren | Instrument entfernen, Stafflinien/Tab, Mute/Solo, Reihenfolge und Klammern, Parts umbenennen | - |
 | Text und Zeichen | Akkordsymbole, Liedtext, Staff-/Systemtext, Dynamik, Hairpins (Datei-Tool `add_spanners`), Fingersatz, Bogenstriche, Metadaten, Anmerkungen entfernen | Gitarrengriffbilder | - |
 | Layout und Stil | Stil lesen/schreiben (Seite, Raender, Schriften, Abstaende) | - | - |
@@ -124,6 +124,10 @@ Alle Bilder erzeugt der Server selbst (Datei-Backend, Export mit MuseScore); das
 |---|
 | ![add_spanners](docs/images/add_spanners.png) |
 
+| `add_spanners` (Glissandi), `add_ghost_notes`, `set_barlines` (doppelt, gestrichelt, Schluss) und `delete_measures` (Takt 4 entfernt) |
+|---|
+| ![Dateibearbeitung](docs/images/file_edits.png) |
+
 ### Live-Backend (Screenshots der offenen Partitur in MuseScore 4.7.8)
 
 Jeweils dieselbe Szene: ein KI-Assistent schreibt ueber das Plugin in die offene Partitur. Quelle: [tests/live_*_gui_check.py](tests).
@@ -138,7 +142,7 @@ Jeweils dieselbe Szene: ein KI-Assistent schreibt ueber das Plugin in die offene
 
 ## Bekannte Grenzen
 
-Entwickelt und geprueft mit MuseScore 4.7.8. Voltas und Hairpins lassen sich ueber die Plugin-API nicht erzeugen, das Datei-Tool `add_spanners` schreibt sie aber in eine Kopie der Partitur. Ueber die Plugin-API (4.7.8) nicht moeglich: Glissando, Takte loeschen, Instrumentenreihenfolge/Klammern, Punkte in Griffbildern, Stafflinienzahl, Part-Namen aendern; siehe [docs/LIMITS.md](docs/LIMITS.md). Halte-/Bindebogen, Vorschlagsnoten und Rahmen gehen ab 4.7.8 (nicht in 4.6.5).
+Entwickelt und geprueft mit MuseScore 4.7.8. Voltas, Hairpins, Glissandi, Klammern um Noten, Taktstriche und Takte loeschen gehen ueber die Plugin-API nicht, die Datei-Tools `add_spanners`, `add_ghost_notes`, `set_barlines` und `delete_measures` schreiben sie aber in eine Kopie der Partitur. Ueber die Plugin-API (4.7.8) nicht moeglich: Instrumentenreihenfolge/Klammern, Punkte in Griffbildern, Stafflinienzahl, Part-Namen aendern; siehe [docs/LIMITS.md](docs/LIMITS.md). Halte-/Bindebogen, Vorschlagsnoten und Rahmen gehen ab 4.7.8 (nicht in 4.6.5).
 
 ## Star-Verlauf
 

@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-10 Datei-Tools:** glissandi (add_spanners), set_barlines, add_ghost_notes, delete_measures (scoreedit.py), Bilder add_spanners/file_edits. Nicht im Release (0.21.0 davor). Offen: GP-Import, Live-Plugin macOS, PyPI/Registry, CI-Lauf dieses Commits pruefen.
+
 **2026-12-10 CI:** ci.yml (3 OS, echtes MuseScore) gruen, macOS-Datei-Backend geprueft, CI-Badge in READMEs. Offen: GP-Import, Live-Plugin macOS, PyPI/Registry, Release mit add_spanners (0.21.0?).
 
 **2026-12-10 add_spanners:** Datei-Tool fuer Voltas/Hairpins (spanners.py), 4.7.8+4.6.5 geprueft; ungeprueft: Notenbild-Screenshot. Nicht in Release (0.20.0 davor). Weiter offen: GP-Import, macOS, PyPI/Registry.

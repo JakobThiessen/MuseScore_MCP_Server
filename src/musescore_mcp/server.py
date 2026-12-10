@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, drums, editing, generate, live, musescore, plugin_install, scores, scripting, spanners, structure, templates, toolsets
+from . import __version__, drums, editing, generate, live, musescore, plugin_install, scoreedit, scores, scripting, spanners, structure, templates, toolsets
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -148,6 +148,20 @@ class HairpinSpec(BaseModel):
     placement: Literal["above", "below"] = "below"
 
 
+class GlissandoSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    measure: int = Field(ge=1, le=100000, description="Measure of the start note.")
+    beat: float = Field(ge=0, lt=64, description="Beat (quarter notes from the measure start) of the start note.")
+    to_measure: int | None = Field(default=None, ge=1, le=100000, description="Measure of the end note (default: same measure).")
+    to_beat: float = Field(ge=0, lt=64, description="Beat of the end note.")
+    note: int = Field(default=1, ge=1, le=16, description="Start note within a chord (file order, usually lowest first).")
+    to_note: int = Field(default=1, ge=1, le=16, description="End note within a chord.")
+    staff: int = Field(default=1, ge=1, le=64)
+    voice: int = Field(default=1, ge=1, le=4)
+    style: Literal["straight", "wavy"] = "straight"
+    text: str | None = Field(default=None, max_length=20, description="Optional text on the line, e.g. gliss.")
+
+
 @mcp.tool()
 def add_spanners(
     path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx, MuseScore 4); never modified.")],
@@ -155,9 +169,59 @@ def add_spanners(
     voltas: Annotated[list[VoltaSpec] | None, Field(max_length=32)] = None,
     hairpins: Annotated[list[HairpinSpec] | None, Field(max_length=32)] = None,
     overwrite: Annotated[bool, Field(strict=True)] = False,
+    glissandi: Annotated[list[GlissandoSpec] | None, Field(max_length=32)] = None,
 ) -> dict[str, Any]:
-    """Write a copy of a score with voltas (1st/2nd endings) and/or hairpins (crescendo/diminuendo) added, by editing the score file. The live plugin API cannot create these. Voltas go on staff 1; hairpins need positions on note starts and voices without tuplets (whole measures always work). The result is re-opened by MuseScore to count the elements."""
-    return _guard(spanners.add_spanners, path, output, [v.model_dump() for v in voltas or []], [h.model_dump() for h in hairpins or []], overwrite)
+    """Write a copy of a score with voltas (1st/2nd endings), hairpins (crescendo/diminuendo) and/or glissandi (line between two notes) added, by editing the score file. The live plugin API cannot create these. Voltas go on staff 1; hairpins need positions on note starts and voices without tuplets (whole measures always work). The result is re-opened by MuseScore to count the elements."""
+    return _guard(spanners.add_spanners, path, output, [v.model_dump() for v in voltas or []], [h.model_dump() for h in hairpins or []], overwrite, [g.model_dump() for g in glissandi or []])
+
+
+class BarlineItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    measure: int = Field(ge=1, le=100000, description="The barline at the END of this measure.")
+    style: Literal["normal", "double", "dashed", "dotted", "final", "heavy", "reverse_final", "short", "tick"]
+
+
+class GhostNoteItem(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    measure: int = Field(ge=1, le=100000)
+    beat: float = Field(default=0, ge=0, lt=64, description="Beat of the note (quarter notes from the measure start).")
+    note: int = Field(default=1, ge=1, le=16, description="Note within a chord (file order, usually lowest first).")
+    staff: int = Field(default=1, ge=1, le=64)
+    voice: int = Field(default=1, ge=1, le=4)
+
+
+@mcp.tool()
+def set_barlines(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],
+    items: Annotated[list[BarlineItem], Field(min_length=1, max_length=128)],
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Write a copy of a score with other barlines (double, dashed, dotted, final, heavy, ...) at the end of measures, on all staves, by editing the score file (the plugin API cannot). Repeat signs are set with the live repeat tools."""
+    return _guard(scoreedit.set_barlines, path, output, [i.model_dump() for i in items], overwrite)
+
+
+@mcp.tool()
+def add_ghost_notes(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx, saved by MuseScore 4.7); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],
+    items: Annotated[list[GhostNoteItem], Field(min_length=1, max_length=128)],
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Write a copy of a score with parentheses around notes (ghost notes) by editing the score file (the plugin API cannot). Needs the MuseScore 4.7 file format."""
+    return _guard(scoreedit.add_ghost_notes, path, output, [i.model_dump() for i in items], overwrite)
+
+
+@mcp.tool()
+def delete_measures(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],
+    measure_from: Annotated[int, Field(ge=2, le=100000, description="First measure to delete (measure 1 cannot be deleted).")],
+    measure_to: Annotated[int, Field(ge=2, le=100000)],
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Write a copy of a score without the given measures (all staves) by editing the score file (the plugin API cannot). Refused when a clef, time or key change lies in the range or when a slur, tie, hairpin or volta crosses its border."""
+    return _guard(scoreedit.delete_measures, path, output, measure_from, measure_to, overwrite)
 
 
 @mcp.tool()

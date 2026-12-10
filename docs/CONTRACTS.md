@@ -19,7 +19,10 @@ Stand: 2026-12-09, Paket `musescore-mcp-server` 0.13.0, getestet mit MuseScore 4
 | `extract_parts` | Jeden Part als eigene Datei (`<score> - <part>.<format>`) in ein Verzeichnis schreiben; vorher auf Namenskonflikte geprueft | `--score-parts` |
 | `batch_export` | Mehrere Konvertierungen nacheinander (auch Import: `.musicxml`/`.mid`/`.gp*` nach `.mscz`); Ergebnis je Eintrag, Abbruch beim ersten Fehler oder `continue_on_error` | `-o` je Eintrag |
 | `list_templates` | Vorlagen der MuseScore-Installation, `Documents\MuseScore4\Templates` und `MUSESCORE_MCP_TEMPLATES` | Dateisuche |
-| `add_spanners` | Datei-Tool: schreibt in eine Kopie (`output`, .mscz/.mscx, Quelle unveraendert) Voltas (Staff 1; `endings`, `closed`, `repeat_end`) und Hairpins (`kind`, Start `measure`/`beat`, Ende `to_measure`/`to_beat`, `staff`, `voice`, `placement`); Positionen auf Notenanfaengen, keine Triolen in der Stimme; Ergebnis wird von MuseScore neu geoeffnet und gezaehlt |
+| `add_spanners` | Datei-Tool: schreibt in eine Kopie (`output`, .mscz/.mscx, Quelle unveraendert) Glissandi (`glissandi`: Start/Ende mit Takt+Beat, `style` straight/wavy, `text`), Voltas (Staff 1; `endings`, `closed`, `repeat_end`) und Hairpins (`kind`, Start `measure`/`beat`, Ende `to_measure`/`to_beat`, `staff`, `voice`, `placement`); Positionen auf Notenanfaengen, keine Triolen in der Stimme; Ergebnis wird von MuseScore neu geoeffnet und gezaehlt |
+| `set_barlines` | Datei-Tool: Taktstrich am Ende von Takten (alle Staves): normal, double, dashed, dotted, final, heavy, reverse_final, short, tick |
+| `add_ghost_notes` | Datei-Tool: Klammern um Noten (Takt/Beat/Note/Staff/Voice); nur MuseScore-4.7-Dateiformat |
+| `delete_measures` | Datei-Tool: Takte loeschen (nicht Takt 1; abgelehnt bei Clef/Taktart/Tonart-Wechsel im Bereich oder kreuzenden Spannern) |
 | `install_live_plugin` | Plugin-Datei pruefen (Standard, schreibt nichts) bzw. mit `install=true` nach `Documents\MuseScore4\Plugins\musescore_mcp_live\` kopieren/aktualisieren; Plugin ist im Wheel enthalten |
 | `create_score_from_template` | Neue leere Partitur aus einer Vorlage (Name oder Pfad; Vorlage unveraendert) | `-o` |
 | `create_drum_chart` | Schlagzeug-Groove aus Step-Muster (16tel-Raster, Instrumentnamen, Takte/Tempo/Titel) | erzeugt MusicXML, dann `-o` |

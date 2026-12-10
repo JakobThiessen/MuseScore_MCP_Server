@@ -173,6 +173,42 @@ def _add_volta(staff: _Staff, item: dict) -> None:
             measure.insert(list(measure).index(measure.find("voice")), repeat)
 
 
+def _chord_note(staff: _Staff, measure: int, voice: int, position: Fraction, note: int, what: str) -> ET.Element:
+    """The <Note> (1-based, file order, usually lowest first) of the chord that starts at ``position``."""
+    voice_element = staff.voice(measure, voice)
+    index = staff.insertion_index(measure, voice, position)
+    children = list(voice_element)
+    if index >= len(children) or children[index].tag != "Chord":
+        raise MuseScoreError("invalid_arguments", f"{what}: no note starts at measure {measure + 1}, beat {float(position * 4):g} in voice {voice + 1}.")
+    notes = children[index].findall("Note")
+    if not 1 <= note <= len(notes):
+        raise MuseScoreError("invalid_arguments", f"{what}: the chord has {len(notes)} note(s), note {note} does not exist.")
+    return notes[note - 1]
+
+
+def _add_glissando(staff: _Staff, item: dict) -> None:
+    voice = item.get("voice", 1) - 1
+    start_m = item["measure"] - 1
+    end_m = item.get("to_measure", item["measure"]) - 1
+    if not (0 <= start_m < len(staff.measures) and 0 <= end_m < len(staff.measures)):
+        raise MuseScoreError("invalid_arguments", f"Glissando measures must lie within 1..{len(staff.measures)}.")
+    start_pos = Fraction(item["beat"]).limit_denominator(64) / 4
+    end_pos = Fraction(item["to_beat"]).limit_denominator(64) / 4
+    if (end_m, end_pos) <= (start_m, start_pos):
+        raise MuseScoreError("invalid_arguments", "A glissando must end on a later note than it starts.")
+    first = _chord_note(staff, start_m, voice, start_pos, item.get("note", 1), "glissando start")
+    last = _chord_note(staff, end_m, voice, end_pos, item.get("to_note", 1), "glissando end")
+    delta, fractions = end_m - start_m, end_pos - start_pos
+    body = ET.Element("Glissando")
+    if item.get("text"):
+        ET.SubElement(body, "text").text = item["text"]
+    if item.get("style", "straight") == "wavy":
+        ET.SubElement(body, "subtype").text = "1"
+    ET.SubElement(body, "diagonal").text = "1"
+    last.append(_spanner("Glissando", None, "prev", -delta, -fractions))
+    first.append(_spanner("Glissando", body, "next", delta, fractions))
+
+
 def _read(source: Path) -> tuple[ET.ElementTree, str]:
     if source.suffix.lower() == ".mscx":
         return ET.parse(source), ""
@@ -203,12 +239,12 @@ def _write(source: Path, tree: ET.ElementTree, inner: str, target: Path) -> None
 
 
 def add_spanners(path: str, output: str, voltas: list[dict] | None = None, hairpins: list[dict] | None = None,
-                 overwrite: bool = False) -> dict:
-    """Write a copy of the score with voltas and/or hairpins added. The source is never modified."""
-    voltas, hairpins = voltas or [], hairpins or []
-    if not voltas and not hairpins:
-        raise MuseScoreError("invalid_arguments", "Give voltas and/or hairpins.")
-    if len(voltas) + len(hairpins) > MAX_ITEMS:
+                 overwrite: bool = False, glissandi: list[dict] | None = None) -> dict:
+    """Write a copy of the score with voltas, hairpins and/or glissandi added. The source is never modified."""
+    voltas, hairpins, glissandi = voltas or [], hairpins or [], glissandi or []
+    if not voltas and not hairpins and not glissandi:
+        raise MuseScoreError("invalid_arguments", "Give voltas, hairpins and/or glissandi.")
+    if len(voltas) + len(hairpins) + len(glissandi) > MAX_ITEMS:
         raise MuseScoreError("invalid_arguments", f"At most {MAX_ITEMS} spanners at once.")
     source = scores.resolve_score(path)
     target = Path(output)
@@ -247,7 +283,9 @@ def add_spanners(path: str, output: str, voltas: list[dict] | None = None, hairp
         if item.get("placement", "below") not in ("above", "below"):
             raise MuseScoreError("invalid_arguments", "hairpin placement must be 'above' or 'below'.")
         _add_hairpin(staff_for(item.get("staff", 1)), item)
+    for item in glissandi:
+        _add_glissando(staff_for(item.get("staff", 1)), item)
     _write(source, tree, inner, target)
-    found = scores.list_elements(str(target), ["HairPin", "Volta"], limit=500)
-    return {"source": str(source), "output": str(target), "voltas_added": len(voltas), "hairpins_added": len(hairpins),
+    found = scores.list_elements(str(target), ["HairPin", "Volta", "Glissando"], limit=500)
+    return {"source": str(source), "output": str(target), "voltas_added": len(voltas), "hairpins_added": len(hairpins), "glissandi_added": len(glissandi),
             "verified_in_musescore": found["type_counts"]}

@@ -95,13 +95,13 @@ This is an unofficial, community project. It is not affiliated with, endorsed by
 
 Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, MuseScore 4.7.8, Windows 11). Details per entry there.
 
-**Progress: 91 of 105 functions implemented, 9 partly, 5 not possible or deliberately not done** (58 tools, 60 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
+**Progress: 95 of 105 functions implemented, 5 partly, 5 not possible or deliberately not done** (61 tools, 63 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
 
 | Area | Implemented | Not possible (plugin API) | Open / unverified |
 |---|---|---|---|
 | Read and analyse | score info, elements, parts, structure, statistics, harmony/lyrics, style, selection | - | - |
-| Notes and rhythm | notes, chords, rests, tuplets, voices, pitch/duration changes, delete, spelling, articulations, tremolo, arpeggio, fermata, note heads, ties, slurs, grace notes, copy, transform (retrograde, invert, augment, diminish), merge/split voices | glissando, ghost-note parentheses | ghost notes (cross note head only), copy skips tempo marks, articulations and formatting |
-| Measures and form | append/insert measures, time/key signature, repeats, rehearsal marks, segno/coda/D.C./D.S., breaks, stretch, pickup, multi-measure rests, sections, frames, voltas (file tool `add_spanners`) | delete measures, double/final barlines | tempo of existing files only live |
+| Notes and rhythm | notes, chords, rests, tuplets, voices, pitch/duration changes, delete, spelling, articulations, tremolo, arpeggio, fermata, note heads, ties, slurs, grace notes, copy, transform (retrograde, invert, augment, diminish), merge/split voices, glissando and ghost-note parentheses (file tools `add_spanners`, `add_ghost_notes`) | - | copy skips tempo marks, articulations and formatting |
+| Measures and form | append/insert measures, time/key signature, repeats, rehearsal marks, segno/coda/D.C./D.S., breaks, stretch, pickup, multi-measure rests, sections, frames, voltas (file tool `add_spanners`), delete measures and barlines (file tools `delete_measures`, `set_barlines`) | - | tempo of existing files only live |
 | Instruments and parts | add instrument, clef, hide staff, volume/pan, concert pitch and written spelling, export parts | remove instrument, staff lines/tab, mute/solo, order and brackets, rename parts | - |
 | Text and markings | chord symbols, lyrics, staff/system text, dynamics, hairpins (file tool `add_spanners`), fingering, bowing, metadata, remove annotations | guitar fret diagrams | - |
 | Layout and style | read/write style (page, margins, fonts, spacing) | - | - |
@@ -124,6 +124,10 @@ All images are produced by the server itself (file backend, exported with MuseSc
 |---|
 | ![add_spanners](docs/images/add_spanners.png) |
 
+| `add_spanners` (glissandi), `add_ghost_notes`, `set_barlines` (double, dashed, final) and `delete_measures` (measure 4 removed) |
+|---|
+| ![file edits](docs/images/file_edits.png) |
+
 ### Live backend (screenshots of the open score in MuseScore 4.7.8)
 
 The same scene each time: an AI assistant writes into the open score through the plugin. Source: [tests/live_*_gui_check.py](tests).
@@ -138,7 +142,7 @@ The same scene each time: an AI assistant writes into the open score through the
 
 ## Known limits
 
-Developed and checked against MuseScore 4.7.8. Voltas and hairpins cannot be created through the plugin API, but the file tool `add_spanners` writes them into a copy of the score. Not possible through the plugin API (4.7.8): glissandi, deleting measures, instrument order/brackets, guitar fret-diagram dots, staff line count, renaming parts; see [docs/LIMITS.md](docs/LIMITS.md) (German). Ties, slurs, grace notes and frames work from 4.7.8 on (not in 4.6.5).
+Developed and checked against MuseScore 4.7.8. Voltas, hairpins, glissandi, ghost-note parentheses, barlines and deleting measures cannot be done through the plugin API, but the file tools `add_spanners`, `add_ghost_notes`, `set_barlines` and `delete_measures` write them into a copy of the score. Not possible through the plugin API (4.7.8): instrument order/brackets, guitar fret-diagram dots, staff line count, renaming parts; see [docs/LIMITS.md](docs/LIMITS.md) (German). Ties, slurs, grace notes and frames work from 4.7.8 on (not in 4.6.5).
 
 ## Star history
 

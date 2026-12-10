@@ -53,9 +53,9 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | C11 | Balkung, Notenhaelse-Richtung | L | G | P3 | ok 4.7.8 (`live_format_notes` Hals/Balkung; Balkung im Bild geprueft, `middle` unzuverlaessig) |
 | C12 | Vorzeichen/Enharmonik | L | - | P3 | ok (live, 4.6.5, GUI) (`live_respell_notes`) |
 | C13 | Artikulationen, Ornamente, Fermate | L | G | P3 | ok (live, 4.6.5, GUI) (`live_add_articulations`, Fermate) |
-| C14 | Tremolo, Arpeggio, Glissando | L | - | P3 | teilweise (Tremolo/Arpeggio ok, Glissando nicht) |
+| C14 | Tremolo, Arpeggio, Glissando | L | - | P3 | ok (Tremolo/Arpeggio live; Glissando als Datei-Tool `add_spanners`, geprueft 4.7.8) |
 | C15 | Notenkopf-Typ, Farbe, Sichtbarkeit | L | G | P3 | ok (live, 4.6.5, GUI) (`live_format_notes`) |
-| C16 | Ghost Notes (Schlagzeug) | L | G | P3 | teilweise (Notenkopf `cross` ueber `live_format_notes`; Klammern/Ghost-Note nicht moeglich: `Note.hasParentheses` ist in 4.7.8 nicht setzbar) |
+| C16 | Ghost Notes (Schlagzeug) | L | G | P3 | ok (Notenkopf `cross` live ueber `live_format_notes`; Klammern als Datei-Tool `add_ghost_notes`, MuseScore-4.7-Format, geprueft 4.7.8) |
 | C17 | Bereich kopieren/einfuegen/duplizieren | L | - | P3 | teilweise (`live_copy_measures`: Noten, Akkorde, Pausen, Akkordsymbole, Liedtext, Dynamik, Text- und Probenziffern; ohne Tempo, Artikulationen, Formatierung, Triolen; live geprueft) |
 | C18 | Rhythmus-/Pitch-Muster einfuegen (Mehrfach-Noten in einem Aufruf) | L | G | P3 | ok (live, 4.6.5, GUI) (mehrere Events je Aufruf) |
 
@@ -63,7 +63,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 
 | ID | Funktion | Bk | Konk. | P | Machb. |
 |---|---|---|---|---|---|
-| D01 | Takt(e) einfuegen/anhaengen/loeschen | L | G T J | P3 | teilweise (`live_append_measures`, `live_insert_measures`; Takte loeschen nicht moeglich in 4.7.8, LIMITS.md) |
+| D01 | Takt(e) einfuegen/anhaengen/loeschen | L | G T J | P3 | ok (`live_append_measures`, `live_insert_measures`; Takte loeschen als Datei-Tool `delete_measures`, geprueft 4.7.8) |
 | D02 | Taktart setzen | L | G S T | P2/P3 | ok (live, 4.6.5, GUI) (`live_set_time_signature`) |
 | D03 | Tonart setzen | L | T | P3 | ok (live, 4.6.5, GUI) (`live_set_key_signature`) |
 | D04 | Tempo setzen/aendern | F+L | G T S | P2/P3 | ok (live: `live_add_markings`; Datei: `create_score` `tempo_bpm` und `changes` mit Tempo-, Taktart- und Tonartwechseln, Rundlauf geprueft; bestehende Dateien aendern nur live) |
@@ -73,7 +73,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | D08 | Taktnummern, Auftakt | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_measure`) |
 | D09 | Mehrtaktpausen, Takt-Wiederholungszeichen | L | G | P3 | ok (live, 4.6.5, GUI) (Stil `createMultiMeasureRests`) |
 | D10 | Taktbreite (Stretch) | L | G | P3 | ok (live, 4.6.5, GUI) (`live_set_layout` stretch) |
-| D11 | Doppel-/Schlussstrich, Barlinie setzen | L | T G | P3 | teilweise (Wiederholungsstriche ok; Doppel-/Schlussstrich in 4.7.8 nicht moeglich: `BarLine.subtype` ist schreibgeschuetzt, nur lesbar; `cmd()`-Probe ohne Wirkung, LIMITS.md) |
+| D11 | Doppel-/Schlussstrich, Barlinie setzen | L | T G | P3 | ok (Wiederholungsstriche live; Doppel-/Schlussstrich u. a. als Datei-Tool `set_barlines`, geprueft 4.7.8) |
 | D12 | Songform/Sektionen markieren | L | G | P3 | `live_mark_sections` (Probenziffer + optional Sektionsumbruch), `live_set_layout` `section` (4.7.8 live geprueft) |
 
 ## E. Instrumente, Staves, Parts

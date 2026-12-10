@@ -18,7 +18,7 @@ dort, kommt der Wechsel in `CHANGELOG.md` und die Spalte hier wird aktualisiert.
 | Stimme 2-4 mit direkt gesetztem Cursor | `cursor.segment` ist null, Schreiben geht ins Leere | Cursor erst in Stimme 1 positionieren (umgesetzt) | ungeprueft |
 | Segment-Spanner lesen (`spannerForward`) | liefert nichts Brauchbares | Boegen nicht pruefbar | ungeprueft |
 | Kopieren/Einfuegen (`cmd(\"copy\")`/`cmd(\"paste\")`) | Paste mit Bereichsauswahl als Ziel: Dialog "Kein Ziel fuer's Einfuegen" (blockiert MuseScore!); mit Element als Ziel: MuseScore stuerzt ab | `live_copy_measures` (liest und schreibt neu, nur Noten/Akkorde/Pausen, keine Triolen) | ungeprueft |
-| Glissando | Spanner (wie Slur), nicht versucht | von Hand | in 4.7.8 nicht moeglich (`cmd('add-glissando')` ohne Wirkung) |
+| Glissando | Spanner (wie Slur), nicht versucht | von Hand | in 4.7.8 live nicht moeglich (`cmd('add-glissando')` ohne Wirkung); **Datei-Tool** `add_spanners` (`glissandi`) |
 | Instrument/Part entfernen | keine API (`removePart` u. ae. fehlen; `Score.removeElement` fehlt) | Undo direkt nach `live_add_instrument`, sonst von Hand | in 4.7.8 unveraendert (`removePart`, `removeElement` fehlen) |
 | Part stumm/solo | `Channel.mute` wird nicht uebernommen, `solo` fehlt; `volume`/`pan` gehen | `live_set_part` mit `volume=0` | in 4.7.8 unveraendert (mute wirkungslos, `solo` fehlt) |
 | Part-Namen aendern | `longName`/`shortName` schreibgeschuetzt | von Hand | in 4.7.8 unveraendert (schreibgeschuetzt) |
@@ -47,3 +47,7 @@ Nicht erneut probiert (Absturzrisiko): `Object.keys()` auf Measure/Cursor, Paste
    Befehle zuerst auf einer Testkopie; Ergebnis in die Spalte 4.7.x eintragen.
 3. Funktioniert etwas neu, ein Tool ergaenzen und die Zeile als "ab 4.7" markieren; `get_capabilities` soll die
    MuseScore-Version melden, damit ein Tool bei 4.6 klar ablehnt statt ins Leere zu laufen.
+
+## Umgehung auf Dateiebene (2026-12-10)
+
+Was die Plugin-API nicht kann, schreiben die Datei-Tools in eine Kopie der Partitur (MSCX-XML, Quelle bleibt unveraendert, MuseScore oeffnet das Ergebnis erneut): `add_spanners` (Voltas, Hairpins, Glissandi), `add_ghost_notes` (Klammern um Noten, nur MuseScore-4.7-Format), `set_barlines` (Doppel-, gestrichelt, punktiert, Schluss, ...), `delete_measures` (nicht Takt 1; abgelehnt bei Clef/Taktart/Tonart-Wechsel im Bereich oder wenn Bindebogen/Haltebogen/Hairpin/Volta die Bereichsgrenze kreuzt). Nicht ueber Dateiebene geloest: Instrument entfernen/umordnen, Part umbenennen, Stafflinien, Griffbilder-Punkte.
