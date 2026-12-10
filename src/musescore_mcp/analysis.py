@@ -34,6 +34,13 @@ def _instrument_files() -> list[Path]:
         roots += [base.parent / "instruments", base.parent / "Resources" / "instruments", base.parent / "share" / "mscore-4.7" / "instruments",
                   base.parent / "share" / "musescore-4" / "instruments", base / "instruments"]
         roots += list(base.parent.glob("share/*/instruments"))
+        # other layouts (macOS bundle, portable installs): look a few levels around the executable
+        for top in (base, base.parent):
+            for folder, dirs, files in os.walk(top):
+                if folder[len(str(top)):].count(os.sep) >= 5:
+                    dirs[:] = []
+                if "instruments.xml" in files:
+                    roots.append(Path(folder))
     env = os.environ.get("MUSESCORE_INSTRUMENTS")
     if env:
         roots.insert(0, Path(env))
@@ -44,7 +51,7 @@ def list_instruments(query: str | None = None, limit: int = 200) -> dict:
     """Instrument ids of the installed MuseScore (usable in ``live_add_instrument``), optionally filtered by text."""
     files = _instrument_files()
     if not files:
-        raise MuseScoreError("not_found", "instruments.xml of the MuseScore installation not found (set MUSESCORE_INSTRUMENTS to its folder).")
+        raise MuseScoreError("not_found", "instruments.xml not found next to the MuseScore installation (the Linux AppImage and some builds embed it in the program); set MUSESCORE_INSTRUMENTS to a folder that contains it.")
     root = ET.parse(files[0]).getroot()
     needle = (query or "").strip().lower()
     items = []
