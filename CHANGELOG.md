@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Version 0.22.0
+
+- Release 0.22.0 mit den Datei-Tools Glissando, `set_barlines`, `add_ghost_notes`, `delete_measures` (CI auf Windows/Linux/macOS gruen, Lauf 48514833477).
+
 ## 2026-12-10 - Weitere Datei-Tools: Glissando, Ghost Notes, Taktstriche, Takte loeschen
 
 - Neu: `add_spanners` erhaelt `glissandi`; `set_barlines`, `add_ghost_notes`, `delete_measures` (neues Modul `scoreedit.py`). XML-Formate aus von MuseScore 4.7.8 geschriebenen Referenzdateien (MusicXML-Import von Glissando, Taktstrichen, Notenklammern). Geprueft: `tests/test_scoreedit.py` (MusicXML-Export prueft Taktstriche light-light/dashed/dotted/light-heavy, Klammern, Takteanzahl; Schutzpruefungen), Bild `docs/images/file_edits.png` (Glissando gerade/wellig mit Text, Klammer-Noten, Doppel-/gestrichelter/Schlussstrich, Takt 4 geloescht). Ghost Notes brauchen das 4.7-Dateiformat (Dateien von 4.6 werden abgelehnt). **Ungeprueft:** 4.6.5-Dateien (ausser Barlines/Delete/Glissando nicht eigens), Glissando zwischen Akkordnoten, Mehrstimmen/Triolen bei Glissando. Tools: 61 (63 mit Skript-Toolset), 95 von 105 umgesetzt, 5 teilweise.
