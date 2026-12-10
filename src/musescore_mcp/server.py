@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, analysis, drums, editing, filemeta, generate, live, musescore, plugin_install, scoreedit, scores, scripting, spanners, structure, templates, toolsets
+from . import __version__, analysis, drums, editing, filemeta, generate, live, measure_repeat, musescore, plugin_install, scoreedit, scores, scripting, spanners, structure, templates, toolsets
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -294,6 +294,25 @@ def number_bars_as_played(
 ) -> dict[str, Any]:
     """Write a copy whose measure numbers follow the playing order: after each repeated section the number jumps by the measures played extra (an 8-bar section played twice adds 8). Voltas and D.C./D.S. are not followed. Useful after collapsing a repeated passage into repeat signs."""
     return _guard(filemeta.number_bars_as_played, path, output, overwrite)
+
+
+class MeasureRepeatGroup(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    first_measure: int = Field(ge=2, le=100000, description="First bar of the group; the sign repeats the bars right before it.")
+    size: Literal[1, 2, 4] = Field(description="Number of bars repeated: 1, 2 or 4.")
+
+
+@mcp.tool()
+def add_measure_repeats(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],
+    groups: Annotated[list[MeasureRepeatGroup], Field(min_length=1, max_length=64)],
+    staves: Annotated[list[int] | None, Field(min_length=1, max_length=64, description="1-based staves to change; default all.")] = None,
+    force: Annotated[bool, Field(strict=True, description="Replace bars even if they differ from the bars before them.")] = False,
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Write a copy of a score where groups of 1, 2 or 4 bars are replaced by measure-repeat signs (the '%' simile signs), by editing the score file (the plugin API cannot). Checks that each group equals the bars before it unless force=true. Voices 2-4 of the group and content such as lyrics are dropped; the result lists what was dropped."""
+    return _guard(measure_repeat.add_measure_repeats, path, output, [g.model_dump() for g in groups], staves, force, overwrite)
 
 
 @mcp.tool()
@@ -1061,6 +1080,31 @@ def live_beam_over_rests(
 ) -> dict[str, Any]:
     """Let beams run across rests inside a beat (e.g. eighth, eighth rest, eighth stays one beam group), in a measure range (live). One undo step."""
     return _guard(live.beam_over_rests, measure_from, measure_to, staff_from, staff_to, clear)
+
+
+@mcp.tool()
+def live_remove_articulations(
+    measure_from: Annotated[int, Field(ge=1, le=100000)],
+    measure_to: Annotated[int | None, Field(ge=1, le=100000, description="Default: same measure.")] = None,
+    kinds: Annotated[list[Literal["staccato", "accent", "tenuto", "marcato", "staccatissimo", "fermata", "up_bow", "down_bow", "harmonic"]], Field(max_length=9, description="Which kinds to remove; empty = all.")] = [],
+    staff_from: Annotated[int, Field(ge=1, le=64)] = 1,
+    staff_to: Annotated[int | None, Field(ge=1, le=64, description="Default: all staves.")] = None,
+) -> dict[str, Any]:
+    """Remove articulations and fermatas in a measure range (live). One undo step. Returns how many were removed."""
+    return _guard(live.remove_articulations, measure_from, measure_to, staff_from, staff_to, list(kinds))
+
+
+@mcp.tool()
+def live_add_label(
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    text: Annotated[str, Field(min_length=1, max_length=80, description="Label text.")],
+    beat: Annotated[float, Field(ge=0, lt=64, description="Quarter notes from the measure start; must hit a note or rest.")] = 0,
+    staff: Annotated[int, Field(ge=1, le=64)] = 1,
+    background: Annotated[str | None, Field(pattern=r"^#[0-9a-fA-F]{6}$", description="Box colour, default #fff2a8.")] = None,
+    border: Annotated[str | None, Field(pattern=r"^#[0-9a-fA-F]{6}$", description="Border colour, default black.")] = None,
+) -> dict[str, Any]:
+    """Add a boxed text (label with coloured frame) above a staff at a beat (live). One undo step."""
+    return _guard(live.add_label, measure, beat, text, staff, background, border)
 
 
 @mcp.tool()

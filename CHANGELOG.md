@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Taktwiederholungszeichen, Artikulationen entfernen, Labels (84 Tools, 86 mit Skript-Toolset)
+
+- Neu: `add_measure_repeats` (Datei-Tool; Zeichen fuer 1/2/4 Takte, prueft Gleichheit mit den Takten davor, Notenbild: Ein-Takt-Zeichen und Zwei-Takt-Zeichen mit "2" korrekt), `live_remove_articulations` und `live_add_label` (GUI-Check `tests/live_articulation_gui_check.py` an 4.7.8: nach dem Speichern bleibt nur der Akzent, Label mit Rahmen und Hintergrund #ffd0d0 in der Datei; Fehlerfaelle abgelehnt). Gestrichen (siehe `docs/COVERAGE.md`): Cursor-Navigation, Taktausschnitt-Render, `set_properties` ausserhalb des Skript-Toolsets. Ungeprueft: `add_measure_repeats` im MuseScore-Fenster geoeffnet/Wiedergabe, Mehrstimmen/Triolen in den Gruppen, Linux/macOS.
+
 ## 2026-12-10 - Rest der Konkurrenzfunktionen (81 Tools, 83 mit Skript-Toolset)
 
 - Neu (Datei-Tools): `add_text_frame` (Schlussnotiz/Notizseite/Abschnittsliste aus Probenziffern), `number_bars_as_played`. Geprueft: `tests.test_filemeta` (Rahmen + Nummerierung), Notenbild (Rahmen mit Text unter dem Notensystem, Taktnummern 1, 2, 5, 6 nach Wiederholung). `midi_to_score` geht schon ueber `export_score` (.mid -> .mscz geprueft). Uebrige Funktionen und unsere Loesung/Begruendung: `docs/COVERAGE.md`, Abschnitt "Funktionen der anderen Server". Ungeprueft: Rahmen mit Mehrzeilentext in MuseScore GUI, Voltas/D.C. bei der Nummerierung (nicht verfolgt).

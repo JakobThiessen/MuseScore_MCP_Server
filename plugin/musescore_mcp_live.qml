@@ -1148,6 +1148,63 @@ MuseScore {
         return { changed_rests: changed, cleared: !!a.clear }
     }
 
+    // Remove articulations (and fermatas) in a measure range; kinds = [] means every kind. Above/below variants count as one.
+    function opRemoveArticulations(a) {
+        if (!curScore) throw "no score open"
+        var from = measureRange(a.measure_from), to = measureRange(a.measure_to || a.measure_from)
+        var staffFrom = (a.staff_from || 1) - 1, staffTo = a.staff_to || curScore.nstaves
+        var names = { staccato: [SymId.articStaccatoAbove, SymId.articStaccatoBelow], accent: [SymId.articAccentAbove, SymId.articAccentBelow],
+                      tenuto: [SymId.articTenutoAbove, SymId.articTenutoBelow], marcato: [SymId.articMarcatoAbove, SymId.articMarcatoBelow],
+                      staccatissimo: [SymId.articStaccatissimoAbove, SymId.articStaccatissimoBelow],
+                      up_bow: [SymId.stringsUpBow], down_bow: [SymId.stringsDownBow], harmonic: [SymId.stringsHarmonic] }
+        var kinds = a.kinds && a.kinds.length ? a.kinds : Object.keys(names).concat(["fermata"])
+        var wanted = []
+        for (var i = 0; i < kinds.length; i++) {
+            if (kinds[i] === "fermata") continue
+            if (!names[kinds[i]]) throw "unknown articulation " + kinds[i]
+            wanted = wanted.concat(names[kinds[i]])
+        }
+        var wantFermata = kinds.indexOf("fermata") >= 0
+        var targets = []
+        for (var m = from.m; m; m = m.nextMeasure) {
+            for (var seg = m.firstSegment; seg; seg = seg.nextInMeasure) {
+                for (var tr = staffFrom * 4; tr < staffTo * 4; tr++) {
+                    var el = seg.elementAt(tr)
+                    if (!el || el.type !== Element.CHORD) continue
+                    var arts = el.articulations || []
+                    for (var k = 0; k < arts.length; k++) if (wanted.indexOf(arts[k].symbol) >= 0) targets.push(arts[k])
+                }
+                if (wantFermata) {
+                    var an = seg.annotations
+                    for (var q = 0; q < an.length; q++)
+                        if (an[q].type === Element.FERMATA && an[q].track >= staffFrom * 4 && an[q].track < staffTo * 4) targets.push(an[q])
+                }
+            }
+            if (m === to.m) break
+        }
+        curScore.startCmd()
+        try { for (var t = 0; t < targets.length; t++) removeElement(targets[t]) } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { removed: targets.length }
+    }
+
+    // A boxed text (label) above the staff at a beat; coloured background and border.
+    function opLabel(a) {
+        if (!curScore) throw "no score open"
+        var cursor = exactCursor(a.measure, a.beat || 0, a.staff || 1, 1)
+        curScore.startCmd()
+        try {
+            var label = newElement(Element.STAFF_TEXT)
+            label.text = a.text
+            label.frameType = 1
+            label.frameBgColor = a.background || "#FFF2A8"
+            label.frameFgColor = a.border || "#000000"
+            cursor.add(label)
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { measure: a.measure, beat: a.beat || 0, text: a.text }
+    }
+
     function run(op, args) {
         if (op === "info") return opInfo()
         if (op === "read") return opRead(args)
@@ -1192,6 +1249,8 @@ MuseScore {
         if (op === "color_range") return opColorRange(args)
         if (op === "systems") return opSystems(args)
         if (op === "beam_rests") return opBeamRests(args)
+        if (op === "remove_articulations") return opRemoveArticulations(args)
+        if (op === "label") return opLabel(args)
         if (op === "select_measures") return opSelectMeasures(args)
         if (op === "redo") { cmd("redo"); return { redone: true } }
         if (op === "script") return runScript(args.code)

@@ -947,3 +947,22 @@ def beam_over_rests(measure_from: int, measure_to: int | None, staff_from: int, 
     if measure_to is not None and measure_to < measure_from:
         raise MuseScoreError("invalid_arguments", "measure_to must not be smaller than measure_from.")
     return BRIDGE.call("beam_rests", {"measure_from": measure_from, "measure_to": measure_to, "staff_from": staff_from, "staff_to": staff_to, "clear": clear})
+
+
+def remove_articulations(measure_from: int, measure_to: int | None, staff_from: int, staff_to: int | None, kinds: list[str]) -> dict:
+    if measure_to is not None and measure_to < measure_from:
+        raise MuseScoreError("invalid_arguments", "measure_to must not be smaller than measure_from.")
+    bad = [k for k in kinds if k not in ARTICULATIONS]
+    if bad:
+        raise MuseScoreError("invalid_arguments", f"kinds must be among {', '.join(ARTICULATIONS)}, not {bad}.")
+    return BRIDGE.call("remove_articulations", {"measure_from": measure_from, "measure_to": measure_to, "staff_from": staff_from, "staff_to": staff_to, "kinds": kinds})
+
+
+def add_label(measure: int, beat: float, text: str, staff: int, background: str | None, border: str | None) -> dict:
+    import re as _re
+    for name, value in (("background", background), ("border", border)):
+        if value is not None and not _re.fullmatch(r"#[0-9a-fA-F]{6}", value):
+            raise MuseScoreError("invalid_arguments", f"{name} must look like #fff2a8.")
+    if not text.strip():
+        raise MuseScoreError("invalid_arguments", "text must not be empty.")
+    return BRIDGE.call("label", {"measure": measure, "beat": beat, "text": text, "staff": staff, "background": background, "border": border})
