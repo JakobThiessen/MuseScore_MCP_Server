@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Version 0.23.0
+
+- Release 0.23.0 mit den sieben neuen Live-Tools (CI-Lauf 48555019064 gruen auf Windows/Linux/macOS).
+
 ## 2026-12-10 - Sieben neue Live-Tools (68 Tools, 70 mit Skript-Toolset)
 
 - Neu: `live_delete_measures`, `live_add_spanners` (Hairpins, Voltas), `live_set_barlines`, `live_set_ghost_notes`, `live_remove_instrument`, `live_rename_instrument`, `live_move_instrument` (Plugin-Ops `delete_measures`, `spanners`, `barlines`, `ghost_notes`, `part_edit`). Geprueft mit MuseScore 4.7.8 (Windows, eigene Instanz, Temp-Kopie) ueber `tests/live_newtools_gui_check.py`: alle Aufrufe OK, Fehlerfaelle (Takt 50, Part 9) als Fehler; Ergebnis nach Speichern per MusicXML-/MSCX-Pruefung und PNG: Taktstriche double/dashed/end/dotted/heavy, Voltas 1./2., Crescendo/Diminuendo (Subtype 0/1), Ghost-Notes mit Klammern, Instrumente umbenannt (Geige), umgeordnet, entfernt, Takte 10 -> 6. `live_delete_measures` braucht das aktive MuseScore-Fenster (sonst Fehler, nichts geaendert). Ungeprueft: 4.6.5 (API-Methoden fehlen dort vermutlich), Linux/macOS, Hairpin in Mehrstimmen, andere Barline-Typen (reverse_final, double_heavy) einzeln, Hairpin ueber Taktgrenzen. Tests: `tests/test_script.py` Zaehlung 68/70, `tests/mcp_smoke.py` erweitert.
