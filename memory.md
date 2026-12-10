@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-10 Instrumentenauszug:** export_instruments, keep_parts mit staves und ohne Part 1 (System-Objekte wandern), live_remove_instrument backup (ungeprueft live); 79/81 Tools; Part-Partitur per API nicht anlegbar (Probe). Nicht committet.
+
 **2026-12-10 Restfunktionen:** live_beam_over_rests, list_instruments, analyze_harmony (analysis.py), 78/80 Tools, Doku nachgezogen, nicht committet/kein Release. Offen: Part-Partitur im Fenster (probe `curScore.excerpts`), Linux/macOS Pfad instruments.xml.
 
 **2026-12-10 Konkurrenzluecken:** 7 neue Tools (live_color_range, live_set_measures_per_system, live_select_measures, live_collapse_repeat, midi_program in live_set_part; Datei: set_metadata, set_tempo, keep_parts in filemeta.py), 75/77 Tools, GUI-Check `tests/live_more_gui_check.py` 4.7.8 ok, Tests test_filemeta OK. Nicht umgesetzt: Mute-Schalter (channel.mute nicht setzbar), Part-Score im Fenster, Backup/Restore, Harmonieanalyse, watch_folder. Nicht committet. Probe-Harness probe465.

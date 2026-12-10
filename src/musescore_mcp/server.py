@@ -231,11 +231,24 @@ def set_tempo(
 def keep_parts(
     path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx); never modified.")],
     output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],
-    parts: Annotated[list[int], Field(min_length=1, max_length=64, description="1-based part numbers to keep; must include part 1.")],
+    parts: Annotated[list[int] | None, Field(min_length=1, max_length=64, description="1-based part numbers to keep.")] = None,
+    staves: Annotated[list[int] | None, Field(min_length=1, max_length=64, description="Alternative to parts: 1-based staff numbers; the parts owning them are kept.")] = None,
     overwrite: Annotated[bool, Field(strict=True)] = False,
 ) -> dict[str, Any]:
-    """Write a copy of a score that contains only the listed instruments (parts), by editing the score file. Part 1 must stay. For the live equivalent use live_remove_instrument."""
-    return _guard(filemeta.keep_parts, path, output, parts, overwrite)
+    """Write a copy of a score that contains only the listed instruments (give parts or staves), by editing the score file. Title frame, repeats, breaks, tempo marks, rehearsal marks and voltas move to the first staff that stays. For the live equivalent use live_remove_instrument."""
+    return _guard(filemeta.keep_parts, path, output, parts, overwrite, staves)
+
+
+@mcp.tool()
+def export_instruments(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute path of the new file; the extension selects the format (pdf, png, svg, musicxml, mxl, mid, mscz).")],
+    parts: Annotated[list[int] | None, Field(min_length=1, max_length=64, description="1-based part numbers (instruments) to include.")] = None,
+    staves: Annotated[list[int] | None, Field(min_length=1, max_length=64, description="Alternative to parts: 1-based staff numbers; the parts owning them are included.")] = None,
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Write single instruments of a score as their own sheet (e.g. a PDF of only the violin), without MuseScore's parts feature: the other instruments are removed in a temporary copy, which is then exported. Tempo marks, rehearsal marks, repeats and the title are kept. The source is never modified."""
+    return _guard(filemeta.export_instruments, path, output, parts, staves, overwrite)
 
 
 @mcp.tool()
@@ -938,9 +951,12 @@ def live_set_ghost_notes(items: Annotated[list[LiveGhostNote], Field(min_length=
 
 
 @mcp.tool()
-def live_remove_instrument(part: Annotated[int, Field(ge=1, le=64, description="1-based part number from live_info.")]) -> dict[str, Any]:
+def live_remove_instrument(
+    part: Annotated[int, Field(ge=1, le=64, description="1-based part number from live_info.")],
+    backup: Annotated[bool, Field(strict=True, description="Write the full score as MusicXML (.mxl) to the temp folder first; the path is returned.")] = False,
+) -> dict[str, Any]:
     """Remove an instrument (part with its staves) from the open score (live). One undo step. The last remaining instrument cannot be removed."""
-    return _guard(live.edit_part, "remove", part)
+    return _guard(live.edit_part, "remove", part, None, None, None, backup)
 
 
 @mcp.tool()

@@ -1021,6 +1021,8 @@ MuseScore {
         if (!p) throw "part " + a.part + " does not exist"
         if (a.action === "remove") {
             if (curScore.parts.length < 2) throw "a score must keep at least one instrument"
+            // backup of the full score as MusicXML first (export only; nothing is saved to the score file)
+            if (a.backup_path && !writeScore(curScore, a.backup_path, "mxl")) throw "MuseScore could not write the backup " + a.backup_path
             curScore.startCmd()
             try { curScore.removeParts([p]) } catch (e) { curScore.endCmd(true); throw e }
             curScore.endCmd()

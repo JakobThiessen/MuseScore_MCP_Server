@@ -870,14 +870,24 @@ def set_ghost_notes(items: list[dict]) -> dict:
     return BRIDGE.call("ghost_notes", {"items": items})
 
 
-def edit_part(action: str, part: int, name: str | None = None, abbreviation: str | None = None, to_part: int | None = None) -> dict:
+def edit_part(action: str, part: int, name: str | None = None, abbreviation: str | None = None, to_part: int | None = None, backup: bool = False) -> dict:
     if action not in ("remove", "rename", "move"):
         raise MuseScoreError("invalid_arguments", "action must be remove, rename or move.")
     if action == "rename" and name is None and abbreviation is None:
         raise MuseScoreError("invalid_arguments", "rename needs name and/or abbreviation.")
     if action == "move" and to_part is None:
         raise MuseScoreError("invalid_arguments", "move needs to_part.")
-    return BRIDGE.call("part_edit", {"action": action, "part": part, "name": name, "abbreviation": abbreviation, "to_part": to_part})
+    backup_path = None
+    if backup and action == "remove":
+        import tempfile
+        import time
+        folder = Path(tempfile.gettempdir()) / "musescore-mcp-backups"
+        folder.mkdir(exist_ok=True)
+        backup_path = str(folder / f"score-before-remove-{time.strftime('%Y%m%d-%H%M%S')}.mxl")
+    result = BRIDGE.call("part_edit", {"action": action, "part": part, "name": name, "abbreviation": abbreviation, "to_part": to_part, "backup_path": backup_path})
+    if backup_path and isinstance(result, dict):
+        result["backup"] = backup_path
+    return result
 
 
 def color_range(measure_from: int, measure_to: int | None, staff_from: int, staff_to: int | None, color: str | None, what: list[str]) -> dict:

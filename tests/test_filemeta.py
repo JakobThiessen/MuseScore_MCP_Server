@@ -69,9 +69,31 @@ class FileMetaTests(unittest.TestCase):
         self.assertEqual(re.findall(r"<part-name>(.*?)</part-name>", xml), ["A", "C"])
         self.assertIn("<step>G</step>", xml)
         self.assertNotIn("<step>E</step>", xml)
-        for bad in ([2, 3], [1, 9], [1, 1], []):
+        for bad in ([1, 9], [1, 1], []):
             with self.assertRaises(MuseScoreError):
                 filemeta.keep_parts(str(self.mscz), str(self.dir / "x.mscz"), bad)
+
+    def test_keep_without_first_part(self):
+        # part 1 holds the tempo mark and title frame: they must move to the new first staff
+        out = self.dir / "k2.mscz"
+        result = filemeta.keep_parts(str(self.mscz), str(out), None, False, staves=[3])
+        self.assertEqual(result["kept_parts"], 1)
+        self.assertGreaterEqual(result["system_objects_moved"], 2)
+        xml = self._xml(out)
+        self.assertEqual(re.findall(r"<part-name[^>]*>(.*?)</part-name>", xml), ["C"])
+        self.assertIn("<step>G</step>", xml)
+        self.assertIn("Alt", xml)
+        self.assertEqual(re.findall(r'<sound tempo="([\d.]+)"', xml), ["100"])
+        with self.assertRaises(MuseScoreError):
+            filemeta.keep_parts(str(self.mscz), str(self.dir / "x.mscz"), [1], False, staves=[1])
+
+    def test_export_instruments(self):
+        out = self.dir / "only_b.musicxml"
+        result = filemeta.export_instruments(str(self.mscz), str(out), parts=[2])
+        self.assertEqual(result["kept_parts"], 1)
+        xml = out.read_text(encoding="utf8")
+        self.assertIn("<step>E</step>", xml)
+        self.assertNotIn("<step>C</step>", xml)
 
 
 if __name__ == "__main__":

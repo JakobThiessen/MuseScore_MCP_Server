@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 
 from .errors import MuseScoreError
 from .scoreedit import _finish, _prepare
-from .spanners import _Staff
+from .spanners import _Staff, _content_duration, _text
 
 TAG_ALIASES = {"title": "workTitle", "subtitle": "subtitle", "composer": "composer", "lyricist": "lyricist", "arranger": "arranger",
                "copyright": "copyright"}
@@ -110,18 +110,94 @@ def set_tempo(path: str, output: str, measure: int, bpm: float, beat: float = 0,
     return _finish(source, target, tree, inner, tempo={"measure": measure, "beat": beat, "bpm": bpm, "unit": unit}, replaced=existing is not None)
 
 
-def keep_parts(path: str, output: str, parts: list[int], overwrite: bool = False) -> dict:
-    """Write a score that contains only the given parts (1-based). The first part must stay: system-wide objects (frames, tempo,
-    rehearsal marks, repeats) are stored on its first staff."""
-    if not parts or len(set(parts)) != len(parts):
-        raise MuseScoreError("invalid_arguments", "parts must list each part to keep once.")
+SYSTEM_VOICE_TAGS = {"Tempo", "TempoText", "RehearsalMark", "SystemText", "Jump", "Marker"}
+SYSTEM_MEASURE_TAGS = {"startRepeat", "endRepeat", "play", "LayoutBreak", "irregular", "noOffset", "measureNumberMode", "repeatCount"}
+FRAME_TAGS = {"VBox", "HBox", "TBox", "FBox"}
+
+
+def _is_system_child(child: ET.Element) -> bool:
+    return child.tag in SYSTEM_VOICE_TAGS or (child.tag == "Spanner" and child.get("type") == "Volta")
+
+
+def _child_ticks(voice: ET.Element, length: Fraction) -> list[tuple[ET.Element, Fraction]]:
+    """Every child of a voice with the position (fraction of a whole note) at which it is written."""
+    tick = Fraction(0)
+    scales = [Fraction(1)]
+    out = []
+    for child in list(voice):
+        out.append((child, tick))
+        if child.tag == "Tuplet":
+            normal, actual = _text(child, "normalNotes"), _text(child, "actualNotes")
+            scales.append(scales[-1] * Fraction(int(normal or 1), int(actual or 1)))
+        elif child.tag == "endTuplet":
+            if len(scales) > 1:
+                scales.pop()
+        elif child.tag in ("Chord", "Rest"):
+            tick += _content_duration(child, scales[-1], length)
+    return out
+
+
+def _move_system_objects(source: ET.Element, target: ET.Element) -> int:
+    """Move frames, measure settings (repeats, breaks) and system texts (tempo, rehearsal marks, voltas) from a staff that is
+    removed to the staff that stays first, so the whole system keeps them."""
+    moved = 0
+    kept = list(target)
+    insert_at = next((i for i, c in enumerate(kept) if c.tag == "Measure"), len(kept))
+    for frame in [c for c in list(source) if c.tag in FRAME_TAGS]:
+        source.remove(frame)
+        target.insert(insert_at, frame)
+        insert_at += 1
+        moved += 1
+    src_staff, dst_staff = _Staff(source), _Staff(target)
+    for index, (src_measure, dst_measure) in enumerate(zip(source.findall("Measure"), target.findall("Measure"))):
+        have = {c.tag for c in dst_measure if c.tag != "voice"}
+        for child in [c for c in list(src_measure) if c.tag in SYSTEM_MEASURE_TAGS]:
+            src_measure.remove(child)
+            if child.tag not in have:
+                dst_measure.append(child)
+                moved += 1
+        src_voices = src_measure.findall("voice")
+        if not src_voices or not dst_measure.findall("voice"):
+            continue
+        items = [(c, pos) for c, pos in _child_ticks(src_voices[0], src_staff.lengths[index]) if _is_system_child(c)]
+        for child, position in items:
+            src_voices[0].remove(child)
+            try:
+                at = dst_staff.insertion_index(index, 0, position)
+            except MuseScoreError:
+                at = 0
+            dst_staff.voice(index, 0).insert(at, child)
+            moved += 1
+    return moved
+
+
+def parts_for_staves(score: ET.Element, staves: list[int]) -> list[int]:
+    """1-based part numbers that own the given 1-based staff numbers."""
+    owner: dict[int, int] = {}
+    next_staff = 1
+    for number, part in enumerate(score.findall("Part"), 1):
+        for _ in part.findall("Staff"):
+            owner[next_staff] = number
+            next_staff += 1
+    missing = [s for s in staves if s not in owner]
+    if missing:
+        raise MuseScoreError("invalid_arguments", f"staves must be 1..{len(owner)}; unknown: {missing}.")
+    return sorted({owner[s] for s in staves})
+
+
+def keep_parts(path: str, output: str, parts: list[int] | None = None, overwrite: bool = False, staves: list[int] | None = None) -> dict:
+    """Write a score that contains only the given parts (1-based) or the parts that own the given staves. Frames, repeats, breaks,
+    tempo marks, rehearsal marks and voltas of the whole system move to the first staff that stays."""
+    if bool(parts) == bool(staves):
+        raise MuseScoreError("invalid_arguments", "Give either parts or staves.")
     source, target, tree, inner, score = _prepare(path, output, overwrite)
+    if staves:
+        parts = parts_for_staves(score, staves)
+    if len(set(parts)) != len(parts):
+        raise MuseScoreError("invalid_arguments", "parts must list each part to keep once.")
     part_elements = score.findall("Part")
     if any(not 1 <= p <= len(part_elements) for p in parts):
         raise MuseScoreError("invalid_arguments", f"parts must be 1..{len(part_elements)}.")
-    if 1 not in parts:
-        raise MuseScoreError("invalid_arguments", "Part 1 must be kept: system-wide objects live on its first staff.")
-    # global staff ids per part (staves are numbered consecutively over the parts)
     staff_ids: list[list[int]] = []
     next_id = 1
     for part in part_elements:
@@ -129,24 +205,45 @@ def keep_parts(path: str, output: str, parts: list[int], overwrite: bool = False
         staff_ids.append(list(range(next_id, next_id + count)))
         next_id += count
     top_staves = {int(s.get("id", "0")): s for s in score.findall("Staff")}
-    drop_parts = [i for i in range(len(part_elements)) if i + 1 not in parts]
-    for index in drop_parts:
+    drop = [i for i in range(len(part_elements)) if i + 1 not in parts]
+    keep = [i for i in range(len(part_elements)) if i + 1 in parts]
+    first_kept = top_staves[staff_ids[min(keep)][0]]
+    moved = 0
+    if 0 in drop:
+        # the first staff leaves: its system objects go to the new first staff
+        moved = _move_system_objects(top_staves[1], first_kept)
+    for index in drop:
         score.remove(part_elements[index])
         for sid in staff_ids[index]:
             if sid in top_staves:
                 score.remove(top_staves[sid])
     for excerpt in score.findall("Excerpt"):
         score.remove(excerpt)
-    # renumber the remaining staves consecutively
     new_id = 1
-    for i, part in enumerate(part_elements):
-        if i in drop_parts:
-            continue
+    for i in keep:
         for sid in staff_ids[i]:
             if sid in top_staves:
                 top_staves[sid].set("id", str(new_id))
             new_id += 1
-    for part_number, part in enumerate((p for i, p in enumerate(part_elements) if i not in drop_parts), 1):
-        if part.get("id"):
-            part.set("id", str(part_number))
-    return _finish(source, target, tree, inner, kept_parts=len(part_elements) - len(drop_parts))
+    for number, i in enumerate(keep, 1):
+        if part_elements[i].get("id"):
+            part_elements[i].set("id", str(number))
+    return _finish(source, target, tree, inner, kept_parts=len(keep), system_objects_moved=moved)
+
+
+def export_instruments(path: str, output: str, parts: list[int] | None = None, staves: list[int] | None = None, overwrite: bool = False) -> dict:
+    """Write the chosen instruments as their own sheet: a pdf, png, svg, musicxml, mid or mscz file (by the extension of
+    ``output``). The source is never modified."""
+    import tempfile
+    from pathlib import Path
+    from . import scores
+    out = Path(output)
+    if not out.is_absolute():
+        raise MuseScoreError("invalid_arguments", "output must be an absolute path.")
+    with tempfile.TemporaryDirectory(prefix="ms-instrument-") as tmp:
+        temp_score = str(Path(tmp) / "selection.mscz")
+        kept = keep_parts(path, temp_score, parts, True, staves)
+        result = scores.export_score(temp_score, str(out), overwrite=overwrite)
+    result["source"] = str(scores.resolve_score(path))
+    result["kept_parts"] = kept["kept_parts"]
+    return result

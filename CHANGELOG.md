@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Instrumentenauszug (79 Tools, 81 mit Skript-Toolset)
+
+- Neu: `export_instruments` (einzelne Instrumente als Notenblatt, Datei-Tool); `keep_parts` nimmt jetzt auch `staves` und darf Part 1 entfernen: Titelrahmen, Wiederholungen, Umbrueche, Tempo, Probenziffern, Voltas wandern auf die erste verbleibende Zeile. Geprueft: `tests.test_filemeta` (5 OK), Notenbild des Auszugs (Titel, Komponist, Tempo, nur Instrument C). `live_remove_instrument` hat `backup` (MusicXML-Export in den Temp-Ordner vor dem Entfernen): **ungeprueft** im laufenden MuseScore. Probe: Part-Partituren (Auszuege) lassen sich per Plugin-API nicht anlegen (`curScore.excerpts` nur lesbar, `cmd("parts")` oeffnet nur den Dialog); `make_part_score` der Konkurrenz ist ebenfalls eine Kopie mit weniger Instrumenten, nicht MuseScores Auszugsfunktion. Ungeprueft: Voltas/Mehrstimmen/Triolen beim Verschieben, Linux/macOS.
+
 ## 2026-12-10 - Restliche Konkurrenzfunktionen (78 Tools, 80 mit Skript-Toolset)
 
 - Neu: `live_beam_over_rests` (Balken ueber Pausen; GUI-Check `tests/live_beam_gui_check.py` an 4.7.8: Balken laeuft im Notenbild von der 16tel-Note ueber die Pause zur Achtel), `list_instruments` (liest `instruments.xml` der Installation, 589 Instrumente auf Windows/4.7.8), `analyze_harmony` (Akkordnamen aus MusicXML-Export, Schablonenvergleich; `tests/test_analysis.py` OK: C, Dm, Am, G7, C/E). Bewusst nicht umgesetzt: `restore_backup` (Datei-Tools aendern nie das Original), `watch_folder`, `midi_to_score`, Part-Partitur im Fenster (API ungeprobt), `generate_score`/Dorico. Ungeprueft: Linux/macOS (Pfad zu `instruments.xml` dort nur vermutet; `MUSESCORE_INSTRUMENTS` als Ausweg), 4.6.5.
