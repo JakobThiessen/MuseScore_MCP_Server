@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Restliche Konkurrenzfunktionen (78 Tools, 80 mit Skript-Toolset)
+
+- Neu: `live_beam_over_rests` (Balken ueber Pausen; GUI-Check `tests/live_beam_gui_check.py` an 4.7.8: Balken laeuft im Notenbild von der 16tel-Note ueber die Pause zur Achtel), `list_instruments` (liest `instruments.xml` der Installation, 589 Instrumente auf Windows/4.7.8), `analyze_harmony` (Akkordnamen aus MusicXML-Export, Schablonenvergleich; `tests/test_analysis.py` OK: C, Dm, Am, G7, C/E). Bewusst nicht umgesetzt: `restore_backup` (Datei-Tools aendern nie das Original), `watch_folder`, `midi_to_score`, Part-Partitur im Fenster (API ungeprobt), `generate_score`/Dorico. Ungeprueft: Linux/macOS (Pfad zu `instruments.xml` dort nur vermutet; `MUSESCORE_INSTRUMENTS` als Ausweg), 4.6.5.
+
 ## 2026-12-10 - Luecken zur Konkurrenz geschlossen (75 Tools, 77 mit Skript-Toolset)
 
 - Neu live: `live_color_range` (faerben/zuruecksetzen), `live_set_measures_per_system` (Systemsperren), `live_select_measures`, `live_collapse_repeat` (setzt Wiederholungszeichen, loescht gleiche Folgetakte, prueft Gleichheit), `live_set_part` mit `midi_program` (Klang). Neu als Datei-Tools (`filemeta.py`): `set_metadata` (Meta-Tags + Titelrahmen), `set_tempo` (Tempozeichen mit Einheit/Text), `keep_parts`. Geprueft: `tests.test_filemeta` (3 OK), Notenbild der Datei-Tools (Titel, Komponist, Largo, nur Parts A+C), GUI-Check `tests/live_more_gui_check.py` an MuseScore 4.7.8 (Windows, Temp-Kopie): Programm 40, Farbe (nur Takt 5 danach rot, Takt 6 zurueckgesetzt), 4 Systemsperren, Auswahl, Collapse 10 -> 8 Takte mit Wiederholungszeichen 2x; Fehlerfaelle abgelehnt. Probe: `channel.mute` laesst sich nicht setzen (bleibt false), `solo` schon (wirkungslos geprueft: ungeprueft). Ungeprueft: 4.6.5/Linux/macOS, Parts-Excerpts, Tempo bei Mehrstimmen.

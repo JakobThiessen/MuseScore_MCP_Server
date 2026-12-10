@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, drums, editing, filemeta, generate, live, musescore, plugin_install, scoreedit, scores, scripting, spanners, structure, templates, toolsets
+from . import __version__, analysis, drums, editing, filemeta, generate, live, musescore, plugin_install, scoreedit, scores, scripting, spanners, structure, templates, toolsets
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -236,6 +236,26 @@ def keep_parts(
 ) -> dict[str, Any]:
     """Write a copy of a score that contains only the listed instruments (parts), by editing the score file. Part 1 must stay. For the live equivalent use live_remove_instrument."""
     return _guard(filemeta.keep_parts, path, output, parts, overwrite)
+
+
+@mcp.tool()
+def list_instruments(
+    query: Annotated[str | None, Field(max_length=80, description="Filter by text in id, name, group or MusicXML id, e.g. 'guitar'.")] = None,
+    limit: Annotated[int, Field(ge=1, le=700)] = 200,
+) -> dict[str, Any]:
+    """List the instrument ids of the installed MuseScore (name, group, staves). Use an id with live_add_instrument."""
+    return _guard(analysis.list_instruments, query, limit)
+
+
+@mcp.tool()
+def analyze_harmony(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the score (.mscz or .mscx); never modified.")],
+    measure_from: Annotated[int, Field(ge=1, le=100000)] = 1,
+    measure_to: Annotated[int | None, Field(ge=1, le=100000)] = None,
+    step: Annotated[float, Field(ge=0.5, le=8, description="Analysis grid in quarter notes (1 = every beat).")] = 1.0,
+) -> dict[str, Any]:
+    """Name the chords of a score from the pitches of all pitched parts (template match on pitch classes: triads, sevenths, sus, power chords; slash chord for other bass notes). Not a functional/key analysis."""
+    return _guard(analysis.analyze_harmony, path, measure_from, measure_to, step)
 
 
 @mcp.tool()
@@ -988,6 +1008,18 @@ def live_collapse_repeat(
 ) -> dict[str, Any]:
     """Replace a passage that is played twice in a row by one passage between repeat signs (live): sets start/end repeat around first_from..first_to and deletes the identical following measures. Checks that both passages are equal (notes, rests, durations) unless force=true. Needs the MuseScore window to be active (it deletes measures)."""
     return _guard(live.collapse_repeat, first_from, first_to, repeat_from, times, staffs, force)
+
+
+@mcp.tool()
+def live_beam_over_rests(
+    measure_from: Annotated[int, Field(ge=1, le=100000)],
+    measure_to: Annotated[int | None, Field(ge=1, le=100000, description="Default: same measure.")] = None,
+    staff_from: Annotated[int, Field(ge=1, le=64)] = 1,
+    staff_to: Annotated[int | None, Field(ge=1, le=64)] = None,
+    clear: Annotated[bool, Field(description="Reset the rests to automatic beaming instead.")] = False,
+) -> dict[str, Any]:
+    """Let beams run across rests inside a beat (e.g. eighth, eighth rest, eighth stays one beam group), in a measure range (live). One undo step."""
+    return _guard(live.beam_over_rests, measure_from, measure_to, staff_from, staff_to, clear)
 
 
 @mcp.tool()

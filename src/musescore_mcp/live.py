@@ -931,3 +931,9 @@ def collapse_repeat(first_from: int, first_to: int, repeat_from: int, times: int
     result = delete_measures(repeat_from, repeat_to)
     result.update({"repeat_from": first_from, "repeat_to": first_to, "times": times, "deleted": f"{repeat_from}-{repeat_to}"})
     return result
+
+
+def beam_over_rests(measure_from: int, measure_to: int | None, staff_from: int, staff_to: int | None, clear: bool) -> dict:
+    if measure_to is not None and measure_to < measure_from:
+        raise MuseScoreError("invalid_arguments", "measure_to must not be smaller than measure_from.")
+    return BRIDGE.call("beam_rests", {"measure_from": measure_from, "measure_to": measure_to, "staff_from": staff_from, "staff_to": staff_to, "clear": clear})

@@ -94,6 +94,8 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `live_select_measures` | Taktbereich markieren/Auswahl loeschen |
 | `live_collapse_repeat` | gleiche Folgetakte durch Wiederholungszeichen ersetzen (prueft Gleichheit) |
 | `set_metadata` / `set_tempo` / `keep_parts` | Datei-Tools: Metadaten+Titelrahmen, Tempo, nur gewaehlte Parts behalten |
+| `live_beam_over_rests` | Balken ueber Pausen innerhalb eines Schlags (`beamMode` middle) |
+| `list_instruments` / `analyze_harmony` | Datei-Tools: Instrumenten-IDs der Installation (`instruments.xml`), Akkordnamen aus den Tonhoehen (Schablonenvergleich) |
 | `live_remove_instrument` | Part entfernen (`removeParts`); letzter Part bleibt |
 | `live_rename_instrument` | Lang-/Kurzname (`setInstrumentName`/`setInstrumentAbbreviature`) |
 | `live_move_instrument` | Reihenfolge (`moveParts`) |

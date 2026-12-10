@@ -1107,6 +1107,45 @@ MuseScore {
         return { selected: curScore.selection.isRange, measure_from: a.measure_from, measure_to: a.measure_to || a.measure_from }
     }
 
+    // Beam over rests: a rest between two beamable notes of the same beat group continues the beam (beamMode "middle");
+    // clear=true gives the rests automatic beaming back. Groups are beats (compound meters: dotted quarters).
+    function opBeamRests(a) {
+        if (!curScore) throw "no score open"
+        var from = measureRange(a.measure_from), to = measureRange(a.measure_to || a.measure_from)
+        var staffFrom = (a.staff_from || 1) - 1, staffTo = a.staff_to || curScore.nstaves
+        var changed = 0
+        curScore.startCmd()
+        try {
+            for (var m = from.m; m; m = m.nextMeasure) {
+                var sig = m.timesigActual
+                var compound = sig && sig.denominator === 8 && sig.numerator > 3 && sig.numerator % 3 === 0
+                var group = compound ? 720 : (sig && sig.denominator ? 1920 / sig.denominator : 480)
+                for (var s = staffFrom; s < staffTo; s++) {
+                    for (var v = 0; v < 4; v++) {
+                        var items = []
+                        for (var seg = m.firstSegment; seg; seg = seg.nextInMeasure) {
+                            var el = seg.elementAt(s * 4 + v)
+                            if (el && (el.type === Element.CHORD || el.type === Element.REST)) items.push({ tick: seg.tick - m.firstSegment.tick, cr: el })
+                        }
+                        for (var i = 0; i < items.length; i++) {
+                            if (items[i].cr.type !== Element.REST) continue
+                            if (a.clear) { if (items[i].cr.beamMode !== 0) { items[i].cr.beamMode = 0; changed++ } continue }
+                            var g = Math.floor(items[i].tick / group), before = false, after = false
+                            for (var b = i - 1; b >= 0 && Math.floor(items[b].tick / group) === g; b--)
+                                if (items[b].cr.type === Element.CHORD) { before = items[b].cr.actualDuration.ticks < 480; break }
+                            for (var f = i + 1; f < items.length && Math.floor(items[f].tick / group) === g; f++)
+                                if (items[f].cr.type === Element.CHORD) { after = items[f].cr.actualDuration.ticks < 480; break }
+                            if (before && after && items[i].cr.actualDuration.ticks < 480 && items[i].cr.beamMode !== 2) { items[i].cr.beamMode = 2; changed++ }
+                        }
+                    }
+                }
+                if (m === to.m) break
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { changed_rests: changed, cleared: !!a.clear }
+    }
+
     function run(op, args) {
         if (op === "info") return opInfo()
         if (op === "read") return opRead(args)
@@ -1150,6 +1189,7 @@ MuseScore {
         if (op === "part_edit") return opPartEdit(args)
         if (op === "color_range") return opColorRange(args)
         if (op === "systems") return opSystems(args)
+        if (op === "beam_rests") return opBeamRests(args)
         if (op === "select_measures") return opSelectMeasures(args)
         if (op === "redo") { cmd("redo"); return { redone: true } }
         if (op === "script") return runScript(args.code)
