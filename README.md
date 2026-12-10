@@ -105,7 +105,7 @@ Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, 
 | Text and markings | chord symbols, lyrics, staff/system text, dynamics, fingering, bowing, metadata, remove annotations | hairpins, guitar fret diagrams | - |
 | Layout and style | read/write style (page, margins, fonts, spacing) | - | - |
 | Files and export | PDF, PNG, SVG, MusicXML, MIDI, audio export, import, batch, transpose, new score from MuseScore templates, drum charts, undo/redo | write MSCZ without MuseScore (deliberately not done) | Guitar Pro import |
-| Other | opt-in script execution, development hot reload | playback (deliberately not done) | enabling the plugin in MuseScore is manual (`install_live_plugin` copies the file); macOS (file backend and live plugin) and MuseScore 4.6.5 untested |
+| Other | opt-in script execution, development hot reload | playback (deliberately not done) | enabling the plugin in MuseScore is manual (`install_live_plugin` copies the file); macOS (file backend and live plugin); the file backend was also run with MuseScore 4.6.5 on Linux (42 tests, 4.6 lists chord notes without pitches) and MuseScore 4.6.5 untested |
 
 ## Examples
 

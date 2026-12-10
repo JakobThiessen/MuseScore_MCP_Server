@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - MuseScore 4.6.5 (Linux/WSL, Datei-Backend)
+
+- AppImage 4.6.5 (Build 653f38d) in WSL2: `unittest tests.test_integration tests.test_editing tests.test_drums tests.test_templates tests.test_structure tests.test_transform tests.test_plugin_install` -> 42 Tests OK (2 uebersprungen). Unterschied zu 4.7.x: `--score-elements` liefert Akkorde ohne Tonhoehen, `list_elements` kann sie dort nicht expandieren; zwei Tests entsprechend versionstolerant gemacht. **Ungeprueft:** Live-Plugin unter 4.6.5 (nur frueher unter Windows genutzt, nicht neu).
+
 ## 2026-12-10 - Volle Testsuite, Live-Plugin unter Linux, Lizenzrecherche
 
 - `python -m unittest discover -s tests -p "test_*.py"` unter Windows: 69 Tests OK (224 s). Live-Plugin unter Linux (WSL2, AppImage 4.7.8 unter Xvfb, `QT_QUICK_BACKEND=software`): Plugin im Plugin-Manager aktiviert, Tastenkuerzel Ctrl+Alt+M vergeben (Untermenue per xdotool nicht bedienbar), Bridge im WSL-venv: `read_measures` (C D E F), `write_measure`, `set_chord_symbols` (Am), `set_key_signature` -> korrekt gelesen. **Nebenbei:** WSL2 und Windows teilen `127.0.0.1`; beim ersten Versuch hat das Windows-Plugin meiner Demo-Instanz (Temp-Kopie, PID 38292, eigener Prozess) die WSL-Bridge angesprochen und Takt 2/Akkordsymbol/Tonart der Demo-Kopie veraendert; ich habe diese Demo-Instanz beendet und den Test wiederholt. Lehre: Live-Tests unter WSL nur ohne laufende Windows-Plugin-Instanz. Lizenz-Recherche (L1) siehe `docs/RESEARCH.md`: keine allgemeine GPL-Pflicht gefunden, nicht offiziell bestaetigt. macOS weiter ungeprueft.
