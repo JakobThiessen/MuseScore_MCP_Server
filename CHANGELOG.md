@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - README: Fortschrittszahlen und Beispielbilder
+
+- Fortschritt aus `docs/COVERAGE.md` gezaehlt (105 Eintraege: 87 umgesetzt, 13 teilweise, 3 nicht moeglich, 2 bewusst nicht); 56 Tools. Beispielbilder in `docs/images/` (erzeugt von `docs/images/make_images.py` mit dem Datei-Backend: create_score, transpose, drum_chart, template). Bilder der Live-Funktionen fehlen noch.
+
 ## 2026-12-10 - Clones-Badge
 
 - Workflow `traffic.yml` lief mit dem Secret `TRAFFIC_TOKEN` durch (Branch `traffic-data` angelegt); Clones-Badge in beiden READMEs ergaenzt.

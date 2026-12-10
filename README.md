@@ -104,6 +104,8 @@ This is an unofficial, community project. It is not affiliated with, endorsed by
 
 Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, MuseScore 4.7.8, Windows 11). Details per entry there.
 
+**Progress: 87 of 105 functions implemented, 13 partly, 5 not possible or deliberately not done** (56 tools, 58 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
+
 | Area | Implemented | Not possible (plugin API) | Open / unverified |
 |---|---|---|---|
 | Read and analyse | score info, elements, parts, structure, statistics, harmony/lyrics, style, selection | - | - |
@@ -114,6 +116,18 @@ Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, 
 | Layout and style | read/write style (page, margins, fonts, spacing) | - | - |
 | Files and export | PDF, PNG, SVG, MusicXML, MIDI, audio export, import, batch, transpose, new score from MuseScore templates, drum charts, undo/redo | write MSCZ without MuseScore (deliberately not done) | Guitar Pro import |
 | Other | opt-in script execution, development hot reload | playback (deliberately not done) | installing the plugin is manual; Linux/macOS and MuseScore 4.6.5 untested |
+
+## Examples
+
+All images are produced by the server itself (file backend, exported with MuseScore); the script is [docs/images/make_images.py](docs/images/make_images.py).
+
+| `create_score`: melody, chord symbols, lyrics, tempo and key change | `transpose_score`: the same score a major second up |
+|---|---|
+| ![create_score](docs/images/create_score.png) | ![transpose](docs/images/transpose.png) |
+
+| `create_drum_chart`: rock groove from a step pattern | `create_score_from_template`: String Quartet template |
+|---|---|
+| ![drum chart](docs/images/drum_chart.png) | ![template](docs/images/template.png) |
 
 ## Known limits
 

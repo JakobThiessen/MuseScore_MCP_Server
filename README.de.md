@@ -104,6 +104,8 @@ Inoffizielles Community-Projekt, nicht mit MuseScore oder Muse Group verbunden o
 
 Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, MuseScore 4.7.8, Windows 11). Einzelheiten je Eintrag dort.
 
+**Stand: 87 von 105 Funktionen umgesetzt, 13 teilweise, 5 nicht moeglich oder bewusst nicht** (56 Tools, 58 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
+
 | Bereich | Umgesetzt | Nicht moeglich (Plugin-API) | Offen / ungeprueft |
 |---|---|---|---|
 | Lesen und Auswerten | Score-Info, Elemente, Parts, Struktur, Statistik, Harmonien/Liedtext, Stil, Auswahl | - | - |
@@ -114,6 +116,18 @@ Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, Mu
 | Layout und Stil | Stil lesen/schreiben (Seite, Raender, Schriften, Abstaende) | - | - |
 | Dateien und Export | PDF, PNG, SVG, MusicXML, MIDI, Audio, Import, Stapel, Transponieren, neue Partitur aus MuseScore-Vorlagen, Schlagzeug-Charts, Undo/Redo | MSCZ ohne MuseScore schreiben (bewusst nicht) | Guitar-Pro-Import |
 | Sonstiges | Skriptausfuehrung (opt-in), Hot-Reload fuer die Entwicklung | Wiedergabe (bewusst nicht) | Plugin-Installation manuell; Linux/macOS und MuseScore 4.6.5 ungeprueft |
+
+## Beispiele
+
+Alle Bilder erzeugt der Server selbst (Datei-Backend, Export mit MuseScore); das Skript ist [docs/images/make_images.py](docs/images/make_images.py).
+
+| `create_score`: Melodie, Akkordsymbole, Liedtext, Tempo- und Tonartwechsel | `transpose_score`: dieselbe Partitur eine grosse Sekunde hoeher |
+|---|---|
+| ![create_score](docs/images/create_score.png) | ![transpose](docs/images/transpose.png) |
+
+| `create_drum_chart`: Rock-Groove aus einem Step-Muster | `create_score_from_template`: Vorlage Streichquartett |
+|---|---|
+| ![Schlagzeug-Chart](docs/images/drum_chart.png) | ![Vorlage](docs/images/template.png) |
 
 ## Bekannte Grenzen
 
