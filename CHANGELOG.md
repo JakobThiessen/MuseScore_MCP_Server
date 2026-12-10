@@ -2,6 +2,11 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Fix: falsche Schreibweise nach Tonartwechsel (0.19.1)
+
+- **Ursache:** `live_set_key_signature` setzte nur `KeySig.key`; `concertKey` blieb ungueltig (-8). MuseScore leitete die Schreibweise spaeter geschriebener Noten daraus ab: in G-Dur wurde G zu Abb, E zu Fb, A zu Bbb.
+- **Fix:** das Plugin setzt zusaetzlich `concertKey`. Belegt in 4.7.8 live (Hot-Reload): G-Dur G E F# A, Es-Dur-Vorzeichen (-3) Bb Eb Ab C, C-Dur C E G B jeweils richtig gelesen (`tests/live_key_gui_check.py`, neu). Vorher reproduziert: derselbe Aufruf lieferte Abb/Fb/Bbb. Bereits geschriebene Noten behalten ihre alte Schreibweise (mit `live_respell_notes` korrigieren). Das installierte normale Plugin braucht einen MuseScore-Neustart.
+
 ## 2026-12-10 - README: Screenshots der Live-Funktionen
 
 - Drei Screenshots (MuseScore 4.7.8, Kopie `demo.mscz` im Temp-Ordner, Plugin per Hot-Reload-Lader): Schreiben/Akkorde/Text/Dynamik/Artikulation, Krebs, Klarinette in B. Zugeschnitten auf die Partitur.

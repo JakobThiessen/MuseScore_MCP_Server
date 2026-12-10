@@ -238,6 +238,7 @@ MuseScore {
         try {
             var k = newElement(Element.KEYSIG)
             k.key = a.fifths
+            k.concertKey = a.fifths   // without it concertKey stays invalid (-8) and notes written afterwards are spelled with double flats
             cursor.add(k)
         } catch (e) { curScore.endCmd(true); throw e }
         curScore.endCmd()
