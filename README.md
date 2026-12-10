@@ -120,6 +120,10 @@ All images are produced by the server itself (file backend, exported with MuseSc
 |---|---|
 | ![drum chart](docs/images/drum_chart.png) | ![template](docs/images/template.png) |
 
+| `add_spanners`: hairpins (crescendo, diminuendo) and 1st/2nd endings written into a copy of the score |
+|---|
+| ![add_spanners](docs/images/add_spanners.png) |
+
 ### Live backend (screenshots of the open score in MuseScore 4.7.8)
 
 The same scene each time: an AI assistant writes into the open score through the plugin. Source: [tests/live_*_gui_check.py](tests).

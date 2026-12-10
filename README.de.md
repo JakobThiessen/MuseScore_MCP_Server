@@ -120,6 +120,10 @@ Alle Bilder erzeugt der Server selbst (Datei-Backend, Export mit MuseScore); das
 |---|---|
 | ![Schlagzeug-Chart](docs/images/drum_chart.png) | ![Vorlage](docs/images/template.png) |
 
+| `add_spanners`: Hairpins (Crescendo, Diminuendo) und 1./2. Volta in eine Kopie der Partitur geschrieben |
+|---|
+| ![add_spanners](docs/images/add_spanners.png) |
+
 ### Live-Backend (Screenshots der offenen Partitur in MuseScore 4.7.8)
 
 Jeweils dieselbe Szene: ein KI-Assistent schreibt ueber das Plugin in die offene Partitur. Quelle: [tests/live_*_gui_check.py](tests).

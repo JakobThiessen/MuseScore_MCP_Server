@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from musescore_mcp import drums, editing, generate, scores, templates  # noqa: E402
+from musescore_mcp import drums, editing, generate, scores, spanners, templates  # noqa: E402
 
 OUT = Path(__file__).resolve().parent
 
@@ -45,6 +45,11 @@ with tempfile.TemporaryDirectory() as tmp:
     transposed = tmp / "song_d.mscz"
     editing.transpose_score(str(score), str(transposed), mode="interval", interval="M2", direction="up")
     png(transposed, "transpose")
+
+    marked = tmp / "song_marked.mscz"
+    spanners.add_spanners(str(score), str(marked), hairpins=[{"kind": "crescendo", "measure": 1, "to_measure": 2}, {"kind": "diminuendo", "measure": 3, "beat": 2, "to_measure": 4}],
+                          voltas=[{"measure_from": 5, "measure_to": 5, "endings": [1], "repeat_end": True}, {"measure_from": 6, "measure_to": 6, "endings": [2], "closed": False}])
+    png(marked, "add_spanners")
 
     drum = tmp / "groove.mscz"
     drums.create_drum_chart({"pattern": {"hihat": "x.x.x.x.x.x.x.xx", "snare": "....x.......x...", "kick": "x.....x.x.......", "crash": "x..............."},
