@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, drums, editing, generate, live, musescore, plugin_install, scoreedit, scores, scripting, spanners, structure, templates, toolsets
+from . import __version__, drums, editing, filemeta, generate, live, musescore, plugin_install, scoreedit, scores, scripting, spanners, structure, templates, toolsets
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -199,6 +199,43 @@ def set_barlines(
 ) -> dict[str, Any]:
     """Write a copy of a score with other barlines (double, dashed, dotted, final, heavy, ...) at the end of measures, on all staves, by editing the score file (the plugin API cannot). Repeat signs are set with the live repeat tools."""
     return _guard(scoreedit.set_barlines, path, output, [i.model_dump() for i in items], overwrite)
+
+
+@mcp.tool()
+def set_metadata(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],
+    tags: Annotated[dict[str, str], Field(min_length=1, max_length=32, description="title, subtitle, composer, lyricist, arranger, copyright or any other meta tag -> text. Title, subtitle, composer and lyricist also update the title frame.")],
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Write a copy of a score with new metadata (title, composer, ...) and matching title-frame texts, by editing the score file (no MuseScore window needed)."""
+    return _guard(filemeta.set_metadata, path, output, tags, overwrite)
+
+
+@mcp.tool()
+def set_tempo(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],
+    measure: Annotated[int, Field(ge=1, le=100000)],
+    bpm: Annotated[float, Field(ge=10, le=400)],
+    beat: Annotated[float, Field(ge=0, le=64, description="0-based beat in quarter notes; a note or rest must start there (staff 1, voice 1).")] = 0,
+    unit: Annotated[Literal["quarter", "half", "eighth", "dotted_quarter"], Field(description="Beat unit the bpm refers to.")] = "quarter",
+    text: Annotated[str | None, Field(max_length=100, description="Optional word in front, e.g. Allegro.")] = None,
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Write a copy of a score with a tempo mark (replacing an existing one at that position) by editing the score file."""
+    return _guard(filemeta.set_tempo, path, output, measure, bpm, beat, unit, text, overwrite)
+
+
+@mcp.tool()
+def keep_parts(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],
+    parts: Annotated[list[int], Field(min_length=1, max_length=64, description="1-based part numbers to keep; must include part 1.")],
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Write a copy of a score that contains only the listed instruments (parts), by editing the score file. Part 1 must stay. For the live equivalent use live_remove_instrument."""
+    return _guard(filemeta.keep_parts, path, output, parts, overwrite)
 
 
 @mcp.tool()
@@ -788,9 +825,10 @@ def live_set_part(
     show: Annotated[bool | None, Field(description="Show or hide the part in the score.")] = None,
     volume: Annotated[int | None, Field(ge=0, le=127, description="Playback volume; 0 silences the part (a real mute switch is not available in 4.6.5).")] = None,
     pan: Annotated[int | None, Field(ge=0, le=127, description="Stereo position, 64 = centre.")] = None,
+    midi_program: Annotated[int | None, Field(ge=0, le=127, description="General MIDI program number of the sound (0 piano, 40 violin, 73 flute ...).")] = None,
 ) -> dict[str, Any]:
-    """Show/hide a part and set its playback volume and pan (live, applies to all its sound channels). One undo step. Does not start playback."""
-    return _guard(live.set_part, part, show, volume, pan)
+    """Show/hide a part and set its playback volume, pan and sound (MIDI program) (live, applies to all its sound channels). One undo step. Does not start playback. A real mute/solo switch is not available through the plugin API: volume 0 silences a part."""
+    return _guard(live.set_part, part, show, volume, pan, midi_program)
 
 
 class FingeringItem(BaseModel):
@@ -902,6 +940,54 @@ def live_move_instrument(
 ) -> dict[str, Any]:
     """Move an instrument to another position in the score order (live). One undo step."""
     return _guard(live.edit_part, "move", part, None, None, to_part)
+
+
+@mcp.tool()
+def live_color_range(
+    measure_from: Annotated[int, Field(ge=1, le=100000)],
+    measure_to: Annotated[int | None, Field(ge=1, le=100000, description="Default: same measure.")] = None,
+    color: Annotated[str | None, Field(pattern=r"^#[0-9a-fA-F]{6}$", description="Color such as #ff0000; omit to reset to the default (black).")] = None,
+    what: Annotated[list[Literal["notes", "rests", "barlines", "annotations"]], Field(description="Which elements to color; annotations = dynamics, texts, chord symbols.")] = ["notes", "rests", "barlines"],
+    staff_from: Annotated[int, Field(ge=1, le=64)] = 1,
+    staff_to: Annotated[int | None, Field(ge=1, le=64, description="Default: all staves.")] = None,
+) -> dict[str, Any]:
+    """Color (highlight) elements in a measure range of the open score (live), or reset them to black. One undo step. Returns how many elements were colored."""
+    return _guard(live.color_range, measure_from, measure_to, staff_from, staff_to, color, list(what))
+
+
+@mcp.tool()
+def live_set_measures_per_system(
+    measure_from: Annotated[int, Field(ge=1, le=100000)],
+    measure_to: Annotated[int, Field(ge=1, le=100000)],
+    per_system: Annotated[int, Field(ge=0, le=32, description="Measures per line; 0 removes the system locks in the range.")],
+) -> dict[str, Any]:
+    """Lock a fixed number of measures per system (line) in a measure range (live; uses MuseScore's system locks). One undo step."""
+    return _guard(live.set_measures_per_system, measure_from, measure_to, per_system)
+
+
+@mcp.tool()
+def live_select_measures(
+    measure_from: Annotated[int | None, Field(ge=1, le=100000)] = None,
+    measure_to: Annotated[int | None, Field(ge=1, le=100000, description="Default: same measure.")] = None,
+    staff_from: Annotated[int, Field(ge=1, le=64)] = 1,
+    staff_to: Annotated[int | None, Field(ge=1, le=64)] = None,
+    clear: Annotated[bool, Field(description="Clear the selection instead.")] = False,
+) -> dict[str, Any]:
+    """Select a measure range in the open score (live), so the user sees it highlighted in MuseScore, or clear the selection. live_read_selection reads it back."""
+    return _guard(live.select_measures, measure_from, measure_to, staff_from, staff_to, clear)
+
+
+@mcp.tool()
+def live_collapse_repeat(
+    first_from: Annotated[int, Field(ge=1, le=100000)],
+    first_to: Annotated[int, Field(ge=1, le=100000)],
+    repeat_from: Annotated[int, Field(ge=2, le=100000, description="First measure of the repetition; must directly follow first_to.")],
+    times: Annotated[int, Field(ge=2, le=99, description="Total number of plays.")] = 2,
+    staffs: Annotated[int, Field(ge=1, le=64, description="Number of staves to compare for equality.")] = 1,
+    force: Annotated[bool, Field(description="Collapse even if the two passages differ.")] = False,
+) -> dict[str, Any]:
+    """Replace a passage that is played twice in a row by one passage between repeat signs (live): sets start/end repeat around first_from..first_to and deletes the identical following measures. Checks that both passages are equal (notes, rests, durations) unless force=true. Needs the MuseScore window to be active (it deletes measures)."""
+    return _guard(live.collapse_repeat, first_from, first_to, repeat_from, times, staffs, force)
 
 
 @mcp.tool()

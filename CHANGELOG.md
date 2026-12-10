@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Luecken zur Konkurrenz geschlossen (75 Tools, 77 mit Skript-Toolset)
+
+- Neu live: `live_color_range` (faerben/zuruecksetzen), `live_set_measures_per_system` (Systemsperren), `live_select_measures`, `live_collapse_repeat` (setzt Wiederholungszeichen, loescht gleiche Folgetakte, prueft Gleichheit), `live_set_part` mit `midi_program` (Klang). Neu als Datei-Tools (`filemeta.py`): `set_metadata` (Meta-Tags + Titelrahmen), `set_tempo` (Tempozeichen mit Einheit/Text), `keep_parts`. Geprueft: `tests.test_filemeta` (3 OK), Notenbild der Datei-Tools (Titel, Komponist, Largo, nur Parts A+C), GUI-Check `tests/live_more_gui_check.py` an MuseScore 4.7.8 (Windows, Temp-Kopie): Programm 40, Farbe (nur Takt 5 danach rot, Takt 6 zurueckgesetzt), 4 Systemsperren, Auswahl, Collapse 10 -> 8 Takte mit Wiederholungszeichen 2x; Fehlerfaelle abgelehnt. Probe: `channel.mute` laesst sich nicht setzen (bleibt false), `solo` schon (wirkungslos geprueft: ungeprueft). Ungeprueft: 4.6.5/Linux/macOS, Parts-Excerpts, Tempo bei Mehrstimmen.
+
 ## 2026-12-10 - Version 0.23.0
 
 - Release 0.23.0 mit den sieben neuen Live-Tools (CI-Lauf 48555019064 gruen auf Windows/Linux/macOS).

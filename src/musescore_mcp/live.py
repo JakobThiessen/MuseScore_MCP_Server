@@ -548,12 +548,14 @@ def set_layout(measure: int, line_break: str | None, stretch: float | None) -> d
     return BRIDGE.call("layout", {"measure": measure, "line_break": line_break, "stretch": stretch})
 
 
-def set_part(part: int, show: bool | None, volume: int | None, pan: int | None) -> dict:
-    if show is None and volume is None and pan is None:
-        raise MuseScoreError("invalid_arguments", "Give show, volume and/or pan.")
+def set_part(part: int, show: bool | None, volume: int | None, pan: int | None, midi_program: int | None = None) -> dict:
+    if show is None and volume is None and pan is None and midi_program is None:
+        raise MuseScoreError("invalid_arguments", "Give show, volume, pan and/or midi_program.")
     if volume is not None and not 0 <= volume <= 127 or pan is not None and not 0 <= pan <= 127:
         raise MuseScoreError("invalid_arguments", "volume and pan must be 0..127 (pan 64 = centre).")
-    return BRIDGE.call("part", {"part": part, "show": show, "volume": volume, "pan": pan})
+    if midi_program is not None and not 0 <= midi_program <= 127:
+        raise MuseScoreError("invalid_arguments", "midi_program must be 0..127 (General MIDI program number, 0 = piano).")
+    return BRIDGE.call("part", {"part": part, "show": show, "volume": volume, "pan": pan, "midi_program": midi_program})
 
 
 def add_fingering(measure: int, items: list[dict], staff: int, voice: int) -> dict:
@@ -876,3 +878,56 @@ def edit_part(action: str, part: int, name: str | None = None, abbreviation: str
     if action == "move" and to_part is None:
         raise MuseScoreError("invalid_arguments", "move needs to_part.")
     return BRIDGE.call("part_edit", {"action": action, "part": part, "name": name, "abbreviation": abbreviation, "to_part": to_part})
+
+
+def color_range(measure_from: int, measure_to: int | None, staff_from: int, staff_to: int | None, color: str | None, what: list[str]) -> dict:
+    import re
+    if color is not None and not re.fullmatch(r"#[0-9a-fA-F]{6}", color):
+        raise MuseScoreError("invalid_arguments", "color must look like #ff0000 (omit it to reset to the default black).")
+    bad = [w for w in what if w not in ("notes", "rests", "barlines", "annotations")]
+    if bad:
+        raise MuseScoreError("invalid_arguments", f"what must contain notes, rests, barlines and/or annotations, not {bad}.")
+    if measure_to is not None and measure_to < measure_from:
+        raise MuseScoreError("invalid_arguments", "measure_to must not be smaller than measure_from.")
+    return BRIDGE.call("color_range", {"measure_from": measure_from, "measure_to": measure_to, "staff_from": staff_from, "staff_to": staff_to, "color": color, "what": what})
+
+
+def set_measures_per_system(measure_from: int, measure_to: int, per_system: int) -> dict:
+    if measure_to < measure_from:
+        raise MuseScoreError("invalid_arguments", "measure_to must not be smaller than measure_from.")
+    if not 0 <= per_system <= 32:
+        raise MuseScoreError("invalid_arguments", "per_system must be 0..32 (0 removes the system locks).")
+    return BRIDGE.call("systems", {"measure_from": measure_from, "measure_to": measure_to, "per_system": per_system})
+
+
+def select_measures(measure_from: int | None, measure_to: int | None, staff_from: int, staff_to: int | None, clear: bool) -> dict:
+    if not clear and measure_from is None:
+        raise MuseScoreError("invalid_arguments", "Give measure_from, or clear=true.")
+    if measure_from is not None and measure_to is not None and measure_to < measure_from:
+        raise MuseScoreError("invalid_arguments", "measure_to must not be smaller than measure_from.")
+    return BRIDGE.call("select_measures", {"measure_from": measure_from, "measure_to": measure_to, "staff_from": staff_from, "staff_to": staff_to, "clear": clear})
+
+
+def _passage(measure_from: int, measure_to: int, staff: int) -> list:
+    events = read_measures(measure_from, measure_to, staff, 1).get("events", [])
+    return [(e.get("measure", 0) - measure_from, e.get("beat"), e.get("type"), tuple(e.get("pitches") or ()), e.get("duration"), e.get("dots")) for e in events]
+
+
+def collapse_repeat(first_from: int, first_to: int, repeat_from: int, times: int, staffs: int, force: bool) -> dict:
+    """Turn a passage played twice in a row into one passage between repeat signs: set start/end repeat around the first
+    occurrence and delete the immediately following identical measures."""
+    if first_from < 1 or first_to < first_from:
+        raise MuseScoreError("invalid_arguments", "first_to must not be smaller than first_from.")
+    if repeat_from != first_to + 1:
+        raise MuseScoreError("invalid_arguments", "repeat_from must be the measure right after first_to (the repeat must follow immediately).")
+    length = first_to - first_from + 1
+    repeat_to = repeat_from + length - 1
+    if not force:
+        for staff in range(1, staffs + 1):
+            if _passage(first_from, first_to, staff) != _passage(repeat_from, repeat_to, staff):
+                raise MuseScoreError("invalid_arguments", f"Measures {first_from}-{first_to} and {repeat_from}-{repeat_to} differ on staff {staff}; use force=true to collapse anyway.")
+    set_repeats(first_from, True, None, None)
+    set_repeats(first_to, None, True, times)
+    result = delete_measures(repeat_from, repeat_to)
+    result.update({"repeat_from": first_from, "repeat_to": first_to, "times": times, "deleted": f"{repeat_from}-{repeat_to}"})
+    return result

@@ -544,11 +544,12 @@ MuseScore {
                     var ch = p.instruments[i].channels[c]
                     if (a.volume !== undefined && a.volume !== null) ch.volume = a.volume
                     if (a.pan !== undefined && a.pan !== null) ch.pan = a.pan
+                    if (a.midi_program !== undefined && a.midi_program !== null) ch.midiProgram = a.midi_program
                 }
         } catch (e) { curScore.endCmd(true); throw e }
         curScore.endCmd()
         var ch0 = p.instruments[0].channels[0]
-        return { part: a.part, show: p.show, volume: ch0.volume, pan: ch0.pan }
+        return { part: a.part, show: p.show, volume: ch0.volume, pan: ch0.pan, midi_program: ch0.midiProgram }
     }
 
     function opFingering(a) {
@@ -1042,6 +1043,70 @@ MuseScore {
         return { parts: partNames() }
     }
 
+    function colorElement(el, color) {
+        try { el.color = color; return 1 } catch (e) { return 0 }
+    }
+
+    function opColorRange(a) {
+        if (!curScore) throw "no score open"
+        var from = measureRange(a.measure_from), to = measureRange(a.measure_to || a.measure_from)
+        var staffFrom = (a.staff_from || 1) - 1, staffTo = a.staff_to || curScore.nstaves
+        var what = a.what && a.what.length ? a.what : ["notes", "rests", "barlines"]
+        var color = a.color || "#000000"   // black is the default color: clearing = coloring black
+        var counts = { notes: 0, rests: 0, barlines: 0, annotations: 0 }
+        curScore.startCmd()
+        try {
+            for (var m = from.m; m; m = m.nextMeasure) {
+                for (var seg = m.firstSegment; seg; seg = seg.nextInMeasure) {
+                    for (var tr = staffFrom * 4; tr < staffTo * 4; tr++) {
+                        var el = seg.elementAt(tr)
+                        if (!el) continue
+                        if (el.type === Element.CHORD && what.indexOf("notes") >= 0) {
+                            for (var n = 0; n < el.notes.length; n++) counts.notes += colorElement(el.notes[n], color)
+                            if (el.stem) colorElement(el.stem, color)
+                        } else if (el.type === Element.REST && what.indexOf("rests") >= 0) counts.rests += colorElement(el, color)
+                        else if (el.type === Element.BAR_LINE && what.indexOf("barlines") >= 0) counts.barlines += colorElement(el, color)
+                    }
+                    if (what.indexOf("annotations") >= 0) {
+                        var an = seg.annotations
+                        for (var i = 0; i < an.length; i++) {
+                            var track = an[i].track
+                            if (track >= staffFrom * 4 && track < staffTo * 4) counts.annotations += colorElement(an[i], color)
+                        }
+                    }
+                }
+                if (m === to.m) break
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        counts.color = color
+        return counts
+    }
+
+    function opSystems(a) {
+        if (!curScore) throw "no score open"
+        var from = measureRange(a.measure_from), to = measureRange(a.measure_to)
+        if (a.per_system < 0 || a.per_system > 32) throw "per_system must be 0..32 (0 removes the system locks)"
+        // addRemoveSystemLocks acts on the selection made BEFORE the undo step; a range ending at the score's end must reach past it
+        curScore.selection.clear()
+        curScore.selection.selectRange(from.start, to.end === 2147483647 ? curScore.lastSegment.tick + 1 : to.end, 0, curScore.nstaves)
+        curScore.startCmd()
+        try { curScore.addRemoveSystemLocks(a.per_system, false) } catch (e) { curScore.endCmd(true); throw e }
+        curScore.selection.clear()
+        curScore.endCmd()
+        return { measure_from: a.measure_from, measure_to: a.measure_to, per_system: a.per_system }
+    }
+
+    function opSelectMeasures(a) {
+        if (!curScore) throw "no score open"
+        if (a.clear) { curScore.selection.clear(); return { selected: false } }
+        var from = measureRange(a.measure_from), to = measureRange(a.measure_to || a.measure_from)
+        var staffFrom = (a.staff_from || 1) - 1, staffTo = a.staff_to || curScore.nstaves
+        curScore.selection.clear()
+        curScore.selection.selectRange(from.start, to.end === 2147483647 ? curScore.lastSegment.tick + 1 : to.end, staffFrom, staffTo)
+        return { selected: curScore.selection.isRange, measure_from: a.measure_from, measure_to: a.measure_to || a.measure_from }
+    }
+
     function run(op, args) {
         if (op === "info") return opInfo()
         if (op === "read") return opRead(args)
@@ -1083,6 +1148,9 @@ MuseScore {
         if (op === "barlines") return opBarlines(args)
         if (op === "ghost_notes") return opGhostNotes(args)
         if (op === "part_edit") return opPartEdit(args)
+        if (op === "color_range") return opColorRange(args)
+        if (op === "systems") return opSystems(args)
+        if (op === "select_measures") return opSelectMeasures(args)
         if (op === "redo") { cmd("redo"); return { redone: true } }
         if (op === "script") return runScript(args.code)
         if (op === "undo") { cmd("undo"); return { undone: true } }

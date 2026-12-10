@@ -95,7 +95,7 @@ Inoffizielles Community-Projekt, nicht mit MuseScore oder Muse Group verbunden o
 
 Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, MuseScore 4.7.8, Windows 11). Einzelheiten je Eintrag dort.
 
-**Stand: 95 von 105 Funktionen umgesetzt, 5 teilweise, 5 nicht moeglich oder bewusst nicht** (68 Tools, 70 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
+**Stand: 95 von 105 Funktionen umgesetzt, 5 teilweise, 5 nicht moeglich oder bewusst nicht** (75 Tools, 77 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
 
 | Bereich | Umgesetzt | Nicht moeglich (Plugin-API) | Offen / ungeprueft |
 |---|---|---|---|
@@ -142,7 +142,7 @@ Jeweils dieselbe Szene: ein KI-Assistent schreibt ueber das Plugin in die offene
 
 ## Bekannte Grenzen
 
-Entwickelt und geprueft mit MuseScore 4.7.8. Glissandi gehen ueber die Plugin-API nicht; die Datei-Tools `add_spanners`, `add_ghost_notes`, `set_barlines` und `delete_measures` schreiben sie (und Voltas, Hairpins, Klammern um Noten, Taktstriche, Takte loeschen) ohne laufendes MuseScore in eine Kopie der Partitur. Mit MuseScore 4.7.8 erledigen die Live-Tools `live_add_spanners`, `live_set_barlines`, `live_set_ghost_notes`, `live_delete_measures` (MuseScore-Fenster muss aktiv sein) und `live_remove_instrument`/`live_rename_instrument`/`live_move_instrument` dasselbe an der offenen Partitur. Ueber die Plugin-API (4.7.8) nicht moeglich: Klammern, Punkte in Griffbildern, Stafflinienzahl (unklar); frueher hier genannt: Instrumentenreihenfolge/Klammern, Punkte in Griffbildern, Stafflinienzahl, Part-Namen aendern; siehe [docs/LIMITS.md](docs/LIMITS.md). Halte-/Bindebogen, Vorschlagsnoten und Rahmen gehen ab 4.7.8 (nicht in 4.6.5).
+Entwickelt und geprueft mit MuseScore 4.7.8. Glissandi gehen ueber die Plugin-API nicht; die Datei-Tools `add_spanners`, `add_ghost_notes`, `set_barlines` und `delete_measures` schreiben sie (und Voltas, Hairpins, Klammern um Noten, Taktstriche, Takte loeschen) ohne laufendes MuseScore in eine Kopie der Partitur. Mit MuseScore 4.7.8 erledigen die Live-Tools `live_add_spanners`, `live_set_barlines`, `live_set_ghost_notes`, `live_delete_measures` (MuseScore-Fenster muss aktiv sein) und `live_remove_instrument`/`live_rename_instrument`/`live_move_instrument` dasselbe an der offenen Partitur. Weitere Live-Tools: `live_color_range`, `live_set_measures_per_system`, `live_select_measures`, `live_collapse_repeat`; `live_set_part` setzt auch den Klang (MIDI-Programm); Datei-Tools `set_metadata`, `set_tempo`, `keep_parts`. Ueber die Plugin-API (4.7.8) nicht moeglich: Klammern, Punkte in Griffbildern, Stafflinienzahl (unklar); frueher hier genannt: Instrumentenreihenfolge/Klammern, Punkte in Griffbildern, Stafflinienzahl, Part-Namen aendern; siehe [docs/LIMITS.md](docs/LIMITS.md). Halte-/Bindebogen, Vorschlagsnoten und Rahmen gehen ab 4.7.8 (nicht in 4.6.5).
 
 ## Star-Verlauf
 

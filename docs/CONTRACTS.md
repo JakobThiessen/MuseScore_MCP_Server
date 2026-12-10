@@ -89,6 +89,11 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `live_add_spanners` | Hairpins (crescendo/diminuendo, beat-genau) und Voltas (ganze Takte, Staff 1) per `newElement` + `spannerTick/spannerTicks` + `cursor.add` |
 | `live_set_barlines` | Taktstrich am Taktende (alle Staves): normal, double, dashed, final, dotted, reverse_final, heavy, double_heavy (`barlineType`) |
 | `live_set_ghost_notes` | Noten in Klammern (`note.ghost`), Note muss am Beat beginnen |
+| `live_color_range` | Noten/Pausen/Taktstriche/Annotationen faerben (Farbe weglassen = schwarz) |
+| `live_set_measures_per_system` | feste Taktzahl je System (`addRemoveSystemLocks`) |
+| `live_select_measures` | Taktbereich markieren/Auswahl loeschen |
+| `live_collapse_repeat` | gleiche Folgetakte durch Wiederholungszeichen ersetzen (prueft Gleichheit) |
+| `set_metadata` / `set_tempo` / `keep_parts` | Datei-Tools: Metadaten+Titelrahmen, Tempo, nur gewaehlte Parts behalten |
 | `live_remove_instrument` | Part entfernen (`removeParts`); letzter Part bleibt |
 | `live_rename_instrument` | Lang-/Kurzname (`setInstrumentName`/`setInstrumentAbbreviature`) |
 | `live_move_instrument` | Reihenfolge (`moveParts`) |
