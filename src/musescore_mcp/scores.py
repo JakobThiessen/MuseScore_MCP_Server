@@ -132,12 +132,12 @@ def list_elements(path: str, types: list[str] | None = None, part_id: str | None
         for element_type, entry in entries:
             # 4.7.x reports simultaneous notes as one "Chord" entry with a "notes" list; "Note" queries must see every note of it.
             if element_type == "Chord" and isinstance(entry.get("notes"), list):
-                names = [n.get("name") for n in entry["notes"] if isinstance(n, dict)]
+                names = [_PITCH_NAME.sub(lambda m: m.group(1) + m.group(2).replace("#", "♯").replace("b", "♭") + m.group(3), str(n.get("name"))) for n in entry["notes"] if isinstance(n, dict)]
                 if wanted and "Note" in wanted:
                     expanded += [("Note", {**{k: v for k, v in entry.items() if k != "notes"}, "name": n}) for n in names]
                 if wanted and "Chord" not in wanted:
                     continue
-                entry = {**entry, "name": "+".join(str(n) for n in names)}
+                entry = {**entry, "name": "+".join(names)}
             expanded.append((element_type, entry))
         for element_type, entry in expanded:
             if wanted and element_type not in wanted:

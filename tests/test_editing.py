@@ -160,12 +160,12 @@ class EditingTests(unittest.TestCase):
         self.assertEqual((info["title"], info["composer"], info["measures"], info["keysig"]), ("Walzer", "Tester", 3, -3))
         self.assertEqual(info["timesig"], "3/4")
         counts = scores.list_elements(path)["type_counts"]
-        # Finding (MuseScore 4.6.5): --score-elements lists the notes of a multi-note chord only as one 'Chord' element
-        # (no pitches), so the three chord notes of measure 2 do not appear as 'Note'.
+        # --score-elements lists the notes of a multi-note chord only as one 'Chord' element; list_elements expands it
+        # for types=['Note'], the unfiltered counts keep the raw 'Chord' entry.
         self.assertEqual((counts["Note"], counts["Chord"], counts["Rest"], counts["Harmony"], counts["Lyrics"]), (4, 1, 2, 1, 1))
         self.assertEqual(names(path, measure_from=3), ["B♭3", "C♯4", "D4"])
         chord = scores.list_elements(path, types=["Chord"])["elements"]
-        self.assertEqual([(e["measure"], e["name"]) for e in chord], [(2, None)])
+        self.assertEqual([(e["measure"], e["name"]) for e in chord], [(2, "C4+E♭4+G4")])
 
     def test_create_score_tempo_time_key_changes_roundtrip(self):
         from musescore_mcp import structure
