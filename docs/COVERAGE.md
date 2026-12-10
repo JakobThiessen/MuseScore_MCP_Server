@@ -50,7 +50,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | C08 | Tonhoehe/Dauer einer vorhandenen Note aendern | L | - | P3 | ok (live, 4.6.5, GUI) (`live_set_pitch`, Dauer ueber `live_write_measure`) |
 | C09 | Noten/Bereich loeschen | L | G T J | P3 | ok (live, 4.6.5, GUI) (`live_delete_range`) |
 | C10 | Stimmen (Voices) setzen/verschieben | L | - | P3 | ok (live, 4.6.5, GUI) (`voice` 1-4) |
-| C11 | Balkung, Notenhaelse-Richtung | L | G | P3 | teilweise (`live_format_notes` Hals/Balkung; Balkung nicht visuell geprueft) |
+| C11 | Balkung, Notenhaelse-Richtung | L | G | P3 | ok 4.7.8 (`live_format_notes` Hals/Balkung; Balkung im Bild geprueft, `middle` unzuverlaessig) |
 | C12 | Vorzeichen/Enharmonik | L | - | P3 | ok (live, 4.6.5, GUI) (`live_respell_notes`) |
 | C13 | Artikulationen, Ornamente, Fermate | L | G | P3 | ok (live, 4.6.5, GUI) (`live_add_articulations`, Fermate) |
 | C14 | Tremolo, Arpeggio, Glissando | L | - | P3 | teilweise (Tremolo/Arpeggio ok, Glissando nicht) |
