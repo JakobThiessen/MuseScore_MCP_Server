@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Version 0.25.0
+
+- Release 0.25.0 (87 Tools, 89 mit Skript-Toolset): `transpose_for_instrument`, `list_backups`/`restore_backup`, `add_measure_repeats` (auto), `add_text_frame`, `number_bars_as_played` (Wiederholungen, Voltas, D.C./D.S.), Taktwiederholungszeichen, Artikulationen entfernen, Beschriftungsfelder, `list_instruments` mit eingebauter Fallback-Liste. CI-Lauf fuer d41f0b8 gruen. Ungeprueft: neue Live-Tools mit MuseScore 4.6.5/Linux, Plugin unter macOS, Live-Bindebogen-Befehl in der laufenden Sitzung (siehe memory.md).
+
 ## 2026-12-10 - Restpunkte: Transponieren nach Instrument, Backup-Wiederherstellung, Auto-Wiederholungszeichen, Taktnummern mit Voltas/D.C. (87 Tools, 89 mit Skript-Toolset)
 
 - Neu: `transpose_for_instrument` (18 Instrumente, beide Richtungen, geprueft: Klarinette B C4->D4, Tenorsaxofon +M2+Oktave, Horn zurueck), `list_backups` und `restore_backup`, `add_measure_repeats` mit `auto=true` und `sizes` (Triolen und zweite Stimme getestet), `number_bars_as_played` folgt jetzt Wiederholungen mit Zaehlung, Voltas, D.C./D.S., Fine und Coda (Spielreihenfolge `playing_order`, Unit-Tests fuer Wiederholung, Volta, zwei Abschnitte, D.C. al Fine, D.S. al Coda) und setzt Offsets als Differenzen (vorher bei mehreren Abschnitten falsch addiert). `list_instruments` faellt ohne `instruments.xml` auf die mitgelieferte Liste (MuseScore 4.7.8, 589 Instrumente) zurueck. `keep_parts` bewegt jetzt auch Marker/Jumps; getestet mit Voltas, Tempo, Probenziffer, Triolen und Stimme 2 im behaltenen Part.
