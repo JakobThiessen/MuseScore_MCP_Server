@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - README: Statusabschnitt entfernt, EN/DE angeglichen
+
+- Abschnitt 'Status' (Versionsverlauf, steht im CHANGELOG) aus README.md und README.de.md entfernt; Badges verlinken auf den Umsetzungsstand. Ziel, Architektur und Phasen auf den heutigen Stand gebracht (Phasen mit Stand-Spalte), beide Sprachen gleich aufgebaut.
+
 ## 2026-12-10 - README: Fortschrittszahlen und Beispielbilder
 
 - Fortschritt aus `docs/COVERAGE.md` gezaehlt (105 Eintraege: 87 umgesetzt, 13 teilweise, 3 nicht moeglich, 2 bewusst nicht); 56 Tools. Beispielbilder in `docs/images/` (erzeugt von `docs/images/make_images.py` mit dem Datei-Backend: create_score, transpose, drum_chart, template). Bilder der Live-Funktionen fehlen noch.

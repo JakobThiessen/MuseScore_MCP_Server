@@ -4,7 +4,7 @@
   <a href="https://paypal.me/jthiessen80"><img src="https://img.shields.io/badge/PayPal-Donate-blue?style=for-the-badge&logo=paypal" alt="PayPal"></a>
   <a href="https://x.com/JakobThiessen"><img src="https://img.shields.io/badge/X-Follow-000000?style=for-the-badge&logo=x&logoColor=white" alt="X"></a>
   <a href="https://www.linkedin.com/in/jakob-thie%C3%9Fen-06369038a"><img src="https://img.shields.io/badge/LinkedIn-Profile-blue?style=for-the-badge" alt="LinkedIn"></a>
-  <a href="#status"><img src="https://img.shields.io/badge/status-beta-yellow?style=for-the-badge" alt="Status: beta"></a>
+  <a href="#implementation-status"><img src="https://img.shields.io/badge/status-beta-yellow?style=for-the-badge" alt="Status: beta"></a>
   <img src="https://img.shields.io/badge/MuseScore-4.7.8-1A70B8?style=for-the-badge" alt="MuseScore 4.7.8">
   <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server/releases/latest"><img src="https://img.shields.io/github/v/release/JakobThiessen/MuseScore_MCP_Server?sort=semver&label=release&style=for-the-badge" alt="Release"></a>
   <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server/releases"><img src="https://img.shields.io/github/downloads/JakobThiessen/MuseScore_MCP_Server/total?style=for-the-badge" alt="Downloads"></a>
@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+">
   <img src="https://img.shields.io/badge/MCP-server-6E56CF?style=for-the-badge" alt="MCP server">
   <a href="LICENSE"><img src="https://img.shields.io/github/license/JakobThiessen/MuseScore_MCP_Server?style=for-the-badge" alt="MIT license"></a>
-  <a href="#status"><img src="https://img.shields.io/badge/Windows-tested-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows"></a>
+  <a href="#implementation-status"><img src="https://img.shields.io/badge/Windows-tested-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows"></a>
   <a href="#install"><img src="https://img.shields.io/badge/Linux-package%20tested%20(WSL2)-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux"></a>
 </p>
 
@@ -23,37 +23,27 @@
 
 An MCP server that gives AI assistants (e.g. Claude) structured access to [MuseScore Studio](https://musescore.org): reading, analysing, converting **and** editing scores, with tested tools instead of free-form code.
 
-## Status
-
-**Phases 1-4 implemented (2026-12-09, version 0.19.0):** new: an optional development loader plugin (`plugin_dev/`, hot reload of the live plugin without restarting MuseScore, server env `MUSESCORE_MCP_DEV_RELOAD=1`, development only); live tools add ties, slurs and grace notes and insert frames (MuseScore 4.7.8 only; the other earlier limits were re-checked, see docs/LIMITS.md); live tools mark song sections, hide/show staves, reverse/invert/augment/diminish passages and merge/split voices; file tools `score_structure` (repeats, voltas, segno/coda, tempo, key/time per measure) and `find_repeated_measures` (identical measures, repeated blocks); live tools add segno/coda/To Coda/Fine/D.C./D.S. marks, remove or move chord symbols, dynamics and texts, and add up/down bow and harmonic marks (53 tools; 55 with the script toolset). Hairpins and deleting measures are not possible in the plugin API (see docs/LIMITS.md). Developed and checked against MuseScore 4.7.8 from here on. Before that: the live backend now also appends/clears measures, inserts measures, sets repeat barlines, adds instruments, writes tuplets, articulations/fermatas and clef changes, respells accidentals, writes voices 2-4, reads/sets style and page layout, formats notes (color, head, stem), adds tremolos and arpeggios, copies measures, sets line/page breaks, measure width and part volume/visibility, fingerings and measure numbering, sets tempo, dynamics, text, rehearsal marks, time signatures, metadata and pitches (no ties/slurs: the plugin API cannot create them reliably), reads the selection and redoes (42 tools; 44 with the script toolset). Earlier note: the live backend also sets lyrics, chord symbols and key signatures (17 tools; 19 with the script toolset). Earlier note: an opt-in `script` toolset (`MUSESCORE_MCP_TOOLSETS=core,script`) adds two free-form tools, `live_run_script` and `run_musescore_cli` (19 tools then; **no sandbox**, off by default and not even listed unless enabled).
-
-**Phases 1-3 (version 0.3.0):** the live backend (plugin in the open MuseScore: `live_status`, `live_info`, `live_read`, `live_write_measure`, `live_undo`; 14 tools in total) was tested end to end on MuseScore 4.6.5.
-
-**Phases 1-2 (version 0.2.0, tag v0.2.0):** the file backend reads score info and elements, exports and imports scores, transposes (key, interval, diatonic), extracts parts, converts in batches and creates scores from a structured specification (9 tools: `get_capabilities`, `score_info`, `list_elements`, `export_score`, `list_scores`, `transpose_score`, `extract_parts`, `batch_export`, `create_score`). Editing single notes of an existing score needs the live backend, which is unverified. Architecture decisions E1-E7 are confirmed (see below).
-Reference system: MuseScore Studio 4.7.8 on Windows 11. Everything marked *unverified* in the documents has not been run yet.
-
 ## Goal
 
-"All-encompassing" instead of basics only: the four existing MuseScore MCP servers offer between 5 and 73 tools and each uses a single approach (file/CLI **or** live plugin).
-This project plans both in one tool layer, with a function matrix of about 105 entries (an estimated 110-140 bundled tools, up to roughly 170-200 when split finely), verified step by step.
+"All-encompassing" instead of basics only: the four other MuseScore MCP servers we looked at offer between 5 and 73 tools and each uses a single approach (file/CLI **or** live plugin). This project combines both in one tool layer: 56 tools (58 with the opt-in script toolset), checked step by step against a function matrix of 105 entries ([progress](#implementation-status)).
 
-## Architecture (decided)
+## Architecture
 
-- **Hybrid, two backends behind one tool layer:** a *file backend* (MuseScore command line, headless, reproducible: info, export, transpose, parts, conversion) first, then a *live backend* (plugin in the running MuseScore: read and edit the open score, undo) after a feasibility spike.
-- **Structured tools are the normal mode** (typed arguments, explicit references measure/beat/staff/voice, structured errors). Script execution exists only as an opt-in toolset `script`, is not part of normal operation or acceptance, and claims no sandbox.
-- **Toolsets from the start** (`core`, read, edit, layout, convert, ...) so the tool list does not overload the assistant's context. `get_capabilities` reports which backends are available.
-- Targets MuseScore **4.6.5 and 4.7.x**; MuseScore 3 is out of scope. Tools and schemas are English, project documents are German, READMEs are bilingual.
+- **Hybrid, two backends behind one tool layer:** a *file backend* (MuseScore command line, headless, reproducible: info, export, transpose, parts, conversion, generation) and a *live backend* (plugin in the running MuseScore: read and edit the open score, undo).
+- **Structured tools are the normal mode** (typed arguments, explicit references measure/beat/staff/voice, structured errors). Script execution exists only as an opt-in toolset `script`, is not part of normal operation, and claims no sandbox.
+- **Toolsets** (`core`, `script`) keep the tool list small; `get_capabilities` reports which backends are available.
+- Developed and tested with MuseScore **4.7.8**; 4.6.5 is untested (some live functions need 4.7.x); MuseScore 3 is out of scope. Tools and schemas are English, project documents are German, READMEs are bilingual.
 - User files are never modified in place: work happens on copies, output is atomic.
 
 ## Phases
 
-| Phase | Content |
-|---|---|
-| P0 | Feasibility spikes S1-S5 (CLI batch, plugin WebSocket, writing notes, plugin start, MusicXML round trip) |
-| P1 | File backend, read-only: capabilities, score info, elements, export (**done**, see docs/CONTRACTS.md) |
-| P2 | File backend, editing: transpose, parts, import, batch, generation (**done** for whole files, see docs/CONTRACTS.md) |
-| P3 | Live backend (if the spikes pass): connect, read, write notes/measures/text with undo |
-| P4 | Opt-in script toolset |
+| Phase | Content | State |
+|---|---|---|
+| P0 | Feasibility spikes S1-S5 (CLI batch, plugin bridge, writing notes, plugin start, MusicXML round trip) | done ([docs/SPIKES.md](docs/SPIKES.md)) |
+| P1 | File backend, read-only: capabilities, score info, elements, export | done |
+| P2 | File backend, editing: transpose, parts, import, batch, generation, templates, drum charts | done |
+| P3 | Live backend: connect, read, write notes/measures/text with undo, layout, style | done (beta) |
+| P4 | Opt-in script toolset | done |
 
 ## Install
 
@@ -81,9 +71,9 @@ python -m venv .venv
 
 - [docs/RESEARCH.md](docs/RESEARCH.md): interfaces (CLI, plugin API, extensions, file formats), existing MCP servers, open checks
 - [docs/CONCEPT.md](docs/CONCEPT.md): architecture options, recommendation, phases, decisions E1-E7
-- [docs/COVERAGE.md](docs/COVERAGE.md): function matrix (105 rows) with competitor comparison and tool-count estimate
+- [docs/COVERAGE.md](docs/COVERAGE.md): function matrix (105 rows) with competitor comparison and status per entry
 - [docs/CONTRACTS.md](docs/CONTRACTS.md), [docs/SPIKES.md](docs/SPIKES.md): tool contracts and spike results
-- [docs/PUBLISHING.md](docs/PUBLISHING.md): publication and reach (draft, nothing published)
+- [docs/PUBLISHING.md](docs/PUBLISHING.md): publication and reach (draft; GitHub release done, PyPI and registries not)
 - [memory.md](memory.md), [AGENTS.md](AGENTS.md), [CHANGELOG.md](CHANGELOG.md): progress, project rules, history
 
 ## Related projects
