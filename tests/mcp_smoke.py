@@ -11,7 +11,7 @@ from mcp.client.stdio import stdio_client
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests" / "data" / "simple.musicxml"
-EXPECTED_TOOLS = {"create_drum_chart", "install_live_plugin", "list_templates", "create_score_from_template", "live_mark_sections", "live_clear_voice", "live_transform_measures", "live_rearrange_voices", "score_structure", "find_repeated_measures", "live_add_navigation", "live_remove_annotations", "live_move_annotation", "get_capabilities", "score_info", "list_elements", "export_score", "list_scores", "transpose_score",
+EXPECTED_TOOLS = {"create_drum_chart", "install_live_plugin", "add_spanners", "list_templates", "create_score_from_template", "live_mark_sections", "live_clear_voice", "live_transform_measures", "live_rearrange_voices", "score_structure", "find_repeated_measures", "live_add_navigation", "live_remove_annotations", "live_move_annotation", "get_capabilities", "score_info", "list_elements", "export_score", "list_scores", "transpose_score",
                   "extract_parts", "batch_export", "create_score", "live_status", "live_info", "live_read", "live_write_measure",
                   "live_undo", "live_set_lyrics", "live_set_chord_symbols", "live_set_key_signature",
                   "live_append_measures", "live_delete_range", "live_add_markings", "live_set_metadata", "live_set_time_signature",

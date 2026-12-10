@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, drums, editing, generate, live, musescore, plugin_install, scores, scripting, structure, templates, toolsets
+from . import __version__, drums, editing, generate, live, musescore, plugin_install, scores, scripting, spanners, structure, templates, toolsets
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -125,6 +125,39 @@ def list_scores(
 ) -> dict[str, Any]:
     """List MuseScore files (.mscz, .mscx) in a directory with size and modification time. Read-only; does not open the files."""
     return _guard(scores.list_scores, directory, recursive, limit)
+
+
+class VoltaSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    measure_from: int = Field(ge=1, le=100000, description="First measure of the volta bracket.")
+    measure_to: int = Field(ge=1, le=100000, description="Last measure of the bracket.")
+    endings: list[int] = Field(min_length=1, max_length=9, description="Ending numbers shown, e.g. [1] or [1, 2].")
+    closed: bool = Field(default=True, description="Closing hook at the end (true for the first ending, false for the last).")
+    repeat_end: bool = Field(default=False, description="Also put a repeat barline at the end of measure_to (usual for the first ending).")
+
+
+class HairpinSpec(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["crescendo", "diminuendo"]
+    measure: int = Field(ge=1, le=100000, description="Start measure.")
+    beat: float = Field(default=0, ge=0, lt=64, description="Start beat in quarter notes from the measure start (0 = first beat); must be a note/rest start.")
+    to_measure: int | None = Field(default=None, ge=1, le=100000, description="End measure (default: the start measure).")
+    to_beat: float | None = Field(default=None, ge=0, le=64, description="End beat in quarter notes; default: end of to_measure.")
+    staff: int = Field(default=1, ge=1, le=64)
+    voice: int = Field(default=1, ge=1, le=4)
+    placement: Literal["above", "below"] = "below"
+
+
+@mcp.tool()
+def add_spanners(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx, MuseScore 4); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],
+    voltas: Annotated[list[VoltaSpec] | None, Field(max_length=32)] = None,
+    hairpins: Annotated[list[HairpinSpec] | None, Field(max_length=32)] = None,
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Write a copy of a score with voltas (1st/2nd endings) and/or hairpins (crescendo/diminuendo) added, by editing the score file. The live plugin API cannot create these. Voltas go on staff 1; hairpins need positions on note starts and voices without tuplets (whole measures always work). The result is re-opened by MuseScore to count the elements."""
+    return _guard(spanners.add_spanners, path, output, [v.model_dump() for v in voltas or []], [h.model_dump() for h in hairpins or []], overwrite)
 
 
 @mcp.tool()
