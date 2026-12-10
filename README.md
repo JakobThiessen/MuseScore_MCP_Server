@@ -95,7 +95,7 @@ This is an unofficial, community project. It is not affiliated with, endorsed by
 
 Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, MuseScore 4.7.8, Windows 11). Details per entry there.
 
-**Progress: 95 of 105 functions implemented, 5 partly, 5 not possible or deliberately not done** (75 tools, 77 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
+**Progress: 96 of 105 functions implemented, 5 partly, 4 not possible or deliberately not done** (75 tools, 77 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
 
 | Area | Implemented | Not possible (plugin API) | Open / unverified |
 |---|---|---|---|
