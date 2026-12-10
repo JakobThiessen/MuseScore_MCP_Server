@@ -881,7 +881,7 @@ def edit_part(action: str, part: int, name: str | None = None, abbreviation: str
     if backup and action == "remove":
         import tempfile
         import time
-        folder = Path(tempfile.gettempdir()) / "musescore-mcp-backups"
+        folder = Path(tempfile.gettempdir()) / "musescore-mcp-backups"  # same folder as filemeta.backup_folder()
         folder.mkdir(exist_ok=True)
         backup_path = str(folder / f"score-before-remove-{time.strftime('%Y%m%d-%H%M%S')}.mxl")
     result = BRIDGE.call("part_edit", {"action": action, "part": part, "name": name, "abbreviation": abbreviation, "to_part": to_part, "backup_path": backup_path})

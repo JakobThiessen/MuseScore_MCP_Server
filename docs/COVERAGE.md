@@ -231,7 +231,7 @@ Neue Tools, geprueft mit MuseScore 4.7.8 (Windows, Temp-Kopie) bzw. Unit-Tests; 
 |---|---|
 | `set_end_notes` (ghchen99) | `add_text_frame` (position end) |
 | `set_song_structure` (ghchen99) | `live_mark_sections` (Probenziffern) + `add_text_frame` mit `structure=true` |
-| `number_bars_as_played`/`renumber` | `number_bars_as_played` (Datei-Tool); einzelne Taktnummern mit `live_set_measure` |
+| `number_bars_as_played`/`renumber` | `number_bars_as_played` (Datei-Tool, folgt Wiederholungen, Voltas, D.C./D.S., Fine/Coda); einzelne Taktnummern mit `live_set_measure` |
 | `find_groove_sections`, `apply_measure_repeats` | `find_repeated_measures` (gleiche Takte finden) + `add_measure_repeats` (Taktwiederholungszeichen, Datei-Tool) bzw. `live_collapse_repeat` (Wiederholungsklammern) |
 | `remove_articulations` | `live_remove_articulations` |
 | `add_label` | `live_add_label` |
@@ -239,9 +239,10 @@ Neue Tools, geprueft mit MuseScore 4.7.8 (Windows, Temp-Kopie) bzw. Unit-Tests; 
 | `render` von Taktausschnitten | bewusst nicht: `export_score` (PNG/SVG/PDF) der ganzen Seite genuegt; Zuschnitt nur mit Seitengeometrie moeglich, Aufwand ohne Nutzen |
 | `set_properties` (beliebige Eigenschaften) | nur im opt-in Skript-Toolset (`live_run_script`) |
 | `simplify_roll` | `live_add_ornaments` (Tremolo) bzw. `live_transform_measures`; kein eigenes Tool |
-| `restore_backup` | `live_remove_instrument` mit `backup=true` schreibt eine MusicXML-Sicherung in den Temp-Ordner (Pfad im Ergebnis); Zurueckholen: Datei in MuseScore oeffnen. Datei-Tools aendern nie das Original |
+| `restore_backup` | `live_remove_instrument` mit `backup=true` schreibt eine MusicXML-Sicherung in den Temp-Ordner; `list_backups` zeigt sie, `restore_backup` schreibt sie als neue Partitur-Datei (die offene Partitur wird nie ersetzt). Datei-Tools aendern nie das Original |
 | `midi_to_score` (strongbeen04) | `export_score` nimmt .mid/.midi als Quelle und schreibt .mscz (geprueft: MIDI -> mscz) |
 | `watch_folder` | bewusst nicht: ein Dauerprozess passt nicht zu einem MCP-Aufruf; `list_scores` + `batch_export` auf Zuruf |
 | `run_plugin` | bewusst nicht; `live_run_script` nur im opt-in Skript-Toolset |
 | `make_part_score` | `keep_parts` / `export_instruments` (Kopie mit weniger Instrumenten); echte MuseScore-Auszuege per Plugin-API nicht anlegbar |
+| `transpose_for_instrument` (strongbeen04) | `transpose_for_instrument` (18 transponierende Instrumente, beide Richtungen) |
 | `generate_score`, Dorico | bewusst nicht |

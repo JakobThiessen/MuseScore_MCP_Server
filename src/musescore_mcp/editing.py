@@ -74,6 +74,42 @@ def transpose_score(path: str, output: str, mode: str, direction: str = "closest
     return {"source": str(source), "options": options, "files": exported["files"], "format": exported["format"]}
 
 
+# instrument -> steps from concert pitch to written pitch: (interval, direction); more than an octave = several steps
+INSTRUMENT_TRANSPOSITIONS = {
+    "clarinet_bb": [("M2", "up")], "clarinet_a": [("m3", "up")], "clarinet_eb": [("m3", "down")],
+    "bass_clarinet_bb": [("M2", "up"), ("P8", "up")],
+    "trumpet_bb": [("M2", "up")], "cornet_bb": [("M2", "up")], "flugelhorn_bb": [("M2", "up")], "trumpet_c": [],
+    "horn_f": [("P5", "up")], "english_horn_f": [("P5", "up")], "alto_flute_g": [("P4", "up")],
+    "soprano_sax_bb": [("M2", "up")], "alto_sax_eb": [("M6", "up")], "tenor_sax_bb": [("M2", "up"), ("P8", "up")],
+    "baritone_sax_eb": [("M6", "up"), ("P8", "up")],
+    "piccolo": [("P8", "down")], "double_bass": [("P8", "up")], "guitar": [("P8", "up")], "contrabassoon": [("P8", "up")],
+}
+
+
+def transpose_for_instrument(path: str, output: str, instrument: str, direction: str = "to_written", overwrite: bool = False) -> dict:
+    """Transpose a whole score between concert pitch and the written pitch of a transposing instrument (e.g. clarinet in Bb: written
+    a major second above the sound). ``to_concert`` does the opposite. The format follows the extension of ``output``."""
+    if instrument not in INSTRUMENT_TRANSPOSITIONS:
+        raise MuseScoreError("invalid_arguments", f"instrument must be one of {', '.join(INSTRUMENT_TRANSPOSITIONS)}.")
+    if direction not in ("to_written", "to_concert"):
+        raise MuseScoreError("invalid_arguments", "direction must be to_written or to_concert.")
+    steps = INSTRUMENT_TRANSPOSITIONS[instrument]
+    if direction == "to_concert":
+        steps = [(interval, "down" if way == "up" else "up") for interval, way in reversed(steps)]
+    if not steps:
+        raise MuseScoreError("invalid_arguments", f"{instrument} sounds as written; nothing to transpose.")
+    with tempfile.TemporaryDirectory(prefix="musescore-mcp-") as directory:
+        current = path
+        for number, (interval, way) in enumerate(steps, 1):
+            last = number == len(steps)
+            target = output if last else str(Path(directory) / f"step{number}.mscz")
+            result = transpose_score(current, target, "interval", way, None, interval, None, True, True, False, overwrite if last else True)
+            current = target
+    result["instrument"] = instrument
+    result["steps"] = [f"{way} {interval}" for interval, way in steps]
+    return result
+
+
 def _safe_name(text: str) -> str:
     cleaned = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "_", text).strip(" .")
     return cleaned or "part"

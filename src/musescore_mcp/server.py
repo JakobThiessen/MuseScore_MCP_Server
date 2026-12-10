@@ -306,13 +306,31 @@ class MeasureRepeatGroup(BaseModel):
 def add_measure_repeats(
     path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx); never modified.")],
     output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],
-    groups: Annotated[list[MeasureRepeatGroup], Field(min_length=1, max_length=64)],
-    staves: Annotated[list[int] | None, Field(min_length=1, max_length=64, description="1-based staves to change; default all.")] = None,
+    groups: Annotated[list[MeasureRepeatGroup] | None, Field(min_length=1, max_length=64, description="Groups to replace; or use auto.")] = None,
+    staves: Annotated[list[int] | None, Field(min_length=1, max_length=64, description="1-based staves to change (and compare with auto); default all.")] = None,
     force: Annotated[bool, Field(strict=True, description="Replace bars even if they differ from the bars before them.")] = False,
     overwrite: Annotated[bool, Field(strict=True)] = False,
+    auto: Annotated[bool, Field(strict=True, description="Find the groups automatically: every bar (or 2 or 4 bars) equal to the bars before it on all chosen staves.")] = False,
+    sizes: Annotated[list[Literal[1, 2, 4]] | None, Field(min_length=1, max_length=3, description="With auto: which group sizes to use (default 1, 2, 4).")] = None,
 ) -> dict[str, Any]:
     """Write a copy of a score where groups of 1, 2 or 4 bars are replaced by measure-repeat signs (the '%' simile signs), by editing the score file (the plugin API cannot). Checks that each group equals the bars before it unless force=true. Voices 2-4 of the group and content such as lyrics are dropped; the result lists what was dropped."""
-    return _guard(measure_repeat.add_measure_repeats, path, output, [g.model_dump() for g in groups], staves, force, overwrite)
+    return _guard(measure_repeat.add_measure_repeats, path, output, [g.model_dump() for g in groups] if groups else None, staves, force, overwrite, auto, list(sizes) if sizes else None)
+
+
+@mcp.tool()
+def list_backups() -> dict[str, Any]:
+    """List the MusicXML backups written by live_remove_instrument(backup=true) in the temp folder, newest first."""
+    return _guard(filemeta.list_backups)
+
+
+@mcp.tool()
+def restore_backup(
+    backup: Annotated[str, Field(min_length=1, description="Absolute path of a backup (.mxl/.musicxml), see list_backups.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute path of the new score file; the extension selects the format (mscz, musicxml, pdf, ...).")],
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Turn a backup into a new score file (it never replaces the open score; open the result in MuseScore). The backup is not modified."""
+    return _guard(filemeta.restore_backup, backup, output, overwrite)
 
 
 @mcp.tool()
@@ -445,6 +463,18 @@ def transpose_score(
     """
     return _guard(editing.transpose_score, path, output, mode, direction, target_key, interval, steps,
                   transpose_key_signatures, transpose_chord_names, use_double_sharps_flats, overwrite)
+
+
+@mcp.tool()
+def transpose_for_instrument(
+    path: AbsPath,
+    output: Annotated[str, Field(min_length=1, description="Absolute output file path; the extension selects the format (mscz, musicxml, pdf, ...).")],
+    instrument: Annotated[Literal["clarinet_bb", "clarinet_a", "clarinet_eb", "bass_clarinet_bb", "trumpet_bb", "cornet_bb", "flugelhorn_bb", "horn_f", "english_horn_f", "alto_flute_g", "soprano_sax_bb", "alto_sax_eb", "tenor_sax_bb", "baritone_sax_eb", "piccolo", "double_bass", "guitar", "contrabassoon"], Field(description="Transposing instrument.")],
+    direction: Annotated[Literal["to_written", "to_concert"], Field(description="to_written: concert pitch -> notation of that instrument; to_concert: the reverse.")] = "to_written",
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Transpose a whole score between concert pitch and the written pitch of a transposing instrument (clarinet in Bb: written a major second higher; horn in F: a fifth; alto sax: a sixth; ...). Key signatures and chord names move with it. The source is never modified."""
+    return _guard(editing.transpose_for_instrument, path, output, instrument, direction, overwrite)
 
 
 @mcp.tool()

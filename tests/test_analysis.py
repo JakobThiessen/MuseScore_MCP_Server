@@ -12,14 +12,19 @@ from test_filemeta import FileMetaTests  # noqa: E402
 
 class AnalysisTests(FileMetaTests):
     def test_list_instruments(self):
-        try:
-            result = analysis.list_instruments("violin", 50)
-        except MuseScoreError as error:
-            if getattr(error, "code", "") == "not_found" or "not_found" in str(error):
-                self.skipTest("instruments.xml is not a file in this MuseScore build")
-            raise
+        result = analysis.list_instruments("violin", 50)
         self.assertTrue(any(i["id"] == "violin" for i in result["instruments"]))
         self.assertEqual(analysis.list_instruments("zzzz-none")["count"], 0)
+
+    def test_list_instruments_bundled(self):
+        saved = analysis._instrument_files
+        analysis._instrument_files = lambda: []
+        try:
+            result = analysis.list_instruments("violin", 50)
+        finally:
+            analysis._instrument_files = saved
+        self.assertIn("bundled", result["source"])
+        self.assertTrue(any(i["id"] == "violin" for i in result["instruments"]))
 
     def test_chord_names(self):
         self.assertEqual(analysis._chord_name([60, 64, 67]), "C")

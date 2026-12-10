@@ -2,6 +2,12 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Restpunkte: Transponieren nach Instrument, Backup-Wiederherstellung, Auto-Wiederholungszeichen, Taktnummern mit Voltas/D.C. (87 Tools, 89 mit Skript-Toolset)
+
+- Neu: `transpose_for_instrument` (18 Instrumente, beide Richtungen, geprueft: Klarinette B C4->D4, Tenorsaxofon +M2+Oktave, Horn zurueck), `list_backups` und `restore_backup`, `add_measure_repeats` mit `auto=true` und `sizes` (Triolen und zweite Stimme getestet), `number_bars_as_played` folgt jetzt Wiederholungen mit Zaehlung, Voltas, D.C./D.S., Fine und Coda (Spielreihenfolge `playing_order`, Unit-Tests fuer Wiederholung, Volta, zwei Abschnitte, D.C. al Fine, D.S. al Coda) und setzt Offsets als Differenzen (vorher bei mehreren Abschnitten falsch addiert). `list_instruments` faellt ohne `instruments.xml` auf die mitgelieferte Liste (MuseScore 4.7.8, 589 Instrumente) zurueck. `keep_parts` bewegt jetzt auch Marker/Jumps; getestet mit Voltas, Tempo, Probenziffer, Triolen und Stimme 2 im behaltenen Part.
+- Geprueft (MuseScore 4.7.8 Windows, `tests/live_backup_gui_check.py`): `live_remove_instrument(backup=true)` schreibt die .mxl im Temp-Ordner, `list_backups` zeigt sie, `restore_backup` erzeugt eine neue .mscz. Gesamtsuite Windows 111 Tests OK; Datei-Tests auf MuseScore 4.6.5 (WSL) 34 Tests OK.
+- Ungeprueft: die neuen Live-Tools auf 4.6.5/Linux, das Plugin auf macOS, Tonart-Besonderheiten bei `transpose_for_instrument` (Vorzeichen werden mit transponiert).
+
 ## 2026-12-10 - Taktwiederholungszeichen, Artikulationen entfernen, Labels (84 Tools, 86 mit Skript-Toolset)
 
 - Neu: `add_measure_repeats` (Datei-Tool; Zeichen fuer 1/2/4 Takte, prueft Gleichheit mit den Takten davor, Notenbild: Ein-Takt-Zeichen und Zwei-Takt-Zeichen mit "2" korrekt), `live_remove_articulations` und `live_add_label` (GUI-Check `tests/live_articulation_gui_check.py` an 4.7.8: nach dem Speichern bleibt nur der Akzent, Label mit Rahmen und Hintergrund #ffd0d0 in der Datei; Fehlerfaelle abgelehnt). Gestrichen (siehe `docs/COVERAGE.md`): Cursor-Navigation, Taktausschnitt-Render, `set_properties` ausserhalb des Skript-Toolsets. Ungeprueft: `add_measure_repeats` im MuseScore-Fenster geoeffnet/Wiedergabe, Mehrstimmen/Triolen in den Gruppen, Linux/macOS.

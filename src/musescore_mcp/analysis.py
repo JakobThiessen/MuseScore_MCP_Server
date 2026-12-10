@@ -50,19 +50,22 @@ def _instrument_files() -> list[Path]:
 def list_instruments(query: str | None = None, limit: int = 200) -> dict:
     """Instrument ids of the installed MuseScore (usable in ``live_add_instrument``), optionally filtered by text."""
     files = _instrument_files()
-    if not files:
-        raise MuseScoreError("not_found", "instruments.xml not found next to the MuseScore installation (the Linux AppImage and some builds embed it in the program); set MUSESCORE_INSTRUMENTS to a folder that contains it.")
-    root = ET.parse(files[0]).getroot()
     needle = (query or "").strip().lower()
-    items = []
-    for group in root.iter("InstrumentGroup"):
-        for inst in group.findall("Instrument"):
-            entry = {"id": inst.get("id"), "name": inst.findtext("longName") or inst.findtext("trackName") or "", "group": group.get("id"),
-                     "staves": int(inst.findtext("staves") or 1), "musicxml_id": inst.findtext("musicXMLid") or ""}
-            if needle and needle not in " ".join(str(v) for v in entry.values()).lower():
-                continue
-            items.append(entry)
-    return {"count": len(items), "instruments": items[:limit], "truncated": len(items) > limit, "source": str(files[0])}
+    entries: list[dict] = []
+    if files:
+        source = str(files[0])
+        for group in ET.parse(files[0]).getroot().iter("InstrumentGroup"):
+            for inst in group.findall("Instrument"):
+                entries.append({"id": inst.get("id"), "name": inst.findtext("longName") or inst.findtext("trackName") or "", "group": group.get("id"),
+                                "staves": int(inst.findtext("staves") or 1), "musicxml_id": inst.findtext("musicXMLid") or ""})
+    else:
+        # the Linux AppImage and some builds embed instruments.xml in the program: fall back to the list shipped with this server
+        import json
+        data = json.loads((Path(__file__).parent / "instruments_4_7.json").read_text(encoding="utf-8"))
+        entries = data["instruments"]
+        source = f"bundled list of MuseScore {data['musescore_version']} (instruments.xml of the installation not found)"
+    items = [e for e in entries if not needle or needle in " ".join(str(v) for v in e.values()).lower()]
+    return {"count": len(items), "instruments": items[:limit], "truncated": len(items) > limit, "source": source}
 
 
 def _midi(pitch: ET.Element) -> int:

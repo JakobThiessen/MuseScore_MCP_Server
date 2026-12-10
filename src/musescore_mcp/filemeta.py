@@ -6,6 +6,7 @@ check).
 """
 from __future__ import annotations
 
+import re
 from fractions import Fraction
 import xml.etree.ElementTree as ET
 
@@ -111,7 +112,7 @@ def set_tempo(path: str, output: str, measure: int, bpm: float, beat: float = 0,
 
 
 SYSTEM_VOICE_TAGS = {"Tempo", "TempoText", "RehearsalMark", "SystemText", "Jump", "Marker"}
-SYSTEM_MEASURE_TAGS = {"startRepeat", "endRepeat", "play", "LayoutBreak", "irregular", "noOffset", "measureNumberMode", "repeatCount"}
+SYSTEM_MEASURE_TAGS = {"Jump", "Marker", "startRepeat", "endRepeat", "play", "LayoutBreak", "irregular", "noOffset", "measureNumberMode", "repeatCount"}
 FRAME_TAGS = {"VBox", "HBox", "TBox", "FBox"}
 
 
@@ -305,37 +306,141 @@ def add_text_frame(path: str, output: str, text: str | None = None, position: st
     return _finish(source, target, tree, inner, frame={"position": position, "lines": len(lines)}, sections=len(sections))
 
 
-def number_bars_as_played(path: str, output: str, overwrite: bool = False) -> dict:
-    """Number measures as they are played: after every repeated section the measure number jumps by the extra measures that were
-    played (a section of 8 measures repeated once adds 8). Written as measure number offsets. Alternative endings (voltas) and
-    D.C./D.S. jumps are not followed."""
-    source, target, tree, inner, score = _prepare(path, output, overwrite)
-    first = score.findall("Staff")[0]
-    measures = first.findall("Measure")
-    start = 0
-    extra = 0
-    jumps = []
-    for index, measure in enumerate(measures):
-        if measure.find("startRepeat") is not None:
-            start = index
-        end = measure.find("endRepeat")
-        if end is not None:
-            plays = int(float(end.text or 2))
-            section_len = index - start + 1
-            extra += (plays - 1) * section_len
-            jumps.append((index + 2, extra))      # 1-based number of the following measure, total offset from there on
-    applied = 0
-    staves = score.findall("Staff")
-    for number, offset in jumps:
-        if number > len(measures):
+def _volta_endings(first_staff_measures: list[ET.Element]) -> dict[int, set[int]]:
+    """0-based measure -> the pass numbers (1, 2, ...) of the volta bracket that covers it."""
+    result: dict[int, set[int]] = {}
+    for index, measure in enumerate(first_staff_measures):
+        for spanner in measure.iter("Spanner"):
+            if spanner.get("type") != "Volta" or spanner.find("Volta") is None:
+                continue
+            endings = {int(x) for x in re.findall(r"\d+", spanner.findtext("Volta/endings") or spanner.findtext("Volta/beginText") or "")}
+            span = int(spanner.findtext("next/location/measures") or 1)
+            for covered in range(index, min(index + max(span, 1), len(first_staff_measures))):
+                result.setdefault(covered, set()).update(endings)
+    return result
+
+
+def playing_order(first_staff_measures: list[ET.Element]) -> list[int]:
+    """The 0-based written measures in the order they are played: repeat signs with counts, voltas (alternative endings) and
+    D.C./D.S. jumps with Fine/Coda markers (as MuseScore plays them; repeats are not repeated after a jump)."""
+    count = len(first_staff_measures)
+    endings = _volta_endings(first_staff_measures)
+    last_ending = max((n for e in endings.values() for n in e), default=1)
+    labels: dict[str, int] = {}
+    jumps: dict[int, tuple[str, str, str, bool]] = {}
+    start_repeat = [m.find("startRepeat") is not None for m in first_staff_measures]
+    end_repeat = [int(float(m.findtext("endRepeat") or 0)) if m.find("endRepeat") is not None else 0 for m in first_staff_measures]
+    for index, measure in enumerate(first_staff_measures):
+        for marker in measure.iter("Marker"):
+            label = (marker.findtext("label") or marker.findtext("subtype") or "").strip().lower()
+            if label:
+                labels.setdefault(label, index)
+        for jump in measure.iter("Jump"):
+            jumps[index] = ((jump.findtext("jumpTo") or "start").strip().lower(), (jump.findtext("playUntil") or "end").strip().lower(),
+                            (jump.findtext("continueAt") or "").strip().lower(), (jump.findtext("playRepeats") or "0").strip() == "1")
+    order: list[int] = []
+    index, section_start, pass_no = 0, 0, 1
+    jumped: set[int] = set()
+    until = None                      # (label, continue_at) after a jump
+    repeats_off = False
+    for _ in range(20 * count + 100):
+        if index >= count:
+            break
+        if start_repeat[index] and not (order and order[-1] == index):
+            section_start = index
+        covered = endings.get(index)
+        if covered and (last_ending if repeats_off else pass_no) not in covered:
+            index += 1
             continue
-        for staff in staves:
-            measure = staff.findall("Measure")[number - 1]
-            node = measure.find("noOffset")
-            if node is None:
-                node = ET.SubElement(measure, "noOffset")
-            node.text = str(offset)
-        applied += 1
-    if not jumps:
-        raise MuseScoreError("invalid_arguments", "The score has no repeat signs with end repeats; nothing to number.")
-    return _finish(source, target, tree, inner, offsets=[{"from_measure": n, "offset": o} for n, o in jumps if n <= len(measures)], applied=applied)
+        order.append(index)
+        if until is not None and labels.get(until[0]) == index:
+            if until[0] == "fine":
+                break
+            if until[1] in labels:                       # "to coda": continue at the coda
+                index = labels[until[1]]
+                until = None
+                continue
+        if end_repeat[index] and not repeats_off:
+            if pass_no < end_repeat[index]:
+                pass_no += 1
+                index = section_start
+                continue
+            pass_no = 1
+        if index in jumps and index not in jumped:
+            jumped.add(index)
+            target, stop, cont, play_repeats = jumps[index]
+            index = 0 if target == "start" else labels.get(target, 0)
+            until = (stop, cont) if stop != "end" else None
+            repeats_off = not play_repeats
+            pass_no = 1
+            continue
+        index += 1
+    return order
+
+
+def number_bars_as_played(path: str, output: str, overwrite: bool = False) -> dict:
+    """Number measures as they are played: the number of a measure is its place in the playing order (first time played), after repeats,
+    alternative endings (voltas) and D.C./D.S. jumps. Written as measure number offsets. Pickup bars are not counted."""
+    source, target, tree, inner, score = _prepare(path, output, overwrite)
+    staves = score.findall("Staff")
+    measures = staves[0].findall("Measure")
+    order = playing_order(measures)
+    irregular = [m.find("irregular") is not None for m in measures]
+    first_play: dict[int, int] = {}
+    counted = 0
+    counted_before: dict[int, int] = {}
+    for position, index in enumerate(order):
+        if index not in first_play:
+            first_play[index] = position
+            counted_before[index] = counted
+        if not irregular[index]:
+            counted += 1
+    offsets = []
+    previous_no = 0
+    for index in range(len(measures)):
+        natural = 0 if index == 0 else previous_no + (0 if irregular[index - 1] else 1)
+        wanted = counted_before.get(index, natural)
+        delta = wanted - natural
+        if delta:
+            for staff in staves:
+                measure = staff.findall("Measure")[index]
+                node = measure.find("noOffset")
+                if node is None:
+                    node = ET.SubElement(measure, "noOffset")
+                node.text = str(delta)
+            offsets.append({"from_measure": index + 1, "offset": delta})
+        previous_no = wanted
+    if not offsets:
+        raise MuseScoreError("invalid_arguments", "The playing order equals the written order (no repeats, voltas or jumps change the numbering); nothing to do.")
+    return _finish(source, target, tree, inner, offsets=offsets, applied=len(offsets), playing_order=[i + 1 for i in order])
+
+
+def backup_folder():
+    import tempfile
+    from pathlib import Path
+    return Path(tempfile.gettempdir()) / "musescore-mcp-backups"
+
+
+def list_backups() -> dict:
+    """The MusicXML backups that live_remove_instrument(backup=true) wrote to the temp folder, newest first."""
+    folder = backup_folder()
+    items = []
+    if folder.is_dir():
+        for file in sorted(folder.glob("*.mxl"), key=lambda f: f.stat().st_mtime, reverse=True):
+            items.append({"path": str(file), "bytes": file.stat().st_size, "modified": file.stat().st_mtime})
+    return {"folder": str(folder), "count": len(items), "backups": items}
+
+
+def restore_backup(backup: str, output: str, overwrite: bool = False) -> dict:
+    """Write a backup (.mxl/.musicxml) as a new score file (.mscz by default; the format follows the extension of ``output``). The live
+    score is not touched: open the result in MuseScore."""
+    from pathlib import Path
+    from . import scores
+    path = Path(backup)
+    if not path.is_absolute() or path.suffix.lower() not in (".mxl", ".musicxml", ".xml"):
+        raise MuseScoreError("invalid_arguments", "backup must be the absolute path of a .mxl/.musicxml file (see list_backups).")
+    if not path.is_file():
+        raise MuseScoreError("file_not_found", f"Backup not found: {backup}", path=backup)
+    result = scores.export_score(str(path), output, overwrite=overwrite)
+    result["backup"] = str(path)
+    return result

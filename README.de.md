@@ -26,7 +26,7 @@ Ein MCP-Server, der KI-Assistenten (z. B. Claude) strukturierten Zugriff auf [Mu
 
 ## Ziel
 
-"Allumfassend" statt nur Grundfunktionen: Die vier anderen betrachteten MuseScore-MCP-Server bieten zwischen 5 und 73 Werkzeuge und nutzen jeweils nur einen Ansatz (Datei/CLI **oder** Live-Plugin). Dieses Projekt verbindet beides in einer Tool-Schicht: 84 Tools (86 mit dem opt-in Skript-Toolset; 56 davon arbeiten an der offenen Partitur, 28 an Dateien), schrittweise geprueft gegen eine Funktionsmatrix mit 105 Eintraegen ([Stand](#umsetzungsstand)).
+"Allumfassend" statt nur Grundfunktionen: Die vier anderen betrachteten MuseScore-MCP-Server bieten zwischen 5 und 73 Werkzeuge und nutzen jeweils nur einen Ansatz (Datei/CLI **oder** Live-Plugin). Dieses Projekt verbindet beides in einer Tool-Schicht: 87 Tools (89 mit dem opt-in Skript-Toolset; 56 davon arbeiten an der offenen Partitur, 31 an Dateien), schrittweise geprueft gegen eine Funktionsmatrix mit 105 Eintraegen ([Stand](#umsetzungsstand)).
 
 ## Architektur
 
@@ -95,17 +95,17 @@ Inoffizielles Community-Projekt, nicht mit MuseScore oder Muse Group verbunden o
 
 Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, MuseScore 4.7.8, Windows 11). Einzelheiten je Eintrag dort.
 
-**Stand: 96 von 105 Funktionen umgesetzt, 5 teilweise, 4 nicht moeglich oder bewusst nicht** (84 Tools, 86 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
+**Stand: 96 von 105 Funktionen umgesetzt, 5 teilweise, 4 nicht moeglich oder bewusst nicht** (87 Tools, 89 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
 
 | Bereich | Umgesetzt | Nicht moeglich (Plugin-API) | Offen / ungeprueft |
 |---|---|---|---|
 | Lesen und Auswerten | Score-Info, Elemente, Parts, Struktur, Statistik, Harmonien/Liedtext, Stil, Auswahl, Instrumentenliste, Akkordanalyse aus Tonhoehen (`analyze_harmony`) | - | - |
 | Noten und Rhythmus | Noten, Akkorde, Pausen, Triolen, Stimmen, Tonhoehe/Dauer aendern, Loeschen, Schreibweise, Artikulationen (setzen und entfernen), Balken ueber Pausen, Tremolo, Arpeggio, Fermate, Notenkoepfe, Halte-/Bindebogen, Vorschlagsnoten, Kopieren, Transformation (Krebs, Umkehrung, Augmentation, Diminution), Stimmen zusammenfuehren/trennen, Glissando und Klammern um Noten (Datei-Tools `add_spanners`, `add_ghost_notes`) | - | Kopieren ohne Tempo, Artikulationen, Formatierung |
-| Takte und Form | Takte anhaengen/einfuegen, Taktart, Tonart, Wiederholungen, Probenziffern, Segno/Coda/D.C./D.S., Umbrueche, Stretch, Auftakt, Mehrtaktpausen, Sektionen, Rahmen, Voltas (Datei-Tool `add_spanners`), Takte loeschen und Taktstriche (Datei-Tools `delete_measures`, `set_barlines`), Tempozeichen (Datei-Tool `set_tempo`), Takte pro System, Takte markieren, gleiche Passagen zu Wiederholungszeichen zusammenfassen (live), Taktwiederholungszeichen (`add_measure_repeats`), Taktnummern in Spielreihenfolge (`number_bars_as_played`), Schlussnotiz und Abschnittsliste im Textrahmen (`add_text_frame`) | - | Voltas/D.C. bei der Nummerierung nicht verfolgt |
+| Takte und Form | Takte anhaengen/einfuegen, Taktart, Tonart, Wiederholungen, Probenziffern, Segno/Coda/D.C./D.S., Umbrueche, Stretch, Auftakt, Mehrtaktpausen, Sektionen, Rahmen, Voltas (Datei-Tool `add_spanners`), Takte loeschen und Taktstriche (Datei-Tools `delete_measures`, `set_barlines`), Tempozeichen (Datei-Tool `set_tempo`), Takte pro System, Takte markieren, gleiche Passagen zu Wiederholungszeichen zusammenfassen (live), Taktwiederholungszeichen (`add_measure_repeats`, auch automatisch gefunden), Taktnummern in Spielreihenfolge mit Wiederholungen, Voltas und D.C./D.S. (`number_bars_as_played`), Schlussnotiz und Abschnittsliste im Textrahmen (`add_text_frame`) | - | - |
 | Instrumente und Parts | Instrument hinzufuegen, entfernen, umbenennen und umordnen (live, MuseScore 4.7), Schluessel, Staff ausblenden, Lautstaerke/Pan/Klang (MIDI-Programm), nur gewaehlte Parts behalten (Datei-Tool `keep_parts`), Konzertton und notierte Schreibweise, Parts exportieren, einzelne Instrumente als eigenes Notenblatt (`export_instruments`) | Stafflinien/Tab, Mute-Schalter, Klammern | Reihenfolge/Umbenennen/Entfernen nur auf 4.7.8 geprueft |
 | Text und Zeichen | Akkordsymbole, Liedtext, Staff-/Systemtext, Dynamik, Hairpins (Datei-Tool `add_spanners`), Fingersatz, Bogenstriche, Metadaten (auch in Dateien: `set_metadata`), Elemente faerben/hervorheben (live), Beschriftungsfelder (`live_add_label`), Anmerkungen entfernen | Gitarrengriffbilder | - |
 | Layout und Stil | Stil lesen/schreiben (Seite, Raender, Schriften, Abstaende) | - | - |
-| Dateien und Export | PDF, PNG, SVG, MusicXML, MIDI, Audio, Import, Stapel, Transponieren, neue Partitur aus MuseScore-Vorlagen, Schlagzeug-Charts, Undo/Redo | MSCZ ohne MuseScore schreiben (bewusst nicht) | Guitar-Pro-Import |
+| Dateien und Export | PDF, PNG, SVG, MusicXML, MIDI, Audio, Import, Stapel, Transponieren (auch fuer transponierende Instrumente: `transpose_for_instrument`), Sicherungen entfernter Instrumente (`list_backups`, `restore_backup`), neue Partitur aus MuseScore-Vorlagen, Schlagzeug-Charts, Undo/Redo | MSCZ ohne MuseScore schreiben (bewusst nicht) | Guitar-Pro-Import |
 | Sonstiges | Skriptausfuehrung (opt-in), Hot-Reload fuer die Entwicklung | Wiedergabe (bewusst nicht) | Aktivieren des Plugins in MuseScore manuell (`install_live_plugin` kopiert die Datei); Live-Plugin unter macOS (das Datei-Backend laeuft in der CI); das Datei-Backend lief zusaetzlich mit MuseScore 4.6.5 unter Linux (42 Tests, 4.6 listet Akkordnoten ohne Tonhoehe) und MuseScore 4.6.5 ungeprueft |
 
 ## Beispiele

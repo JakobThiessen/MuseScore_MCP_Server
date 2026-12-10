@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-10 Restpunkte:** transpose_for_instrument, list_backups/restore_backup, add_measure_repeats auto, number_bars_as_played mit Voltas/DC (playing_order), list_instruments Fallback-Liste, 87/89 Tools. live_remove_instrument(backup) im GUI geprueft (tests/live_backup_gui_check.py), Gesamtsuite 111 OK, 4.6.5-Dateitests 34 OK. Offen: nicht committet/gepusht (CI-Lauf erst auf Auftrag), Live-Tools auf 4.6.5 und macOS ungeprueft.
+
 **2026-12-10 Wiederholungszeichen/Labels:** add_measure_repeats (measure_repeat.py), live_remove_articulations, live_add_label; 84/86 Tools; GUI-Check live_articulation_gui_check 4.7.8 ok. Nicht committet.
 
 **2026-12-10 Rest Konkurrenzfunktionen:** add_text_frame, number_bars_as_played (filemeta.py), 81/83 Tools, COVERAGE-Abschnitt 'Funktionen der anderen Server und unsere Loesung'. Release 0.24.0 ist raus (Latest, vorher faelschlich Pre-release). Nicht committet.

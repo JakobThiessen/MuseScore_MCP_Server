@@ -99,11 +99,40 @@ def _rewrite(measure: ET.Element, count: int, size: int, holds_sign: bool, lengt
     measure.insert(position, tag)
 
 
-def add_measure_repeats(path: str, output: str, groups: list[dict], staves: list[int] | None = None, force: bool = False,
-                        overwrite: bool = False) -> dict:
+def _has_notes(measure: ET.Element) -> bool:
+    return any(c.tag == "Chord" for c in measure.iter("Chord"))
+
+
+def find_groups(all_staves: list[ET.Element], chosen: list[int], sizes: list[int]) -> list[dict]:
+    """Groups of bars that repeat the bars right before them on every chosen staff (largest size first, no bars without notes)."""
+    per_staff = [all_staves[i].findall("Measure") for i in chosen]
+    count = len(per_staff[0])
+    signatures = [[_signature(m) for m in measures] for measures in per_staff]
+    groups: list[dict] = []
+    number = 2
+    while number <= count:
+        for size in sorted(sizes, reverse=True):
+            if number - size < 1 or number + size - 1 > count:
+                continue
+            equal = all(signatures[s][number - 1 + k] == signatures[s][number - size - 1 + k] for s in range(len(chosen)) for k in range(size))
+            has_notes = any(_has_notes(per_staff[s][number - 1 + k]) for s in range(len(chosen)) for k in range(size))
+            if equal and has_notes:
+                groups.append({"first_measure": number, "size": size})
+                number += size
+                break
+        else:
+            number += 1
+    return groups
+
+
+def add_measure_repeats(path: str, output: str, groups: list[dict] | None = None, staves: list[int] | None = None, force: bool = False,
+                        overwrite: bool = False, auto: bool = False, sizes: list[int] | None = None) -> dict:
     """Replace groups of bars by measure-repeat signs. Each group ``{"first_measure", "size"}`` (size 1, 2 or 4) turns the ``size``
-    bars from ``first_measure`` on into a repeat of the ``size`` bars right before them (checked for equality unless ``force``)."""
-    if not 1 <= len(groups) <= MAX_GROUPS:
+    bars from ``first_measure`` on into a repeat of the ``size`` bars right before them (checked for equality unless ``force``).
+    With ``auto=true`` the groups are found by comparing the bars on all chosen staves."""
+    if bool(groups) == bool(auto):
+        raise MuseScoreError("invalid_arguments", "Give either groups or auto=true.")
+    if groups is not None and not 1 <= len(groups) <= MAX_GROUPS:
         raise MuseScoreError("invalid_arguments", f"groups must contain 1..{MAX_GROUPS} entries.")
     source, target, tree, inner, score = _prepare(path, output, overwrite)
     all_staves = score.findall("Staff")
@@ -112,6 +141,14 @@ def add_measure_repeats(path: str, output: str, groups: list[dict], staves: list
         raise MuseScoreError("invalid_arguments", f"staves must be 1..{len(all_staves)}.")
     first_staff = _Staff(all_staves[0])
     count = len(first_staff.measures)
+    if auto:
+        wanted = sizes or [1, 2, 4]
+        if any(s not in SIGN_POSITION for s in wanted):
+            raise MuseScoreError("invalid_arguments", "sizes may contain 1, 2 and 4.")
+        groups = find_groups(all_staves, chosen, wanted)
+        if not groups:
+            raise MuseScoreError("invalid_arguments", "No bars repeat the bars before them on the chosen staves; nothing to replace.")
+        groups = groups[:MAX_GROUPS * 4]
     taken: set[int] = set()
     for group in groups:
         size, first = group.get("size"), group.get("first_measure")
