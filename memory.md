@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-10 Offene Punkte abgearbeitet (nach 0.19.1):** list_elements-Akkorde, `live_copy_measures` with_text, Balkung (none/end ueber begin) im Bild geprueft, Tool `install_live_plugin` (57 Tools, Plugin im Wheel), Linux-CLI mit AppImage 4.7.8 in WSL (27 Tests OK). Offen: GP-Import (keine Testdatei), Live-Plugin Linux/macOS, MuseScore 4.6.5, Release 0.20.0 nicht gebaut/getaggt, PyPI/Registry zurueckgestellt.
+
 **2026-12-10 list_elements-Akkorde geklaert/behoben:** Ursache war nicht MuseScore, sondern `Chord`-Eintraege mit `notes`; jetzt expandiert.
 
 **2026-12-10 Tonart-Fix (0.19.1):** Ursache `KeySig.concertKey` = -8 (ungueltig) wenn nur `key` gesetzt wird; Fix in `opKey`, Test `tests/live_key_gui_check.py`. Kein Tag/Release fuer 0.19.1 (nur Auftrag fuer 0.19.0). Der ungeklaerte Eintrag zur Schreibweise ist damit geklaert.
