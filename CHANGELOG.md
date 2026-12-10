@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Glissando in Mehrstimmen, Guitar-Pro-Import, CI
+
+- CI-Lauf 48535766663 (Commit 46fd850) gruen auf Windows/Linux/macOS. `tests.test_scoreedit` unter MuseScore 4.6.5 (WSL) OK (5 Tests, Ghost Notes uebersprungen). Neuer Test `test_glissando_two_voices` (Stimme 1 + Stimme 2 mit Triole, Windows 4.7.8 OK). **Guitar-Pro-Import:** `basic-bend` aus den Testdaten des MuseScore-Repositorys (GPL, nur in Temp, nicht im Repo) als `.gp5`, `.gp`, `.gpx` ueber `export_score` nach `.mscz` und MusicXML importiert (MuseScore 4.7.8, Windows): Noten vorhanden (5 bzw. 9), Bendings erscheinen nicht im MusicXML-Export. Ungeprueft: Tabulatur-Darstellung, weitere GP-Dateien, Linux/macOS.
+
 ## 2026-12-10 - Glissando bei Akkorden und Triolen geprueft
 
 - `add_spanners` `glissandi` mit `note`/`to_note` (Akkordnoten) und Triolen-Positionen (1/3, 2/3 Schlag) auf Windows, MuseScore 4.7.8: Wiedereinlesen 4 Glissandi, MusicXML-Export zeigt slide start/stop auf E4 -> F4 (zweite Akkordnote) und der Kette C-D-E-F der Triole, Notenbild bestaetigt (auch welliges Glissando ueber den Taktstrich). Neuer Test `test_glissando_chord_and_tuplet`. Ungeprueft: Test unter Linux/4.6.5/CI, Glissando in Mehrstimmen mit Triolen in zweiter Stimme.
