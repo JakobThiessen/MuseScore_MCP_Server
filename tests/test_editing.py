@@ -165,7 +165,8 @@ class EditingTests(unittest.TestCase):
         self.assertEqual((counts["Note"], counts["Chord"], counts["Rest"], counts["Harmony"], counts["Lyrics"]), (4, 1, 2, 1, 1))
         self.assertEqual(names(path, measure_from=3), ["B♭3", "C♯4", "D4"])
         chord = scores.list_elements(path, types=["Chord"])["elements"]
-        self.assertEqual([(e["measure"], e["name"]) for e in chord], [(2, "C4+E♭4+G4")])
+        self.assertEqual([e["measure"] for e in chord], [2])
+        self.assertIn(chord[0]["name"], (None, "C4+E♭4+G4"))   # 4.6.5 gives no pitches for chords, 4.7.x does
 
     def test_create_score_tempo_time_key_changes_roundtrip(self):
         from musescore_mcp import structure
