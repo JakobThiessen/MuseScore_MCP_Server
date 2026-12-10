@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-10 Rest Konkurrenzfunktionen:** add_text_frame, number_bars_as_played (filemeta.py), 81/83 Tools, COVERAGE-Abschnitt 'Funktionen der anderen Server und unsere Loesung'. Release 0.24.0 ist raus (Latest, vorher faelschlich Pre-release). Nicht committet.
+
 **2026-12-10 Instrumentenauszug:** export_instruments, keep_parts mit staves und ohne Part 1 (System-Objekte wandern), live_remove_instrument backup (ungeprueft live); 79/81 Tools; Part-Partitur per API nicht anlegbar (Probe). Nicht committet.
 
 **2026-12-10 Restfunktionen:** live_beam_over_rests, list_instruments, analyze_harmony (analysis.py), 78/80 Tools, Doku nachgezogen, nicht committet/kein Release. Offen: Part-Partitur im Fenster (probe `curScore.excerpts`), Linux/macOS Pfad instruments.xml.

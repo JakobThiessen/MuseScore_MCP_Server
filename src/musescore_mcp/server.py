@@ -272,6 +272,31 @@ def analyze_harmony(
 
 
 @mcp.tool()
+def add_text_frame(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],
+    text: Annotated[str | None, Field(max_length=4000, description="Text of the frame; line breaks with newline characters.")] = None,
+    position: Annotated[Literal["start", "end", "before_measure"], Field(description="Where the frame goes: start of the score, end of the score (closing notes) or before a measure.")] = "end",
+    before_measure: Annotated[int | None, Field(ge=1, le=100000, description="Measure for position 'before_measure'.")] = None,
+    structure: Annotated[bool, Field(strict=True, description="Add one line per rehearsal mark, e.g. 'A: measure 1-8' (a song-structure page).")] = False,
+    height: Annotated[float, Field(ge=1, le=100, description="Frame height in staff spaces.")] = 10,
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Write a copy of a score with a text frame (closing notes, a note page, or a list of the sections from the rehearsal marks) at the start, at the end or before a measure, by editing the score file (the plugin API cannot fill frames)."""
+    return _guard(filemeta.add_text_frame, path, output, text, position, before_measure, structure, height, overwrite)
+
+
+@mcp.tool()
+def number_bars_as_played(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],
+    overwrite: Annotated[bool, Field(strict=True)] = False,
+) -> dict[str, Any]:
+    """Write a copy whose measure numbers follow the playing order: after each repeated section the number jumps by the measures played extra (an 8-bar section played twice adds 8). Voltas and D.C./D.S. are not followed. Useful after collapsing a repeated passage into repeat signs."""
+    return _guard(filemeta.number_bars_as_played, path, output, overwrite)
+
+
+@mcp.tool()
 def add_ghost_notes(
     path: Annotated[str, Field(min_length=1, description="Absolute path of the source score (.mscz or .mscx, saved by MuseScore 4.7); never modified.")],
     output: Annotated[str, Field(min_length=1, description="Absolute path of the new .mscz or .mscx file.")],

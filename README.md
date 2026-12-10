@@ -95,7 +95,7 @@ This is an unofficial, community project. It is not affiliated with, endorsed by
 
 Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, MuseScore 4.7.8, Windows 11). Details per entry there.
 
-**Progress: 96 of 105 functions implemented, 5 partly, 4 not possible or deliberately not done** (79 tools, 81 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
+**Progress: 96 of 105 functions implemented, 5 partly, 4 not possible or deliberately not done** (81 tools, 83 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
 
 | Area | Implemented | Not possible (plugin API) | Open / unverified |
 |---|---|---|---|
@@ -142,7 +142,7 @@ The same scene each time: an AI assistant writes into the open score through the
 
 ## Known limits
 
-Developed and checked against MuseScore 4.7.8. Glissandi cannot be created through the plugin API; the file tools `add_spanners`, `add_ghost_notes`, `set_barlines` and `delete_measures` write them (and voltas, hairpins, ghost-note parentheses, barlines, deleting measures) into a copy of the score without MuseScore running. With MuseScore 4.7.8 the live tools `live_add_spanners`, `live_set_barlines`, `live_set_ghost_notes`, `live_delete_measures` (needs MuseScore's window to be active) and `live_remove_instrument`/`live_rename_instrument`/`live_move_instrument` do the same on the open score. Further live tools: `live_color_range`, `live_set_measures_per_system`, `live_select_measures`, `live_collapse_repeat`, and `live_set_part` also sets the sound (MIDI program); file tools `set_metadata`, `set_tempo`, `keep_parts`, `list_instruments`, `analyze_harmony` (chord names from pitches), `export_instruments` (single instruments as their own sheet); live `live_beam_over_rests`. Not possible through the plugin API (4.7.8): brackets, guitar fret-diagram dots, staff line count (unclear); see [docs/LIMITS.md](docs/LIMITS.md) (German). Ties, slurs, grace notes and frames work from 4.7.8 on (not in 4.6.5).
+Developed and checked against MuseScore 4.7.8. Glissandi cannot be created through the plugin API; the file tools `add_spanners`, `add_ghost_notes`, `set_barlines` and `delete_measures` write them (and voltas, hairpins, ghost-note parentheses, barlines, deleting measures) into a copy of the score without MuseScore running. With MuseScore 4.7.8 the live tools `live_add_spanners`, `live_set_barlines`, `live_set_ghost_notes`, `live_delete_measures` (needs MuseScore's window to be active) and `live_remove_instrument`/`live_rename_instrument`/`live_move_instrument` do the same on the open score. Further live tools: `live_color_range`, `live_set_measures_per_system`, `live_select_measures`, `live_collapse_repeat`, and `live_set_part` also sets the sound (MIDI program); file tools `set_metadata`, `set_tempo`, `keep_parts`, `list_instruments`, `analyze_harmony` (chord names from pitches), `export_instruments` (single instruments as their own sheet), `add_text_frame` (closing notes, section list), `number_bars_as_played`; live `live_beam_over_rests`. Not possible through the plugin API (4.7.8): brackets, guitar fret-diagram dots, staff line count (unclear); see [docs/LIMITS.md](docs/LIMITS.md) (German). Ties, slurs, grace notes and frames work from 4.7.8 on (not in 4.6.5).
 
 ## Star history
 

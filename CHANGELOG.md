@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Rest der Konkurrenzfunktionen (81 Tools, 83 mit Skript-Toolset)
+
+- Neu (Datei-Tools): `add_text_frame` (Schlussnotiz/Notizseite/Abschnittsliste aus Probenziffern), `number_bars_as_played`. Geprueft: `tests.test_filemeta` (Rahmen + Nummerierung), Notenbild (Rahmen mit Text unter dem Notensystem, Taktnummern 1, 2, 5, 6 nach Wiederholung). `midi_to_score` geht schon ueber `export_score` (.mid -> .mscz geprueft). Uebrige Funktionen und unsere Loesung/Begruendung: `docs/COVERAGE.md`, Abschnitt "Funktionen der anderen Server". Ungeprueft: Rahmen mit Mehrzeilentext in MuseScore GUI, Voltas/D.C. bei der Nummerierung (nicht verfolgt).
+
 ## 2026-12-10 - Version 0.24.0
 
 - Release 0.24.0 (79 Tools, 81 mit Skript-Toolset): Farbe, Systemsperren, Auswahl, Wiederholung zusammenfassen, Klang, Balken ueber Pausen, Metadaten, Tempo, Instrumentenliste, Akkordanalyse, Instrumentenauszug. CI-Lauf fuer 1be5464 gruen auf Windows/Linux/macOS.

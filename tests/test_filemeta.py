@@ -99,5 +99,46 @@ class FileMetaTests(unittest.TestCase):
         self.assertNotIn("<step>C</step>", xml)
 
 
+class FrameAndNumberingTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.dir = Path(self.tmp.name)
+        attrs = '<attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>'
+        def mark(text):
+            return f'<direction placement="above"><direction-type><rehearsal>{text}</rehearsal></direction-type></direction>'
+        fwd = '<barline location="left"><bar-style>heavy-light</bar-style><repeat direction="forward"/></barline>'
+        back = '<barline location="right"><bar-style>light-heavy</bar-style><repeat direction="backward"/></barline>'
+        measures = (f'<measure number="1">{attrs}{mark("A")}{fwd}{_note("C")}</measure><measure number="2">{_note("D")}{back}</measure>'
+                    f'<measure number="3">{mark("B")}{_note("E")}</measure><measure number="4">{_note("F")}</measure>')
+        src = self.dir / "r.musicxml"
+        src.write_text('<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>A</part-name></score-part></part-list>'
+                       f'<part id="P1">{measures}</part></score-partwise>', encoding="utf8")
+        self.mscz = self.dir / "r.mscz"
+        scores.export_score(str(src), str(self.mscz))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_text_frame_structure(self):
+        out = self.dir / "f.mscz"
+        result = filemeta.add_text_frame(str(self.mscz), str(out), text="Song form", position="end", structure=True)
+        self.assertEqual(result["sections"], 2)
+        x = self.dir / "f.musicxml"
+        scores.export_score(str(out), str(x))
+        xml = x.read_text(encoding="utf8")
+        self.assertIn("A: measure 1-2", xml)
+        self.assertIn("B: measure 3-4", xml)
+        with self.assertRaises(MuseScoreError):
+            filemeta.add_text_frame(str(self.mscz), str(self.dir / "x.mscz"), text="", position="end")
+
+    def test_number_bars_as_played(self):
+        out = self.dir / "n.mscz"
+        result = filemeta.number_bars_as_played(str(self.mscz), str(out))
+        self.assertEqual(result["offsets"], [{"from_measure": 3, "offset": 2}])
+        x = self.dir / "n.musicxml"
+        scores.export_score(str(out), str(x))
+        self.assertEqual(re.findall(r'<measure number="(\d+)"', x.read_text(encoding="utf8")), ["1", "2", "5", "6"])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -247,3 +247,95 @@ def export_instruments(path: str, output: str, parts: list[int] | None = None, s
     result["source"] = str(scores.resolve_score(path))
     result["kept_parts"] = kept["kept_parts"]
     return result
+
+
+def _rehearsal_sections(score: ET.Element) -> list[tuple[int, str]]:
+    """(1-based measure, text) of the rehearsal marks on the first staff."""
+    first = score.findall("Staff")[0]
+    found = []
+    for number, measure in enumerate(first.findall("Measure"), 1):
+        for mark in measure.iter("RehearsalMark"):
+            text = "".join(mark.find("text").itertext()).strip() if mark.find("text") is not None else ""
+            if text:
+                found.append((number, text))
+    return found
+
+
+def add_text_frame(path: str, output: str, text: str | None = None, position: str = "end", before_measure: int | None = None,
+                   structure: bool = False, height: float = 10, overwrite: bool = False) -> dict:
+    """Insert a text frame (e.g. closing notes, or a page that lists the song structure) at the start or end of the score or
+    before a measure. ``structure=True`` writes one line per rehearsal mark ("A: measures 1-8") and adds ``text`` above it."""
+    if position not in ("start", "end", "before_measure"):
+        raise MuseScoreError("invalid_arguments", "position must be start, end or before_measure.")
+    if not structure and not (text or "").strip():
+        raise MuseScoreError("invalid_arguments", "Give text, or structure=true.")
+    if text is not None and len(text) > 4000:
+        raise MuseScoreError("invalid_arguments", "text must be at most 4000 characters.")
+    if not 1 <= height <= 100:
+        raise MuseScoreError("invalid_arguments", "height must be 1..100 (staff spaces).")
+    source, target, tree, inner, score = _prepare(path, output, overwrite)
+    first = score.findall("Staff")[0]
+    measures = first.findall("Measure")
+    lines = []
+    if text:
+        lines.extend(text.split("\n"))
+    sections = []
+    if structure:
+        sections = _rehearsal_sections(score)
+        if not sections:
+            raise MuseScoreError("invalid_arguments", "The score has no rehearsal marks; mark sections first (live_mark_sections).")
+        for index, (start, name) in enumerate(sections):
+            end = sections[index + 1][0] - 1 if index + 1 < len(sections) else len(measures)
+            lines.append(f"{name}: measure {start}" + (f"-{end}" if end > start else ""))
+    frame = ET.Element("TBox")
+    ET.SubElement(frame, "height").text = f"{height:g}"
+    body = ET.SubElement(frame, "Text")
+    ET.SubElement(body, "style").text = "frame"
+    ET.SubElement(body, "text").text = "\n".join(lines)      # line breaks are plain newlines in the text value
+    children = list(first)
+    if position == "start":
+        index = next(i for i, c in enumerate(children) if c.tag == "Measure")
+    elif position == "end":
+        index = len(children)
+    else:
+        if before_measure is None or not 1 <= before_measure <= len(measures):
+            raise MuseScoreError("invalid_arguments", f"before_measure must be 1..{len(measures)}.")
+        index = children.index(measures[before_measure - 1])
+    first.insert(index, frame)
+    return _finish(source, target, tree, inner, frame={"position": position, "lines": len(lines)}, sections=len(sections))
+
+
+def number_bars_as_played(path: str, output: str, overwrite: bool = False) -> dict:
+    """Number measures as they are played: after every repeated section the measure number jumps by the extra measures that were
+    played (a section of 8 measures repeated once adds 8). Written as measure number offsets. Alternative endings (voltas) and
+    D.C./D.S. jumps are not followed."""
+    source, target, tree, inner, score = _prepare(path, output, overwrite)
+    first = score.findall("Staff")[0]
+    measures = first.findall("Measure")
+    start = 0
+    extra = 0
+    jumps = []
+    for index, measure in enumerate(measures):
+        if measure.find("startRepeat") is not None:
+            start = index
+        end = measure.find("endRepeat")
+        if end is not None:
+            plays = int(float(end.text or 2))
+            section_len = index - start + 1
+            extra += (plays - 1) * section_len
+            jumps.append((index + 2, extra))      # 1-based number of the following measure, total offset from there on
+    applied = 0
+    staves = score.findall("Staff")
+    for number, offset in jumps:
+        if number > len(measures):
+            continue
+        for staff in staves:
+            measure = staff.findall("Measure")[number - 1]
+            node = measure.find("noOffset")
+            if node is None:
+                node = ET.SubElement(measure, "noOffset")
+            node.text = str(offset)
+        applied += 1
+    if not jumps:
+        raise MuseScoreError("invalid_arguments", "The score has no repeat signs with end repeats; nothing to number.")
+    return _finish(source, target, tree, inner, offsets=[{"from_measure": n, "offset": o} for n, o in jumps if n <= len(measures)], applied=applied)
