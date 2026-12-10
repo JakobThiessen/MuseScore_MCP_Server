@@ -6,10 +6,17 @@
   <a href="https://www.linkedin.com/in/jakob-thie%C3%9Fen-06369038a"><img src="https://img.shields.io/badge/LinkedIn-Profile-blue?style=for-the-badge" alt="LinkedIn"></a>
   <a href="#status"><img src="https://img.shields.io/badge/status-beta-yellow?style=for-the-badge" alt="Status: beta"></a>
   <img src="https://img.shields.io/badge/MuseScore-4.7.8-1A70B8?style=for-the-badge" alt="MuseScore 4.7.8">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT license"></a>
+  <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server/releases/latest"><img src="https://img.shields.io/github/v/release/JakobThiessen/MuseScore_MCP_Server?sort=semver&label=release&style=for-the-badge" alt="Release"></a>
+  <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server/releases"><img src="https://img.shields.io/github/downloads/JakobThiessen/MuseScore_MCP_Server/total?style=for-the-badge" alt="Downloads"></a>
+  <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server/commits/main"><img src="https://img.shields.io/github/last-commit/JakobThiessen/MuseScore_MCP_Server?style=for-the-badge" alt="Last commit"></a>
+  <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server/stargazers"><img src="https://img.shields.io/github/stars/JakobThiessen/MuseScore_MCP_Server?style=for-the-badge" alt="Stars"></a>
+  <a href="https://github.com/JakobThiessen/MuseScore_MCP_Server/issues"><img src="https://img.shields.io/github/issues/JakobThiessen/MuseScore_MCP_Server?style=for-the-badge" alt="Issues"></a>
+  <img src="https://img.shields.io/badge/python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+">
+  <img src="https://img.shields.io/badge/MCP-server-6E56CF?style=for-the-badge" alt="MCP server">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/JakobThiessen/MuseScore_MCP_Server?style=for-the-badge" alt="MIT license"></a>
   <a href="#status"><img src="https://img.shields.io/badge/Windows-tested-0078D6?style=for-the-badge&logo=windows&logoColor=white" alt="Windows"></a>
+  <a href="#install"><img src="https://img.shields.io/badge/Linux-package%20tested%20(WSL2)-FCC624?style=for-the-badge&logo=linux&logoColor=black" alt="Linux"></a>
 </p>
-<!-- Add when applicable: release / downloads / clones / license badges (as in the FreeCAD MCP Server README) once there is a public release. Linux badge only after Linux has been tested. -->
 
 **English** | [Deutsch](README.de.md)
 
@@ -54,6 +61,8 @@ Needs Python 3.10+ and MuseScore Studio 4.x (tested with 4.7.8 on Windows 11; se
 1. Download the wheel from the [latest release](https://github.com/JakobThiessen/MuseScore_MCP_Server/releases/latest) and install it: `pip install musescore_mcp_server-<version>-py3-none-any.whl`
 2. Register the server with your MCP client, e.g. Claude Desktop (`claude_desktop_config.json`): `{"mcpServers": {"musescore": {"command": "musescore-mcp"}}}`
 3. Optional, for editing the open score: copy `musescore_mcp_live.qml` (in the release's plugin zip) to `Documents\MuseScore4\Plugins\musescore_mcp_live\`, enable it under Plug-ins > Manage plug-ins, open a score and start it once per MuseScore session (Plug-ins > Composing/arranging tools > MuseScore MCP Live). MuseScore commands such as ties need the main window in front: click the Score tab and a note after starting the plugin.
+
+Linux: the Python package (install, tool list over stdio, unit tests) was checked in WSL2 / Ubuntu 24.04 without MuseScore; MuseScore functions themselves are only tested on Windows.
 
 The live backend is **beta**: see [docs/LIMITS.md](docs/LIMITS.md) (German) for what the plugin API cannot do.
 

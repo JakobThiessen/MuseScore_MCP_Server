@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Badges und Traffic-Sammler
+
+- README (EN/DE): Badges Release, Downloads, Last commit, Stars, Issues, Python, MCP, Lizenz (aus GitHub), Linux (nur Paket in WSL2 geprueft). Workflow `.github/workflows/traffic.yml` und `scripts/collect_traffic.py` aus dem FreeCAD-Projekt uebernommen (Verlauf der Clones auf Branch `traffic-data`). Das Clones-Badge fehlt noch: es braucht das Repository-Secret `TRAFFIC_TOKEN` und einen ersten Lauf (**ungeprueft**).
+
 ## 2026-12-10 - Release 0.19.0
 
 - Zusammenfassung seit 0.18.0: `create_score` mit `changes`, `list_templates`, `create_score_from_template`, `create_drum_chart` (56 Tools, 58 mit Skript-Toolset); L06, Doppel-/Schlussstrich und Ghost-Noten-Klammern in 4.7.8 geprueft und als nicht moeglich dokumentiert. Guitar-Pro-Import bleibt ungeprueft (keine Testdatei, MuseScore kann keine GP-Dateien schreiben).
