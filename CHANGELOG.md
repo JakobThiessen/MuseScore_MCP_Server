@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Version 0.21.0
+
+- Release mit `add_spanners` (Voltas/Hairpins als Datei-Tool), CI-Workflow (Windows/Linux/macOS), Tests auch fuer MuseScore 4.6.5 (Linux). Versionsnummer 0.21.0.
+
 ## 2026-12-10 - CI (GitHub Actions): Windows, Linux, macOS
 
 - `.github/workflows/ci.yml`: bei Push/PR/manuell; Matrix ubuntu-24.04, macos-latest, windows-latest, jeweils echtes MuseScore 4.7.8 (AppImage / dmg / msi von github.com/musescore/MuseScore), `python -m unittest discover -s tests -p "test_*.py"`. Lauf 48508148920 (Commit 32326f4): **alle drei Jobs gruen**, damit ist das Datei-Backend erstmals unter **macOS** geprueft. Linux-Stolpersteine auf dem Runner: Systembibliotheken (libegl1, libjack, libpulse, xcb-*) und Anzeige (`xvfb-run`). Kostenlos fuer oeffentliche Repos. **Ungeprueft:** Live-Plugin unter macOS, Apple-Silicon-Besonderheiten (macos-latest ist arm64, Universal-DMG lief).
