@@ -42,8 +42,6 @@ jobs:
           ./ms.AppImage --appimage-extract > /dev/null
           echo "MUSESCORE_EXE=$PWD/squashfs-root/AppRun" >> "$GITHUB_ENV"
           echo "QT_QPA_PLATFORM=offscreen" >> "$GITHUB_ENV"
-          ldd squashfs-root/bin/mscore4portable | grep "not found" || true
-          QT_QPA_PLATFORM=offscreen ./squashfs-root/AppRun --long-version; echo "exit=$?"
 
       - name: Install MuseScore (macOS dmg)
         if: runner.os == 'macOS'

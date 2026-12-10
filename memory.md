@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-10 CI:** ci.yml (3 OS, echtes MuseScore) gruen, macOS-Datei-Backend geprueft, CI-Badge in READMEs. Offen: GP-Import, Live-Plugin macOS, PyPI/Registry, Release mit add_spanners (0.21.0?).
+
 **2026-12-10 add_spanners:** Datei-Tool fuer Voltas/Hairpins (spanners.py), 4.7.8+4.6.5 geprueft; ungeprueft: Notenbild-Screenshot. Nicht in Release (0.20.0 davor). Weiter offen: GP-Import, macOS, PyPI/Registry.
 
 **2026-12-10 Testsuite/Linux-Plugin/Lizenz:** 69 Tests OK; Live-Plugin unter Linux (WSL, Xvfb, Ctrl+Alt+M) geprueft; Lizenz L1 recherchiert (nicht offiziell bestaetigt). WSL und Windows teilen localhost:8765 - Live-Tests nie parallel. Offen: GP-Import, macOS, MuseScore 4.6.5, PyPI/Registry.

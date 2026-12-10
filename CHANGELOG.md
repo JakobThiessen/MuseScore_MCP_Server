@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - CI (GitHub Actions): Windows, Linux, macOS
+
+- `.github/workflows/ci.yml`: bei Push/PR/manuell; Matrix ubuntu-24.04, macos-latest, windows-latest, jeweils echtes MuseScore 4.7.8 (AppImage / dmg / msi von github.com/musescore/MuseScore), `python -m unittest discover -s tests -p "test_*.py"`. Lauf 48508148920 (Commit 32326f4): **alle drei Jobs gruen**, damit ist das Datei-Backend erstmals unter **macOS** geprueft. Linux-Stolpersteine auf dem Runner: Systembibliotheken (libegl1, libjack, libpulse, xcb-*) und Anzeige (`xvfb-run`). Kostenlos fuer oeffentliche Repos. **Ungeprueft:** Live-Plugin unter macOS, Apple-Silicon-Besonderheiten (macos-latest ist arm64, Universal-DMG lief).
+
 ## 2026-12-10 - Tool `add_spanners`: Voltas und Hairpins auf Dateiebene
 
 - Die Plugin-API kann beides nicht erzeugen; das neue Datei-Tool bearbeitet das MSCX (Format aus von MuseScore 4.7.8 selbst geschriebenen Referenzdateien, per MusicXML-Import von Wedges/Endings gewonnen) und schreibt eine Kopie. Relative `location`-Eintraege (Takte + Bruchteile), Enden am Taktende werden wie bei MuseScore auf den Beginn des Folgetakts gelegt, optional `repeat_end`. Pruefung: Ergebnis wird von MuseScore neu geoeffnet und gezaehlt, Test exportiert nach MusicXML und prueft die Positionen (Hairpin Beat 2 bis 4, ueber Takte, Volta 1 mit Wiederholung, Volta 2 offen). `tests/test_spanners.py` OK unter Windows 4.7.8 sowie Linux 4.7.8 und 4.6.5. **Ungeprueft:** Anzeige im Notenbild (nur Rundlauf/MusicXML), Mehrstimmen/Triolen-Takte (werden abgelehnt), mehrere Staves mit Voltas (nur Staff 1). Tools: 58 (60 mit Skript-Toolset); 91 von 105 umgesetzt.
