@@ -630,9 +630,10 @@ def live_copy_measures(
     target_start: Annotated[int, Field(ge=1, le=100000, description="First target measure; it and the following measures must exist (use live_append_measures) and are overwritten.")],
     staff: Annotated[int, Field(ge=1, le=64)] = 1,
     voice: Annotated[int, Field(ge=1, le=4)] = 1,
+    with_text: Annotated[bool, Field(strict=True, description="Also copy chord symbols, lyrics, dynamics, staff/system text and rehearsal marks.")] = True,
 ) -> dict[str, Any]:
-    """Copy the notes, chords and rests of measures to another place in the open score (live, by reading and rewriting, not the MuseScore clipboard). Lyrics, chord symbols, markings, articulations and formatting are not copied; tuplets are rejected. One undo step per measure."""
-    return _guard(live.copy_measures, source_from, source_to, target_start, staff, voice)
+    """Copy the notes, chords and rests of measures to another place in the open score (live, by reading and rewriting, not the MuseScore clipboard), plus chord symbols, lyrics, dynamics and text marks unless with_text is false. Tempo marks, articulations and formatting are not copied; tuplets are rejected. One undo step per measure."""
+    return _guard(live.copy_measures, source_from, source_to, target_start, staff, voice, with_text)
 
 
 @mcp.tool()

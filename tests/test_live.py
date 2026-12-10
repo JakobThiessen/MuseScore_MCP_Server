@@ -233,6 +233,24 @@ class CopyMeasuresTests(unittest.TestCase):
         self.assertEqual(write["measure"], 3)
         self.assertEqual([(e["duration"], e["dots"], e.get("rest", False)) for e in write["events"]], [("quarter", 1, False), ("eighth", 0, False), ("half", 0, True)])
 
+    def test_copy_text_annotations(self):
+        self.plugin.handler = lambda command: ({"events": [
+            {"measure": 1, "beat": 0, "type": "chord", "pitches": [60], "ticks": 480, "chord_symbols": ["C"], "lyrics": [{"verse": 1, "text": "La"}, {"verse": 2, "text": "Du"}],
+             "markings": [{"kind": "Dynamic", "text": "mf"}, {"kind": "Tempo", "text": "Allegro"}]},
+            {"measure": 1, "beat": 1, "type": "chord", "pitches": [62], "ticks": 480, "chord_symbols": ["G7"], "lyrics": [{"verse": 1, "text": "le"}]},
+            {"measure": 1, "beat": 2, "type": "rest", "ticks": 960}]} if command["op"] == "read" else self.calls.append(command) or {"ok": True})
+        result = live.copy_measures(1, 1, 3, 1, 1)
+        ops = {c["op"]: c["args"] for c in self.calls}
+        self.assertEqual(self.calls[1]["op"], "remove_annotations")   # target is cleared before the marks are added
+        self.assertEqual([s["text"] for s in ops["chords"]["symbols"]], ["C", "G7"])
+        self.assertEqual([c["args"]["syllables"] for c in self.calls if c["op"] == "lyrics"], [["La", "le"], ["Du", ""]])
+        self.assertEqual(ops["markings"]["items"], [{"kind": "dynamic", "beat": 0, "text": "mf"}])
+        self.assertEqual(result["copied"], {"chord_symbols": 2, "lyrics": 3, "markings": 1})
+        self.assertEqual(result["not_copied"], ["Tempo"])
+        self.calls.clear()
+        live.copy_measures(1, 1, 3, 1, 1, with_text=False)
+        self.assertEqual([c["op"] for c in self.calls], ["write"])
+
     def test_overlap_and_tuplets_rejected(self):
         with self.assertRaises(MuseScoreError):
             live.copy_measures(1, 2, 2, 1, 1)

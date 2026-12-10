@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - `live_copy_measures` kopiert Text mit
+
+- Neuer Parameter `with_text` (Standard an): Akkordsymbole, Liedtext (alle Strophen), Dynamik, Staff-/Systemtext und Probenziffern werden mitkopiert; Marken im Ziel werden vorher entfernt (kein Stapeln bei wiederholtem Kopieren). Nicht kopiert (Antwort `not_copied`): Tempo-Marken (bpm nicht lesbar), Fermate/Artikulationen, Formatierung. Unit-Test `test_copy_text_annotations`; live in 4.7.8: Takte 1-4 nach 9-12, danach gelesen (Akkorde C F G7 C, Liedtext, mf/p/B jeweils genau einmal).
+
 ## 2026-12-10 - `list_elements`: Akkorde (gleichzeitige Noten) vollstaendig
 
 - **Ursache der Beobachtung bei Schlagzeug-Charts:** MuseScore 4.7.x meldet gleichzeitige Noten als ein Element `Chord` mit Liste `notes`; die Abfrage `types=["Note"]` sah sie nicht (betraf auch Klavierakkorde). **Fix:** `Note`-Abfragen expandieren Akkorde in einzelne Noten, `Chord`-Zeilen tragen `name` = `D2+F#2`. Test `tests/test_drums.py` (24 statt 16 Noten, Chord-Namen), `tests/test_integration.py` weiter gruen.

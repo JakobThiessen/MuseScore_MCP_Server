@@ -56,7 +56,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | C14 | Tremolo, Arpeggio, Glissando | L | - | P3 | teilweise (Tremolo/Arpeggio ok, Glissando nicht) |
 | C15 | Notenkopf-Typ, Farbe, Sichtbarkeit | L | G | P3 | ok (live, 4.6.5, GUI) (`live_format_notes`) |
 | C16 | Ghost Notes (Schlagzeug) | L | G | P3 | teilweise (Notenkopf `cross` ueber `live_format_notes`; Klammern/Ghost-Note nicht moeglich: `Note.hasParentheses` ist in 4.7.8 nicht setzbar) |
-| C17 | Bereich kopieren/einfuegen/duplizieren | L | - | P3 | teilweise (`live_copy_measures`: nur Noten) |
+| C17 | Bereich kopieren/einfuegen/duplizieren | L | - | P3 | teilweise (`live_copy_measures`: Noten, Akkorde, Pausen, Akkordsymbole, Liedtext, Dynamik, Text- und Probenziffern; ohne Tempo, Artikulationen, Formatierung, Triolen; live geprueft) |
 | C18 | Rhythmus-/Pitch-Muster einfuegen (Mehrfach-Noten in einem Aufruf) | L | G | P3 | ok (live, 4.6.5, GUI) (mehrere Events je Aufruf) |
 
 ## D. Takte und Struktur

@@ -99,7 +99,7 @@ Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, 
 | Area | Implemented | Not possible (plugin API) | Open / unverified |
 |---|---|---|---|
 | Read and analyse | score info, elements, parts, structure, statistics, harmony/lyrics, style, selection | - | - |
-| Notes and rhythm | notes, chords, rests, tuplets, voices, pitch/duration changes, delete, spelling, articulations, tremolo, arpeggio, fermata, note heads, ties, slurs, grace notes, copy, transform (retrograde, invert, augment, diminish), merge/split voices | glissando, ghost-note parentheses | ghost notes (cross note head only), beaming not checked visually, copy handles notes only |
+| Notes and rhythm | notes, chords, rests, tuplets, voices, pitch/duration changes, delete, spelling, articulations, tremolo, arpeggio, fermata, note heads, ties, slurs, grace notes, copy, transform (retrograde, invert, augment, diminish), merge/split voices | glissando, ghost-note parentheses | ghost notes (cross note head only), beaming not checked visually, copy skips tempo marks, articulations and formatting |
 | Measures and form | append/insert measures, time/key signature, repeats, rehearsal marks, segno/coda/D.C./D.S., breaks, stretch, pickup, multi-measure rests, sections, frames | delete measures, voltas, double/final barlines | tempo of existing files only live |
 | Instruments and parts | add instrument, clef, hide staff, volume/pan, concert pitch and written spelling, export parts | remove instrument, staff lines/tab, mute/solo, order and brackets, rename parts | - |
 | Text and markings | chord symbols, lyrics, staff/system text, dynamics, fingering, bowing, metadata, remove annotations | hairpins, guitar fret diagrams | - |

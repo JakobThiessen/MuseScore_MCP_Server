@@ -461,11 +461,15 @@ _QUARTERS_TO_DURATION = {4.0: ("whole", 0), 3.0: ("half", 1), 2.0: ("half", 0), 
                          0.5: ("eighth", 0), 0.375: ("16th", 1), 0.25: ("16th", 0), 0.125: ("32nd", 0)}
 
 
-def copy_measures(source_from: int, source_to: int, target_start: int, staff: int, voice: int) -> dict:
+_COPY_MARKINGS = {"Dynamic": "dynamic", "StaffText": "staff_text", "RehearsalMark": "rehearsal_mark", "SystemText": "system_text"}
+
+
+def copy_measures(source_from: int, source_to: int, target_start: int, staff: int, voice: int, with_text: bool = True) -> dict:
     """Copy the notes, chords and rests of measures to another place by reading and rewriting them.
 
-    Not the MuseScore clipboard (its paste command crashes MuseScore 4.6.5 from plugins): lyrics, chord symbols, markings,
-    articulations and formatting are NOT copied, and tuplets are rejected.
+    Not the MuseScore clipboard (its paste command crashes MuseScore 4.6.5 from plugins). With ``with_text`` also lyrics, chord symbols,
+    dynamics, staff/system text and rehearsal marks are copied; tempo marks (their bpm is not readable), articulations and
+    formatting are NOT copied, and tuplets are rejected.
     """
     if source_to < source_from:
         raise MuseScoreError("invalid_arguments", "source_to must not be smaller than source_from.")
@@ -493,7 +497,45 @@ def copy_measures(source_from: int, source_to: int, target_start: int, staff: in
         if events:
             write_measure(target_start + offset, events, staff, voice)
             written += 1
-    return {"copied_measures": written, "source": [source_from, source_to], "target_start": target_start, "note": "notes, chords and rests only"}
+    copied = {"chord_symbols": 0, "lyrics": 0, "markings": 0}
+    skipped: set[str] = set()
+    if with_text:
+        by_measure: dict[int, list[dict]] = {}
+        for event in data["events"]:
+            by_measure.setdefault(event["measure"], []).append(event)
+        for offset in range(count):
+            target = target_start + offset
+            events = by_measure.get(source_from + offset, [])
+            # the target measures are overwritten: drop what is there first so repeated copies do not stack up
+            remove_annotations(target, ["chord_symbol", "dynamic", "staff_text", "system_text", "rehearsal_mark"], staff, None)
+            symbols = [{"beat": e["beat"], "text": s} for e in events for s in e.get("chord_symbols", [])]
+            if symbols:
+                set_chord_symbols(target, symbols, staff)
+                copied["chord_symbols"] += len(symbols)
+            chords = [e for e in events if e["type"] == "chord"]
+            verses = sorted({l["verse"] for e in chords for l in e.get("lyrics", [])})
+            for verse in verses:
+                syllables = [next((l["text"] for l in e.get("lyrics", []) if l["verse"] == verse), "") for e in chords]
+                set_lyrics(target, syllables, verse, staff, voice)
+                copied["lyrics"] += sum(1 for s in syllables if s)
+            items = []
+            for e in events:
+                for mark in e.get("markings", []):
+                    kind = _COPY_MARKINGS.get(mark.get("kind"))
+                    if kind and mark.get("text"):
+                        items.append({"kind": kind, "beat": e["beat"], "text": mark["text"]})
+                    elif not kind:
+                        skipped.add(str(mark.get("kind")))
+            if items:
+                add_markings(target, items, staff)
+                copied["markings"] += len(items)
+    note = "notes, chords and rests" + (", chord symbols, lyrics, dynamics and text marks" if with_text else " only")
+    result = {"copied_measures": written, "source": [source_from, source_to], "target_start": target_start, "note": note}
+    if with_text:
+        result["copied"] = copied
+    if skipped:
+        result["not_copied"] = sorted(skipped)
+    return result
 
 
 def set_layout(measure: int, line_break: str | None, stretch: float | None) -> dict:
