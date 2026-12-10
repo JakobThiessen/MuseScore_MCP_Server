@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Balkung (`live_format_notes.beam`) im Bild geprueft und korrigiert
+
+- Befund (4.7.8, Screenshot): `Chord.beamMode` nimmt 3 (end) und 4 (none) still nicht an; ein Ergebnis mit lauter `middle` zeigte gar keine Balken. Fix im Plugin: `none`/`end` = neue Balkengruppe an dieser und der naechsten Note (begin); `auto` unveraendert. Live: Achtel C D E F G A B C mit `none` bei Beat 1.5 -> Balken C-D-E, F und G einzeln, A-B-C (Bild geprueft). `middle` bleibt unzuverlaessig (dokumentiert). Plugin-Aenderung: MuseScore-Neustart noetig (Dev-Loader hat sie geladen).
+
 ## 2026-12-10 - `live_copy_measures` kopiert Text mit
 
 - Neuer Parameter `with_text` (Standard an): Akkordsymbole, Liedtext (alle Strophen), Dynamik, Staff-/Systemtext und Probenziffern werden mitkopiert; Marken im Ziel werden vorher entfernt (kein Stapeln bei wiederholtem Kopieren). Nicht kopiert (Antwort `not_copied`): Tempo-Marken (bpm nicht lesbar), Fermate/Artikulationen, Formatierung. Unit-Test `test_copy_text_annotations`; live in 4.7.8: Takte 1-4 nach 9-12, danach gelesen (Akkorde C F G7 C, Liedtext, mf/p/B jeweils genau einmal).

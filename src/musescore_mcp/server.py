@@ -569,7 +569,7 @@ class NoteFormat(BaseModel):
     visible: bool | None = Field(default=None, description="False hides the note (it still sounds).")
     head: Literal["normal", "cross", "plus", "xcircle", "withx", "triangle_up", "triangle_down", "diamond"] | None = None
     stem: Literal["auto", "up", "down"] | None = None
-    beam: Literal["auto", "begin", "middle", "end", "none"] | None = Field(default=None, description="Beam mode of this note within its group.")
+    beam: Literal["auto", "begin", "middle", "end", "none"] | None = Field(default=None, description="Beam mode of this note within its group. In MuseScore 4.7 only auto/begin take effect reliably: begin starts a new beam group at this note, none/end isolate it by starting new groups at it and at the next note; middle is not recommended (it can suppress the beam).")
 
 
 @mcp.tool()

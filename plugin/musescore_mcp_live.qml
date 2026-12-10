@@ -382,7 +382,9 @@ MuseScore {
         if (!curScore) throw "no score open"
         var heads = { normal: 0, cross: 1, plus: 2, xcircle: 3, withx: 4, triangle_up: 5, triangle_down: 6, diamond: 9 }
         var stems = { auto: Direction.AUTO, up: Direction.UP, down: Direction.DOWN }
-        var beams = { auto: 0, begin: 1, middle: 2, end: 3, none: 4 }
+        // MuseScore 4.7 accepts only auto/begin/middle for Chord.beamMode (3 and 4 are silently ignored): "end" and "none" are made by starting a new beam group at the next chord
+        var beams = { auto: 0, begin: 1, middle: 2, end: 0, none: 1 }
+        var range = measureRange(a.measure)
         var plan = []
         for (var i = 0; i < a.items.length; i++) {
             var it = a.items[i]
@@ -390,14 +392,24 @@ MuseScore {
             var el = cursor.element
             if (!el || el.type !== Element.CHORD) throw "no note at beat " + it.beat
             if (it.head !== undefined && heads[it.head] === undefined) throw "unknown note head " + it.head
-            plan.push({ chord: el, it: it })
+            var after = null
+            if (it.beam === "end" || it.beam === "none") {
+                var next = exactCursor(a.measure, it.beat, a.staff, a.voice)
+                next.next()
+                if (next.segment && next.tick < range.end && next.element && next.element.type === Element.CHORD) after = next.element
+            }
+            plan.push({ chord: el, it: it, after: after })
         }
         curScore.startCmd()
         try {
             for (var k = 0; k < plan.length; k++) {
                 var ch = plan[k].chord, f = plan[k].it
                 if (f.stem !== undefined) ch.stemDirection = stems[f.stem]
-                if (f.beam !== undefined) ch.beamMode = beams[f.beam]
+                if (f.beam !== undefined) {
+                    if (beams[f.beam] === undefined) throw "unknown beam mode " + f.beam
+                    ch.beamMode = beams[f.beam]
+                    if (plan[k].after) plan[k].after.beamMode = 1
+                }
                 for (var n = 0; n < ch.notes.length; n++) {
                     if (f.color !== undefined) ch.notes[n].color = f.color
                     if (f.visible !== undefined) ch.notes[n].visible = f.visible
