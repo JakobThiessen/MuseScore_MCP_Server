@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-10 - Konkurrenzvergleich und Neupruefung der Plugin-Grenzen
+
+- Konkurrenz aus dem Quellcode: ghchen99/mcp-musescore 73 Tools (hat `delete_measures`, `add_volta`, Ghost-Note-Liste/Entfernen, Dateimodul `src/mscz`), mcp-score ca. 23 (mit `set_live_barline`), strongbeen04 20, JordanSucher 5 aktiv. Meine Vergleichsaussage "Voltas/Takte loeschen nur bei mir" war falsch. Neupruefung mit eigener MuseScore-Instanz (4.7.8, Windows, Temp-Kopie): Takte loeschen, Hairpin, Volta, Doppelstrich (`barlineType`), Ghost Note (`note.ghost`), Instrument entfernen (`removeParts`), Instrument umbenennen (`setInstrumentName`), Reihenfolge (`moveParts`) gehen live; Glissando nicht. Details in `docs/LIMITS.md`. Live-Tools dazu noch nicht gebaut. Ungeprueft: 4.6.5, Linux/macOS, Staff-Linien.
+
 ## 2026-12-10 - Live-Plugin unter MuseScore 4.6.5 geprueft
 
 - CI-Lauf 48538722513 (Commit 82735d7) gruen. Live-Plugin unter Linux (WSL, Xvfb, AppImage MuseScore 4.6.5, Plugin-API 40605, Start per Ctrl+Alt+M): Bridge verbunden, `read_measures` (6 Ereignisse), `write_measure` (3 Ereignisse), `set_chord_symbols` (Am), `set_key_signature` (1 Vorzeichen ab Takt 2) und Rueckpruefung per Lesen erfolgreich. Ungeprueft: Darstellung im Bild, uebrige Live-Tools unter 4.6.5, macOS.

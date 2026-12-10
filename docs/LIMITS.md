@@ -51,3 +51,22 @@ Nicht erneut probiert (Absturzrisiko): `Object.keys()` auf Measure/Cursor, Paste
 ## Umgehung auf Dateiebene (2026-12-10)
 
 Was die Plugin-API nicht kann, schreiben die Datei-Tools in eine Kopie der Partitur (MSCX-XML, Quelle bleibt unveraendert, MuseScore oeffnet das Ergebnis erneut): `add_spanners` (Voltas, Hairpins, Glissandi), `add_ghost_notes` (Klammern um Noten, nur MuseScore-4.7-Format), `set_barlines` (Doppel-, gestrichelt, punktiert, Schluss, ...), `delete_measures` (nicht Takt 1; abgelehnt bei Clef/Taktart/Tonart-Wechsel im Bereich oder wenn Bindebogen/Haltebogen/Hairpin/Volta die Bereichsgrenze kreuzt). Nicht ueber Dateiebene geloest: Instrument entfernen/umordnen, Part umbenennen, Stafflinien, Griffbilder-Punkte.
+
+## Korrektur 2026-12-10: Neupruefung der Plugin-Grenzen (MuseScore 4.7.8, Windows)
+
+Methode: eigene MuseScore-Instanz mit Temp-Kopie, Live-Plugin, JS-Proben ueber die Skript-Operation, Ergebnis jeweils per Speichern der Kopie und MSCX-Inhalt bzw. PNG-Render geprueft. **Mehrere der oben als nicht moeglich eingetragenen Punkte gehen doch** (die fruehen Proben waren zu knapp: fehlende `spannerTick`/`spannerTicks`, falsche Befehlsnamen, MuseScore-Fenster nicht aktiv). Die Tabellenzeilen oben bleiben als Historie stehen; massgeblich ist diese Liste. Die Live-Tools dazu sind **noch nicht gebaut**.
+
+| Funktion | Ergebnis |
+|---|---|
+| Takte loeschen | geht: Bereich per `selection.selectRange` waehlen, dann `cmd('time-delete')`. Wirkt **nur, wenn das MuseScore-Hauptfenster aktiv/fokussiert ist** (ohne Fokus bleibt die Taktzahl gleich, ohne Fehlermeldung). Taktzahl danach pruefen. 10 -> 8 -> 6 Takte belegt. |
+| Hairpin | geht: `newElement(Element.HAIRPIN)`, `spannerTick = fraction(tick, 1920)`, `spannerTicks = fraction(laenge, 1920)`, `cursor.rewindToTick(tick)`, `cursor.add(h)`. Spanner im MSCX und im Bild belegt. `cmd('add-hairpin'/'crescendo'/'decrescendo')` wirkungslos. |
+| Volta | geht: wie Hairpin mit `Element.VOLTA`, `beginText`. Im Bild belegt (Klammer mit '1.'); `endings`-Liste und Endhaken nicht geprueft. |
+| Doppel-/Schlussstrich | geht: `barElement.barlineType = 2` (Segment `lastSegment`, `elementAt(0)`); im MSCX `<subtype>double</subtype>`. `subtype` selbst ist schreibgeschuetzt. Andere Werte nicht einzeln geprueft. |
+| Ghost Note (Klammern) | geht: `note.ghost = true` setzt Klammern (`<parentheses>both</parentheses>` + `<ghost>1</ghost>` im MSCX). `hasParentheses` wird stillschweigend ignoriert. |
+| Instrument entfernen | geht: `curScore.removeParts([part])` (nach `appendPart` getestet, 2 -> 1 Part). |
+| Instrument/Part umbenennen | geht: `curScore.setInstrumentName(part, fraction(0,1), 'Name')` (3 Argumente) bzw. `setInstrumentAbbreviature`; `Part.longName/shortName/partName` bleiben schreibgeschuetzt. |
+| Instrumentenreihenfolge | geht: `curScore.moveParts([part], zielPart, false)` (Flöte vor Violine); Bedeutung des Bool-Arguments nur am Beispiel belegt. |
+| Stafflinien | unklar: `staff.lines(fraction(0,1))` lesbar (5); `curScore.setStaffType(staff, fraction(0,1), a, b)` laeuft ohne Fehler, Linienzahl blieb 5 (Argumente unbekannt). |
+| Glissando | geht live **nicht**: `newElement(Element.GLISSANDO)` + `cursor.add` und `cmd('add-glissando')` erzeugen nichts. Weiter nur das Datei-Tool `add_spanners`. |
+
+Weitere in `curScore` gefundene, **nicht erprobte** Methoden: `appendPartByMusicXmlId`, `insertPart`, `replacePart`, `replaceInstrument`, `setPartVisible`, `setPartSharpFlat`, `removeStaves`, `appendStaff`, `appendLinkedStaff`, `addRemoveSystemLocks`, `removeSystemObjects`, `setScoreOrder`.
