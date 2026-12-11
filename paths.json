@@ -1,3 +1,23 @@
 {
-  "2026-12-10": []
+  "2026-12-10": [],
+  "2026-12-11": [
+    {
+      "count": 4,
+      "path": "/JakobThiessen/MuseScore_MCP_Server",
+      "title": "Overview",
+      "uniques": 1
+    },
+    {
+      "count": 1,
+      "path": "/JakobThiessen/MuseScore_MCP_Server/blob/main/README.de.md",
+      "title": "/blob/main/README.de.md",
+      "uniques": 1
+    },
+    {
+      "count": 1,
+      "path": "/JakobThiessen/MuseScore_MCP_Server/blob/main/docs/PUBLISHING.md",
+      "title": "/blob/main/docs/PUBLISHING.md",
+      "uniques": 1
+    }
+  ]
 }

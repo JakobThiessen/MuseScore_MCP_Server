@@ -1,14 +1,35 @@
 # Traffic history
 
-Updated: 2026-12-10 06:50 UTC
+Updated: 2026-12-11 16:17 UTC
 
-- **Clones** since 2026-11-27: 0 total, 0 sum of daily uniques
-- **Views** since 2026-11-27: 0 total, 0 sum of daily uniques
+- **Clones** since 2026-11-26: 43 total, 25 sum of daily uniques
+- **Views** since 2026-11-26: 6 total, 1 sum of daily uniques
 
 ## Release downloads (latest snapshot)
 
 | Release | Asset | Downloads |
 |---|---|---|
+| v0.25.0 | musescore_mcp_live_plugin-0.25.0.zip | 1 |
+| v0.25.0 | musescore_mcp_server-0.25.0-py3-none-any.whl | 4 |
+| v0.25.0 | musescore_mcp_server-0.25.0.tar.gz | 1 |
+| v0.24.0 | musescore_mcp_live_plugin-0.24.0.zip | 1 |
+| v0.24.0 | musescore_mcp_server-0.24.0-py3-none-any.whl | 1 |
+| v0.24.0 | musescore_mcp_server-0.24.0.tar.gz | 1 |
+| v0.23.0 | musescore_mcp_live_plugin-0.23.0.zip | 1 |
+| v0.23.0 | musescore_mcp_server-0.23.0-py3-none-any.whl | 1 |
+| v0.23.0 | musescore_mcp_server-0.23.0.tar.gz | 1 |
+| v0.22.0 | musescore_mcp_live_plugin-0.22.0.zip | 1 |
+| v0.22.0 | musescore_mcp_server-0.22.0-py3-none-any.whl | 1 |
+| v0.22.0 | musescore_mcp_server-0.22.0.tar.gz | 1 |
+| v0.21.0 | musescore_mcp_live_plugin-0.21.0.zip | 2 |
+| v0.21.0 | musescore_mcp_server-0.21.0-py3-none-any.whl | 1 |
+| v0.21.0 | musescore_mcp_server-0.21.0.tar.gz | 2 |
+| v0.20.0 | musescore_mcp_live_plugin-0.20.0.zip | 2 |
+| v0.20.0 | musescore_mcp_server-0.20.0-py3-none-any.whl | 1 |
+| v0.20.0 | musescore_mcp_server-0.20.0.tar.gz | 2 |
+| v0.19.1 | musescore_mcp_live_plugin-0.19.1.zip | 1 |
+| v0.19.1 | musescore_mcp_server-0.19.1-py3-none-any.whl | 1 |
+| v0.19.1 | musescore_mcp_server-0.19.1.tar.gz | 2 |
 | v0.19.0 | musescore_mcp_live_plugin-0.19.0.zip | 1 |
 | v0.19.0 | musescore_mcp_server-0.19.0-py3-none-any.whl | 1 |
 | v0.19.0 | musescore_mcp_server-0.19.0.tar.gz | 1 |
@@ -21,7 +42,7 @@ Updated: 2026-12-10 06:50 UTC
 | Date | Clones | Unique |
 |---|---|---|
 | 2026-12-10 | 0 | 0 |
-| 2026-12-09 | 0 | 0 |
+| 2026-12-09 | 43 | 25 |
 | 2026-12-08 | 0 | 0 |
 | 2026-12-07 | 0 | 0 |
 | 2026-12-06 | 0 | 0 |
@@ -34,3 +55,4 @@ Updated: 2026-12-10 06:50 UTC
 | 2026-11-29 | 0 | 0 |
 | 2026-11-28 | 0 | 0 |
 | 2026-11-27 | 0 | 0 |
+| 2026-11-26 | 0 | 0 |

@@ -34,5 +34,160 @@
       ],
       "tag": "v0.18.0"
     }
+  ],
+  "2026-12-11": [
+    {
+      "assets": [
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_live_plugin-0.25.0.zip"
+        },
+        {
+          "downloads": 4,
+          "name": "musescore_mcp_server-0.25.0-py3-none-any.whl"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.25.0.tar.gz"
+        }
+      ],
+      "tag": "v0.25.0"
+    },
+    {
+      "assets": [
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_live_plugin-0.24.0.zip"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.24.0-py3-none-any.whl"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.24.0.tar.gz"
+        }
+      ],
+      "tag": "v0.24.0"
+    },
+    {
+      "assets": [
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_live_plugin-0.23.0.zip"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.23.0-py3-none-any.whl"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.23.0.tar.gz"
+        }
+      ],
+      "tag": "v0.23.0"
+    },
+    {
+      "assets": [
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_live_plugin-0.22.0.zip"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.22.0-py3-none-any.whl"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.22.0.tar.gz"
+        }
+      ],
+      "tag": "v0.22.0"
+    },
+    {
+      "assets": [
+        {
+          "downloads": 2,
+          "name": "musescore_mcp_live_plugin-0.21.0.zip"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.21.0-py3-none-any.whl"
+        },
+        {
+          "downloads": 2,
+          "name": "musescore_mcp_server-0.21.0.tar.gz"
+        }
+      ],
+      "tag": "v0.21.0"
+    },
+    {
+      "assets": [
+        {
+          "downloads": 2,
+          "name": "musescore_mcp_live_plugin-0.20.0.zip"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.20.0-py3-none-any.whl"
+        },
+        {
+          "downloads": 2,
+          "name": "musescore_mcp_server-0.20.0.tar.gz"
+        }
+      ],
+      "tag": "v0.20.0"
+    },
+    {
+      "assets": [
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_live_plugin-0.19.1.zip"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.19.1-py3-none-any.whl"
+        },
+        {
+          "downloads": 2,
+          "name": "musescore_mcp_server-0.19.1.tar.gz"
+        }
+      ],
+      "tag": "v0.19.1"
+    },
+    {
+      "assets": [
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_live_plugin-0.19.0.zip"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.19.0-py3-none-any.whl"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.19.0.tar.gz"
+        }
+      ],
+      "tag": "v0.19.0"
+    },
+    {
+      "assets": [
+        {
+          "downloads": 0,
+          "name": "musescore_mcp_live_plugin-0.18.0.zip"
+        },
+        {
+          "downloads": 2,
+          "name": "musescore_mcp_server-0.18.0-py3-none-any.whl"
+        },
+        {
+          "downloads": 1,
+          "name": "musescore_mcp_server-0.18.0.tar.gz"
+        }
+      ],
+      "tag": "v0.18.0"
+    }
   ]
 }
