@@ -245,11 +245,34 @@ class CopyMeasuresTests(unittest.TestCase):
         self.assertEqual([s["text"] for s in ops["chords"]["symbols"]], ["C", "G7"])
         self.assertEqual([c["args"]["syllables"] for c in self.calls if c["op"] == "lyrics"], [["La", "le"], ["Du", ""]])
         self.assertEqual(ops["markings"]["items"], [{"kind": "dynamic", "beat": 0, "text": "mf"}])
-        self.assertEqual(result["copied"], {"chord_symbols": 2, "lyrics": 3, "markings": 1})
-        self.assertEqual(result["not_copied"], ["Tempo"])
+        self.assertEqual(result["copied"], {"tuplets": 0, "articulations": 0, "chord_symbols": 2, "lyrics": 3, "markings": 1})
+        self.assertEqual(result["not_copied"], ["Tempo (bpm not readable)"])
         self.calls.clear()
         live.copy_measures(1, 1, 3, 1, 1, with_text=False)
         self.assertEqual([c["op"] for c in self.calls], ["write"])
+
+    def test_copy_tuplets_articulations_tempo(self):
+        triplet = {"actual": 3, "normal": 2, "start_beat": 1}
+        self.plugin.handler = lambda command: ({"events": [
+            {"measure": 1, "beat": 0, "type": "chord", "pitches": [60], "ticks": 480, "articulation_kinds": ["staccato", "accent"],
+             "markings": [{"kind": "Tempo", "text": "Andante", "bpm": 72}, {"kind": "Fermata", "text": ""}]},
+            {"measure": 1, "beat": 1, "type": "chord", "pitches": [62], "ticks": 160, "tuplet": triplet},
+            {"measure": 1, "beat": 1.3333, "type": "rest", "ticks": 160, "tuplet": triplet},
+            {"measure": 1, "beat": 1.6667, "type": "chord", "pitches": [64, 67], "ticks": 160, "tuplet": triplet, "articulation_kinds": ["tenuto"]},
+            {"measure": 1, "beat": 2, "type": "rest", "ticks": 960}]} if command["op"] == "read" else self.calls.append(command) or {"ok": True})
+        result = live.copy_measures(1, 1, 5, 1, 1)
+        self.assertEqual(result["copied"], {"tuplets": 1, "articulations": 4, "chord_symbols": 0, "lyrics": 0, "markings": 1})
+        write = next(c["args"] for c in self.calls if c["op"] == "write")
+        self.assertEqual([(e["duration"], e["rest"]) for e in write["events"]], [("quarter", False), ("quarter", True), ("half", True)])
+        tuplet = next(c["args"] for c in self.calls if c["op"] == "tuplet")
+        self.assertEqual((tuplet["measure"], tuplet["beat"], tuplet["actual"], tuplet["normal"], tuplet["base"]), (5, 1, 3, 2, "eighth"))
+        self.assertEqual([e["rest"] for e in tuplet["events"]], [False, True, False])
+        self.assertEqual(tuplet["events"][2]["pitches"], [64, 67])
+        arts = next(c["args"] for c in self.calls if c["op"] == "articulations")
+        self.assertEqual(arts["items"], [{"kind": "staccato", "beat": 0}, {"kind": "accent", "beat": 0}, {"kind": "tenuto", "beat": 1.6667}, {"kind": "fermata", "beat": 0}])
+        marks = next(c["args"] for c in self.calls if c["op"] == "markings")
+        self.assertEqual(marks["items"], [{"kind": "tempo", "beat": 0, "bpm": 72, "text": "Andante"}])
+        self.assertNotIn("not_copied", result)
 
     def test_overlap_and_tuplets_rejected(self):
         with self.assertRaises(MuseScoreError):

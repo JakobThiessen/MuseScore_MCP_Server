@@ -162,3 +162,46 @@ def analyze_harmony(path: str, measure_from: int = 1, measure_to: int | None = N
             beat += stepf
     return {"source": str(source), "measure_from": measure_from, "measure_to": measure_to, "step": step, "chords": chords,
             "note": "Template match on pitch classes; chord None = fewer than two different pitch classes or no known chord."}
+
+
+SHARP_NAMES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"]
+FLAT_NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
+
+
+def respell(name: str | None, fifths: int) -> str | None:
+    """Spell root and bass of a chord name for a key: sharps in sharp keys, flats in flat keys, else C# Eb F# Ab Bb."""
+    if not name:
+        return name
+    table = SHARP_NAMES if fifths > 0 else FLAT_NAMES if fifths < 0 else NOTE_NAMES
+
+    def fix(text: str) -> str:
+        match = re.match(r"^([A-G][#b]?)(.*)$", text)
+        if not match:
+            return text
+        root = match.group(1)
+        index = (STEPS[root[0]] + {"#": 1, "b": -1}.get(root[1:], 0)) % 12
+        return table[index] + match.group(2)
+
+    head, _, bass = name.partition("/")
+    return fix(head) + ("/" + fix(bass) if bass else "")
+
+
+def chords_on_grid(notes: list, lengths: dict, step: Fraction, per_measure: bool = False) -> list[dict]:
+    """Chord names at every ``step`` quarter notes (or one per measure: the first recognisable chord), consecutive repeats dropped."""
+    by_measure: dict[int, list] = {}
+    for n in notes:
+        by_measure.setdefault(n[0], []).append(n)
+    result: list[dict] = []
+    for measure in sorted(lengths):
+        beat = Fraction(0)
+        while beat < lengths[measure]:
+            sounding = [p for (_, onset, duration, p) in by_measure.get(measure, []) if onset <= beat < onset + duration]
+            name = _chord_name(sounding)
+            if name and (not result or result[-1]["chord"] != name):
+                result.append({"measure": measure, "beat": beat, "chord": name})
+                if per_measure:
+                    break
+            elif name and per_measure:
+                break
+            beat += Fraction(1) if per_measure else step
+    return result

@@ -9,7 +9,8 @@ Keine Rechtsberatung, sondern die Einschaetzung des Projekts.
 | Dieses Projekt (Server, Tests, Plugin) | MIT (`LICENSE`) | in Ordnung |
 | MuseScore Studio | GPL-3.0 | wird nur als **separates Programm** ueber die Kommandozeile (`MuseScore4.exe`) und per Plugin-Schnittstelle benutzt; nichts von MuseScore wird mitgeliefert oder gelinkt |
 | Live-Plugin (`plugin/musescore_mcp_live.qml`) | MIT | laeuft im MuseScore-Prozess; MIT ist GPL-kompatibel, das Zusammenspiel im laufenden MuseScore ist daher unkritisch. Der SPDX-Hinweis steht im Kopf der Datei |
-| Abhaengigkeiten (`mcp`, `pydantic`, `anyio`: MIT; `starlette`, `httpx2`: BSD-3-Clause; `jsonschema`: MIT; `cryptography`: Apache-2.0/BSD-3-Clause; `pywin32`: PSF) | permissiv | mit MIT vereinbar; Lizenztexte bleiben bei den Paketen |
+| Abhaengigkeiten (`mcp`, `pydantic`, `anyio`: MIT; `starlette`, `httpx2`: BSD-3-Clause; `jsonschema`: MIT; `cryptography`: Apache-2.0/BSD-3-Clause; `pywin32`: PSF; `pypdf` (Songbook, seit 2026-12-15): BSD-3-Clause) | permissiv | mit MIT vereinbar; Lizenztexte bleiben bei den Paketen |
+| `pyphen` (optional fuer `add_lyrics` mit `hyphenator="pyphen"`, seit 2026-12-15) | GPL-2.0+/LGPL-2.1+/MPL-1.1 (Wahl), Woerterbuecher eigene Lizenzen | nicht mitgeliefert und keine Abhaengigkeit; nur genutzt, wenn der Benutzer es selbst installiert; ohne es greifen die eigenen Trennregeln |
 
 ## Hinweise
 

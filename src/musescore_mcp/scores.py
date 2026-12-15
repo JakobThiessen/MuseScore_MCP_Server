@@ -143,7 +143,7 @@ def list_elements(path: str, types: list[str] | None = None, part_id: str | None
             if wanted and element_type not in wanted:
                 continue
             name = entry.get("name") if entry.get("name") is not None else entry.get("text")
-            if isinstance(name, str):
+            if isinstance(name, str) and element_type in ("Note", "Chord"):   # chord symbols like Bb7 are not pitches
                 name = _PITCH_NAME.sub(lambda m: m.group(1) + m.group(2).replace("#", "♯").replace("b", "♭") + m.group(3), name)
             row = {"type": element_type, "part_id": part.get("partId"), "instrument_id": part.get("instrumentId"),
                    "measure": entry.get("measureIdx", 0) + 1, "beat": entry.get("beat", 0), "staff": entry.get("staffIdx", 0) + 1,

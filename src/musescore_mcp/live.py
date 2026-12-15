@@ -461,15 +461,58 @@ _QUARTERS_TO_DURATION = {4.0: ("whole", 0), 3.0: ("half", 1), 2.0: ("half", 0), 
                          0.5: ("eighth", 0), 0.375: ("16th", 1), 0.25: ("16th", 0), 0.125: ("32nd", 0)}
 
 
-_COPY_MARKINGS = {"Dynamic": "dynamic", "StaffText": "staff_text", "RehearsalMark": "rehearsal_mark", "SystemText": "system_text"}
+_COPY_MARKINGS = {"Dynamic": "dynamic", "StaffText": "staff_text", "RehearsalMark": "rehearsal_mark", "SystemText": "system_text", "Tempo": "tempo"}
+
+
+_BASE_BY_QUARTERS = {2.0: "half", 1.0: "quarter", 0.5: "eighth", 0.25: "16th", 0.125: "32nd"}
+
+
+def _measure_plan(events: list[dict]) -> tuple[list[dict], list[dict]]:
+    """Events of one measure -> (entries for write_measure, tuplet groups to write afterwards).
+
+    A tuplet group is written as a placeholder rest of its total length first and then replaced with write_tuplet.
+    """
+    entries, groups, index = [], [], 0
+    while index < len(events):
+        event = events[index]
+        tuplet = event.get("tuplet")
+        if tuplet:
+            members = [e for e in events[index:] if e.get("tuplet") == tuplet]
+            members = members[:tuplet["actual"]]
+            actual, normal = tuplet["actual"], tuplet["normal"]
+            base_quarters = round(float(event["quarters"]) * actual / normal, 4)
+            base = _BASE_BY_QUARTERS.get(base_quarters)
+            total = round(base_quarters * normal, 4)
+            if (len(members) != actual or base is None or total not in _QUARTERS_TO_DURATION
+                    or any(round(float(m["quarters"]), 4) != round(float(event["quarters"]), 4) for m in members)):
+                raise MuseScoreError("unsupported_content", f"Measure {event['measure']} beat {event['beat']}: only tuplets of {actual} equal notes can be copied.")
+            duration, dots = _QUARTERS_TO_DURATION[total]
+            entries.append({"duration": duration, "dots": dots, "rest": True})
+            groups.append({"beat": event["beat"], "actual": actual, "normal": normal, "base": base,
+                           "events": [{"rest": True} if m["type"] == "rest" else {"pitches": list(m["names"])} for m in members]})
+            index += len(members)
+            continue
+        quarters = round(float(event["quarters"]), 4)
+        if quarters not in _QUARTERS_TO_DURATION:
+            raise MuseScoreError("unsupported_content", f"Measure {event['measure']} beat {event['beat']}: a note of {quarters} quarters (unusual length) cannot be copied this way.")
+        duration, dots = _QUARTERS_TO_DURATION[quarters]
+        entry = {"duration": duration, "dots": dots}
+        if event["type"] == "rest":
+            entry["rest"] = True
+        else:
+            entry["pitches"] = list(event["names"])
+        entries.append(entry)
+        index += 1
+    return entries, groups
 
 
 def copy_measures(source_from: int, source_to: int, target_start: int, staff: int, voice: int, with_text: bool = True) -> dict:
-    """Copy the notes, chords and rests of measures to another place by reading and rewriting them.
+    """Copy measures to another place by reading and rewriting them.
 
-    Not the MuseScore clipboard (its paste command crashes MuseScore 4.6.5 from plugins). With ``with_text`` also lyrics, chord symbols,
-    dynamics, staff/system text and rehearsal marks are copied; tempo marks (their bpm is not readable), articulations and
-    formatting are NOT copied, and tuplets are rejected.
+    Not the MuseScore clipboard (its paste command crashes MuseScore 4.6.5 from plugins). Copied: notes, chords, rests, tuplets of
+    equal notes, articulations (staccato, accent, tenuto, marcato, staccatissimo, bowings, harmonic) and fermatas; with ``with_text``
+    also lyrics, chord symbols, dynamics, tempo marks, staff/system text and rehearsal marks. Not copied: formatting, slurs, ties
+    (the notes are copied, the tie is not), grace notes.
     """
     if source_to < source_from:
         raise MuseScoreError("invalid_arguments", "source_to must not be smaller than source_from.")
@@ -479,35 +522,35 @@ def copy_measures(source_from: int, source_to: int, target_start: int, staff: in
     if source_from <= target_start <= source_to or (target_start <= source_from <= target_start + count - 1):
         raise MuseScoreError("invalid_arguments", "Source and target ranges must not overlap.")
     data = read_measures(source_from, source_to, staff, voice)
-    per_measure: dict[int, list[dict]] = {}
+    by_measure: dict[int, list[dict]] = {}
     for event in data["events"]:
-        quarters = round(float(event["quarters"]), 4)
-        if quarters not in _QUARTERS_TO_DURATION:
-            raise MuseScoreError("unsupported_content", f"Measure {event['measure']} beat {event['beat']}: a note of {quarters} quarters (tuplet or unusual length) cannot be copied this way.")
-        duration, dots = _QUARTERS_TO_DURATION[quarters]
-        entry = {"duration": duration, "dots": dots}
-        if event["type"] == "rest":
-            entry["rest"] = True
-        else:
-            entry["pitches"] = list(event["names"])
-        per_measure.setdefault(event["measure"], []).append(entry)
-    written = 0
+        by_measure.setdefault(event["measure"], []).append(event)
+    plans = {m: _measure_plan(events) for m, events in by_measure.items()}      # validate everything before writing
+    written, tuplets, articulations = 0, 0, 0
     for offset in range(count):
-        events = per_measure.get(source_from + offset)
-        if events:
-            write_measure(target_start + offset, events, staff, voice)
-            written += 1
-    copied = {"chord_symbols": 0, "lyrics": 0, "markings": 0}
+        source = source_from + offset
+        if source not in plans:
+            continue
+        entries, groups = plans[source]
+        write_measure(target_start + offset, entries, staff, voice)
+        for group in groups:
+            write_tuplet(target_start + offset, group["beat"], group["actual"], group["normal"], group["base"], group["events"], staff, voice)
+            tuplets += 1
+        items = [{"kind": kind, "beat": e["beat"]} for e in by_measure[source] for kind in e.get("articulation_kinds", [])]
+        items += [{"kind": "fermata", "beat": e["beat"]} for e in by_measure[source] for mark in e.get("markings", []) if mark.get("kind") == "Fermata"]
+        for chunk in range(0, len(items), 32):
+            add_articulations(target_start + offset, items[chunk:chunk + 32], staff, voice)
+        articulations += len(items)
+        written += 1
+    copied = {"tuplets": tuplets, "articulations": articulations}
     skipped: set[str] = set()
     if with_text:
-        by_measure: dict[int, list[dict]] = {}
-        for event in data["events"]:
-            by_measure.setdefault(event["measure"], []).append(event)
+        copied.update({"chord_symbols": 0, "lyrics": 0, "markings": 0})
         for offset in range(count):
             target = target_start + offset
             events = by_measure.get(source_from + offset, [])
             # the target measures are overwritten: drop what is there first so repeated copies do not stack up
-            remove_annotations(target, ["chord_symbol", "dynamic", "staff_text", "system_text", "rehearsal_mark"], staff, None)
+            remove_annotations(target, ["chord_symbol", "dynamic", "tempo", "staff_text", "system_text", "rehearsal_mark"], staff, None)
             symbols = [{"beat": e["beat"], "text": s} for e in events for s in e.get("chord_symbols", [])]
             if symbols:
                 set_chord_symbols(target, symbols, staff)
@@ -522,17 +565,20 @@ def copy_measures(source_from: int, source_to: int, target_start: int, staff: in
             for e in events:
                 for mark in e.get("markings", []):
                     kind = _COPY_MARKINGS.get(mark.get("kind"))
-                    if kind and mark.get("text"):
+                    if kind == "tempo":
+                        if mark.get("bpm"):
+                            items.append({"kind": "tempo", "beat": e["beat"], "bpm": mark["bpm"], "text": mark.get("text") or ""})
+                        else:
+                            skipped.add("Tempo (bpm not readable)")
+                    elif kind and mark.get("text"):
                         items.append({"kind": kind, "beat": e["beat"], "text": mark["text"]})
-                    elif not kind:
+                    elif not kind and mark.get("kind") != "Fermata":
                         skipped.add(str(mark.get("kind")))
             if items:
                 add_markings(target, items, staff)
                 copied["markings"] += len(items)
-    note = "notes, chords and rests" + (", chord symbols, lyrics, dynamics and text marks" if with_text else " only")
-    result = {"copied_measures": written, "source": [source_from, source_to], "target_start": target_start, "note": note}
-    if with_text:
-        result["copied"] = copied
+    note = "notes, chords, rests, tuplets, articulations" + (", chord symbols, lyrics, dynamics, tempo and text marks" if with_text else "")
+    result = {"copied_measures": written, "source": [source_from, source_to], "target_start": target_start, "note": note, "copied": copied}
     if skipped:
         result["not_copied"] = sorted(skipped)
     return result
@@ -966,3 +1012,70 @@ def add_label(measure: int, beat: float, text: str, staff: int, background: str 
     if not text.strip():
         raise MuseScoreError("invalid_arguments", "text must not be empty.")
     return BRIDGE.call("label", {"measure": measure, "beat": beat, "text": text, "staff": staff, "background": background, "border": border})
+
+
+def apply_harmony(measure_from: int, measure_to: int | None = None, staff: int = 1, step: float = 1.0, source_staves: list[int] | None = None,
+                  key_fifths: int | None = None, dry_run: bool = False) -> dict:
+    """Recognise chords from the notes of the open score and write them as chord symbols above ``staff``.
+
+    Chords are named from all sounding notes of ``source_staves`` (default: every staff except drum parts) on a grid of ``step``
+    quarter notes (template match, see :func:`analysis._chord_name`); repeated chords are written once. A chord symbol needs a
+    note or rest that starts on ``staff`` (voice 1) at that beat: other chord changes are reported in ``skipped``, as are beats
+    that already carry a chord symbol.
+    """
+    from fractions import Fraction
+    from . import analysis, ranges
+    if not 0.5 <= step <= 8:
+        raise MuseScoreError("invalid_arguments", "step must be 0.5..8 quarter notes.")
+    if key_fifths is not None and not -7 <= key_fifths <= 7:
+        raise MuseScoreError("invalid_arguments", "key_fifths must be -7..7.")
+    info = BRIDGE.call("info")
+    total_staves, total_measures = int(info.get("staves") or 0), int(info.get("measures") or 0)
+    measure_to = min(measure_to or total_measures, total_measures)
+    if not 1 <= measure_from <= measure_to:
+        raise MuseScoreError("invalid_arguments", f"measure_from must be 1..{measure_to}.")
+    if not 1 <= staff <= total_staves:
+        raise MuseScoreError("invalid_arguments", f"staff must be 1..{total_staves}.")
+    if source_staves is None:
+        table, _ = ranges.instrument_table()
+        parts = sorted(info.get("parts", []), key=lambda p: p.get("first_staff", 0))
+        drums = set()
+        for index, part in enumerate(parts):
+            end = parts[index + 1]["first_staff"] if index + 1 < len(parts) else total_staves + 1
+            if (table.get(part.get("instrument") or "") or {}).get("drumset"):
+                drums.update(range(part["first_staff"], end))
+        source_staves = [s for s in range(1, total_staves + 1) if s not in drums]
+    if not source_staves or any(not 1 <= s <= total_staves for s in source_staves):
+        raise MuseScoreError("invalid_arguments", f"source_staves must list staves 1..{total_staves}.")
+    notes: list[tuple[int, Fraction, Fraction, int]] = []
+    lengths: dict[int, Fraction] = {}
+    starts: dict[int, dict[Fraction, dict]] = {}
+    for source in sorted(set(source_staves) | {staff}):
+        for voice in range(1, 5):
+            for event in read_measures(measure_from, measure_to, source, voice).get("events", []):
+                onset = Fraction(event["beat"]).limit_denominator(64)
+                length = Fraction(event["quarters"]).limit_denominator(64)
+                lengths[event["measure"]] = max(lengths.get(event["measure"], Fraction(0)), onset + length)
+                if source == staff and voice == 1:
+                    starts.setdefault(event["measure"], {})[onset] = event
+                if source in source_staves:
+                    for pitch in event.get("pitches", []):
+                        notes.append((event["measure"], onset, length, pitch))
+    proposals = analysis.chords_on_grid(notes, lengths, Fraction(step).limit_denominator(16))
+    written, skipped = {}, []
+    for chord in proposals:
+        name = analysis.respell(chord["chord"], key_fifths) if key_fifths is not None else chord["chord"]
+        event = starts.get(chord["measure"], {}).get(chord["beat"])
+        where = {"measure": chord["measure"], "beat": float(chord["beat"]), "chord": name}
+        if event is None:
+            skipped.append({**where, "reason": f"no note or rest starts here on staff {staff} (voice 1)"})
+        elif event.get("chord_symbols"):
+            skipped.append({**where, "reason": f"already has chord symbol {', '.join(event['chord_symbols'])}"})
+        else:
+            written.setdefault(chord["measure"], []).append({"beat": float(chord["beat"]), "text": name})
+    if not dry_run:
+        for measure, symbols in sorted(written.items()):
+            set_chord_symbols(measure, symbols, staff)
+    return {"dry_run": dry_run, "staff": staff, "source_staves": source_staves, "measures": [measure_from, measure_to],
+            "chord_symbols": [{"measure": m, **s} for m, items in sorted(written.items()) for s in items], "skipped": skipped,
+            "undo_steps": 0 if dry_run else len(written)}

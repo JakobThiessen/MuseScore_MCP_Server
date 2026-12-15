@@ -2,6 +2,14 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-15 - Plan abgearbeitet: ABC, Tonumfang, Lektorat, Songbook, Lead-Sheet, Akkorde, Vereinfachen, Liedtext, Uebungsblaetter (98 Tools, 100 mit Skript-Toolset)
+
+- Neue Datei-Tools: `create_score_from_abc` (eigener ABC->MusicXML-Konverter, `abc.py`), `check_instrument_ranges` (`ranges.py`, Umfaenge aus `instruments.xml`, Liste `instruments_4_7.json` mit Umfaengen neu erzeugt per `scripts/build_instrument_list.py`), `proofread_score` (`proofread.py`), `create_songbook` (`songbook.py`, neue Abhaengigkeit `pypdf`, BSD-3-Clause), `create_lead_sheet` (`leadsheet.py`), `convert_chord_symbols` (`chords.py`: transponieren, Kapo, Nashville, roemisch), `simplify_score` (`simplify.py`), `add_lyrics` (`lyrics.py`, Silbentrennung DE/EN mit eigenen Regeln, `pyphen` optional), `create_exercise_sheet` (`exercises.py`: Notennamen, Intervalle, Dreiklaenge, Tonarten mit Loesungsblatt). Neues Live-Tool `live_apply_harmony`.
+- Geaendert: ABC `M:none` schreibt eine unsichtbare Taktangabe; ABC-Akkorde `add9`/`7sus4` mit MusicXML-Stufen (in MuseScore als Cadd9/G7sus4 geprueft); `list_elements` wandelt Namen nur noch bei Noten in Unicode-Vorzeichen (Akkordsymbole wie `Bb7` bleiben); `live_copy_measures` kopiert jetzt Triolen gleicher Noten, Artikulationen, Fermaten und Tempo (Plugin-`read` liefert `articulation_kinds`, `tuplet`, Tempo-`bpm`); `live_add_connection(tie)` schaltet schon gebundene Noten nicht mehr um und nennt bei Fehlschlag die bekannten Ursachen.
+- Doku: `docs/PLAN.md` (Status je Punkt), README/README.de, `docs/CONTRACTS.md`, `docs/COVERAGE.md` (Nachtrag, Guitar-Pro-Import als geprueft vom 2026-12-10 nachgetragen), `docs/LICENSES.md` (pypdf, pyphen optional).
+- Geprueft (Windows, MuseScore 4.7.8): `.venv/Scripts/python -B -m unittest discover -s tests -p "test_*.py"` -> 160 Tests OK (912 s); Notenbilder von ABC-Import, Lead-Sheet, Vereinfachung, Akkordumrechnung und Uebungsblaettern angesehen, Songbook-Seiten per LibreOffice gerendert.
+- Ungeprueft: alle Plugin-Aenderungen live (`live_apply_harmony` nur per FakePlugin, Kopieren von Triolen/Artikulationen/Tempo, Tie-Umschaltung), `pyphen`-Weg, MuseScore 4.6.5, Linux/macOS (CI laeuft erst mit diesem Commit).
+
 ## 2026-12-15 - Uebe-Mixe fuer Choere und Ensembles (88 Tools, 90 mit Skript-Toolset)
 
 - Neu: Datei-Tool `export_rehearsal_tracks` (`src/musescore_mcp/rehearsal.py`). Es schreibt je Stimme eine Audiodatei `<Partitur> - <Stimme> - emphasized|without|solo.<mp3|wav|flac|ogg>`, wahlweise mit Gesamtmix, Panorama (Stimme links, Rest rechts), Pegeln `focus_db`/`others_db` (-60..12 dB) und MP3-Bitrate. Weg: In einer Temp-Kopie werden `out.volumeDb` und `out.balance` in `audiosettings.json` gesetzt, danach folgt der CLI-Audioexport. Nicht-MSCZ-Quellen werden zuerst nach MSCZ konvertiert. Die Quelle bleibt unveraendert.

@@ -110,7 +110,18 @@ MuseScore {
                         for (var fe = 0; els && fe < els.length; fe++) if (els[fe].type === Element.FINGERING) fingers.push(els[fe].text)
                     }
                     if (fingers.length > 0) item.fingering = fingers
-                    if (e.articulations && e.articulations.length > 0) item.articulations = e.articulations.length
+                    if (e.articulations && e.articulations.length > 0) {
+                        item.articulations = e.articulations.length
+                        var artNames = { staccato: [SymId.articStaccatoAbove, SymId.articStaccatoBelow], accent: [SymId.articAccentAbove, SymId.articAccentBelow],
+                                         tenuto: [SymId.articTenutoAbove, SymId.articTenutoBelow], marcato: [SymId.articMarcatoAbove, SymId.articMarcatoBelow],
+                                         staccatissimo: [SymId.articStaccatissimoAbove, SymId.articStaccatissimoBelow], up_bow: [SymId.stringsUpBow],
+                                         down_bow: [SymId.stringsDownBow], harmonic: [SymId.stringsHarmonic] }
+                        var kinds = []
+                        for (var ai = 0; ai < e.articulations.length; ai++)
+                            for (var an2 in artNames) if (artNames[an2].indexOf(e.articulations[ai].symbol) >= 0) kinds.push(an2)
+                        if (kinds.length > 0) item.articulation_kinds = kinds
+                    }
+                    if (e.tuplet) item.tuplet = { actual: e.tuplet.actualNotes, normal: e.tuplet.normalNotes, start_beat: (e.tuplet.tick - start) / ticksPerQuarter }
                     if (e.lyrics && e.lyrics.length > 0) {
                         item.lyrics = []
                         for (var l = 0; l < e.lyrics.length; l++) item.lyrics.push({ verse: e.lyrics[l].verse + 1, text: e.lyrics[l].text })
@@ -121,7 +132,11 @@ MuseScore {
                     var marks = []
                     for (var q = 0; q < seg.annotations.length; q++) {
                         var an = seg.annotations[q]
-                        if (an.type !== Element.HARMONY && an.type !== Element.LYRICS) marks.push({ kind: an.name, text: an.text })
+                        if (an.type !== Element.HARMONY && an.type !== Element.LYRICS) {
+                            var mk = { kind: an.name, text: an.text }
+                            if (an.type === Element.TEMPO_TEXT && an.tempo) mk.bpm = Math.round(an.tempo * 6000) / 100
+                            marks.push(mk)
+                        }
                     }
                     if (marks.length > 0) item.markings = marks
                     var symbols = []
@@ -130,7 +145,9 @@ MuseScore {
                     if (symbols.length > 0) item.chord_symbols = symbols
                     out.push(item)
                 } else if (e.type === Element.REST) {
-                    out.push({ measure: index, beat: (seg.tick - start) / ticksPerQuarter, type: "rest", ticks: e.duration.ticks })
+                    var rest = { measure: index, beat: (seg.tick - start) / ticksPerQuarter, type: "rest", ticks: e.duration.ticks }
+                    if (e.tuplet) rest.tuplet = { actual: e.tuplet.actualNotes, normal: e.tuplet.normalNotes, start_beat: (e.tuplet.tick - start) / ticksPerQuarter }
+                    out.push(rest)
                 }
             }
             m = m.nextMeasure; index++
@@ -466,12 +483,17 @@ MuseScore {
                 for (var w = 0; w < nxt.element.notes.length; w++) if (nxt.element.notes[w].pitch === chord.notes[q].pitch) same = true
                 if (!same) throw "the next chord needs a note with the same pitch (" + chord.notes[q].pitch + ")"
             }
-            selectChord(chord)
+            // cmd("tie") toggles: notes that are tied already would lose their tie, so only the untied notes are selected
+            var open = []
+            for (var o = 0; o < chord.notes.length; o++) if (!chord.notes[o].tieForward) open.push(chord.notes[o])
+            if (open.length === 0) return { kind: "tie", tied_notes: chord.notes.length, already_tied: true }
+            curScore.selection.clear()
+            for (var s = 0; s < open.length; s++) curScore.selection.select(open[s], s > 0)
             cmd("tie")
             curScore.selection.clear()
             var tied = 0
             for (var i = 0; i < chord.notes.length; i++) if (chord.notes[i].tieForward) tied++
-            if (tied === 0) throw "no tie was created (the next chord needs a note with the same pitch)" + " (MuseScore commands need the main window in front: click the Score tab and a note once)"
+            if (tied === chord.notes.length - open.length) throw "no tie was created. Known causes: the MuseScore main window was not in front (click the Score tab and a note once), note input mode is on (press Esc), or a dialog is open"
             return { kind: "tie", tied_notes: tied }
         }
         if (a.kind === "acciaccatura" || a.kind === "appoggiatura") {

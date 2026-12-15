@@ -56,7 +56,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | C14 | Tremolo, Arpeggio, Glissando | L | - | P3 | ok (Tremolo/Arpeggio live; Glissando als Datei-Tool `add_spanners`, geprueft 4.7.8) |
 | C15 | Notenkopf-Typ, Farbe, Sichtbarkeit | L | G | P3 | ok (live, 4.6.5, GUI) (`live_format_notes`) |
 | C16 | Ghost Notes (Schlagzeug) | L | G | P3 | ok (Notenkopf `cross` live ueber `live_format_notes`; Klammern als Datei-Tool `add_ghost_notes`, MuseScore-4.7-Format, geprueft 4.7.8) |
-| C17 | Bereich kopieren/einfuegen/duplizieren | L | - | P3 | teilweise (`live_copy_measures`: Noten, Akkorde, Pausen, Akkordsymbole, Liedtext, Dynamik, Text- und Probenziffern; ohne Tempo, Artikulationen, Formatierung, Triolen; live geprueft) |
+| C17 | Bereich kopieren/einfuegen/duplizieren | L | - | P3 | teilweise (`live_copy_measures`: Noten, Akkorde, Pausen, Akkordsymbole, Liedtext, Dynamik, Text- und Probenziffern live geprueft; Triolen, Artikulationen, Tempo seit 2026-12-15 nur per Unit-Test, live **ungeprueft**; ohne Formatierung, Boegen) |
 | C18 | Rhythmus-/Pitch-Muster einfuegen (Mehrfach-Noten in einem Aufruf) | L | G | P3 | ok (live, 4.6.5, GUI) (mehrere Events je Aufruf) |
 
 ## D. Takte und Struktur
@@ -128,7 +128,7 @@ Spalten: **Bk** = Backend (F Datei/CLI, L Live-Plugin, F+L beide); **Konk.** = b
 | I01 | Export PDF/PNG/SVG (Seitenbereich, Aufloesung, Trim) | F | S T | P1 | ok |
 | I02 | Export MusicXML/MXL | F | S | P1 | ok (geprueft) |
 | I03 | Export MIDI, MP3, MSCZ/MSCX | F | S | P1 | ok |
-| I04 | Import MusicXML, MIDI, Guitar Pro, ... nach MSCZ | F | S | P2 | ok (MusicXML, MIDI geprueft: MIDI -> MSCZ; Guitar Pro ungeprueft, keine Testdatei) |
+| I04 | Import MusicXML, MIDI, Guitar Pro, ... nach MSCZ | F | S | P2 | ok (MusicXML, MIDI geprueft: MIDI -> MSCZ; Guitar Pro gp5/gp/gpx geprueft 2026-12-10 mit basic-bend, Bends gehen verloren; ABC ueber `create_score_from_abc`) |
 | I05 | Stapelkonvertierung (`-j`, Ordner) | F | S G | P2 | ok (`batch_export`, Tests in `tests/test_editing.py`) |
 | I06 | Parts als PDF/MSCZ, Score-Media (JSON) | F | S | P2 | ok (`extract_parts`, Tests in `tests/test_editing.py`) |
 | I07 | Ordnerueberwachung/automatisches Konvertieren | F | S | P2 | ok |
@@ -230,6 +230,23 @@ Neue Tools, geprueft mit MuseScore 4.7.8 (Windows, Temp-Kopie) bzw. Unit-Tests; 
 | Funktion | Tool | Stand |
 |---|---|---|
 | Uebe-Mixe fuer Choere/Ensembles (Stimme lauter, ohne Stimme, Stimme allein, Panorama, Gesamtmix) | `export_rehearsal_tracks` | ok (MuseScore 4.7.8 Windows, `tests/test_rehearsal.py` misst die Pegel je Stimme im WAV; MP3 mit Bitrate einmal ausgefuehrt). Weg: `audiosettings.json` der Kopie (`out.volumeDb`, `out.balance`); `muted` und MIDI-Lautstaerke im MSCX wirken im CLI-Export nicht. Ungeprueft: 4.6.5, Linux/macOS, Muse Sounds, Parts mit Instrumentenwechsel |
+
+## Nachtrag 2026-12-15 (Plan `docs/PLAN.md`)
+
+Geprueft mit MuseScore 4.7.8 unter Windows (Temp-Dateien, Unit-Tests, Notenbilder angesehen); 4.6.5/Linux/macOS **ungeprueft**:
+
+| Funktion | Tool | Stand |
+|---|---|---|
+| Import aus ABC-Notation | `create_score_from_abc` | ok (`tests/test_abc.py`, Notenbild: Auftakt, Wiederholung, Voltas, Akkordsymbole, Liedtext, Titelrahmen) |
+| Tonumfang je Instrument | `check_instrument_ranges` | ok (`tests/test_ranges.py`, Chorstimmen und Klarinette in B) |
+| Lektorats-Bericht | `proofread_score` | ok (`tests/test_proofread.py`, alle eingebauten Fehler gefunden) |
+| Songbook/Setliste als PDF | `create_songbook` | ok (`tests/test_songbook.py`, Seitenzahlen und Inhaltsverzeichnis im Bild geprueft) |
+| Lead-Sheet | `create_lead_sheet` | ok (`tests/test_leadsheet.py`, Notenbild) |
+| Harmonien live eintragen | `live_apply_harmony` | Python-Seite per FakePlugin-Test; live **ungeprueft** |
+| Akkordsymbole umrechnen (Kapo, Nashville, roemisch) | `convert_chord_symbols` | ok (`tests/test_chords.py`, Darstellung in MuseScore per Bild) |
+| Vereinfachte Fassung | `simplify_score` | ok (`tests/test_simplify.py`, Notenbild) |
+| Liedtext mit Silbentrennung | `add_lyrics` | ok mit eigenen Regeln (`tests/test_lyrics.py`); Englisch nur ungefaehr; `pyphen` **ungeprueft** (nicht installiert) |
+| Uebungsblaetter mit Loesung | `create_exercise_sheet` | ok (`tests/test_exercises.py`, Notenbilder) |
 
 ## Funktionen der anderen Server und unsere Loesung (2026-12-10)
 

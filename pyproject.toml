@@ -19,6 +19,7 @@ license = "MIT"
 readme = "README.md"
 dependencies = [
     "mcp[cli]>=2.3.0,<3",
+    "pypdf>=5,<8",
 ]
 
 [project.urls]
