@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-15 Sponsoring:** `.github/FUNDING.yml` angelegt (github: JakobThiessen, custom: PayPal-Link), PayPal-Badge in beiden READMEs entfernt. Offen: nicht committet/gepusht; Sponsor-Button auf GitHub ungeprueft (GitHub-Sponsors-Profil noetig fuer den github-Eintrag).
+
 **2026-12-10 Release 0.25.0:** Version in pyproject.toml/__init__.py angehoben, CHANGELOG ergaenzt, Tag v0.25.0, Release mit whl, sdist und Plugin-Zip (Build: `python -m build`). Ungeprueft: live_add_connection(tie) schlug in einer Live-Sitzung fehl (auch manuelles T), Ursache unbekannt.
 
 **2026-12-10 Restpunkte:** transpose_for_instrument, list_backups/restore_backup, add_measure_repeats auto, number_bars_as_played mit Voltas/DC (playing_order), list_instruments Fallback-Liste, 87/89 Tools. live_remove_instrument(backup) im GUI geprueft (tests/live_backup_gui_check.py), Gesamtsuite 111 OK, 4.6.5-Dateitests 34 OK. Offen: nicht committet/gepusht (CI-Lauf erst auf Auftrag), Live-Tools auf 4.6.5 und macOS ungeprueft.

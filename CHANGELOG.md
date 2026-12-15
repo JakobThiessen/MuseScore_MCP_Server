@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-15 - Sponsoring ueber FUNDING.yml
+
+- Neu: `.github/FUNDING.yml` (GitHub Sponsors `JakobThiessen`, PayPal als eigener Link) fuer den Sponsor-Button auf GitHub. PayPal-Badge aus `README.md` und `README.de.md` entfernt. Ungeprueft: Anzeige des Sponsor-Buttons auf GitHub (erst nach Push; der GitHub-Sponsors-Eintrag wirkt nur mit freigeschaltetem Sponsors-Profil).
+
 ## 2026-12-10 - Version 0.25.0
 
 - Release 0.25.0 (87 Tools, 89 mit Skript-Toolset): `transpose_for_instrument`, `list_backups`/`restore_backup`, `add_measure_repeats` (auto), `add_text_frame`, `number_bars_as_played` (Wiederholungen, Voltas, D.C./D.S.), Taktwiederholungszeichen, Artikulationen entfernen, Beschriftungsfelder, `list_instruments` mit eingebauter Fallback-Liste. CI-Lauf fuer d41f0b8 gruen. Ungeprueft: neue Live-Tools mit MuseScore 4.6.5/Linux, Plugin unter macOS, Live-Bindebogen-Befehl in der laufenden Sitzung (siehe memory.md).
