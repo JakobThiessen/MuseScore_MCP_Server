@@ -2,6 +2,16 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-15 - Uebe-Mixe fuer Choere und Ensembles (88 Tools, 90 mit Skript-Toolset)
+
+- Neu: Datei-Tool `export_rehearsal_tracks` (`src/musescore_mcp/rehearsal.py`). Es schreibt je Stimme eine Audiodatei `<Partitur> - <Stimme> - emphasized|without|solo.<mp3|wav|flac|ogg>`, wahlweise mit Gesamtmix, Panorama (Stimme links, Rest rechts), Pegeln `focus_db`/`others_db` (-60..12 dB) und MP3-Bitrate. Weg: In einer Temp-Kopie werden `out.volumeDb` und `out.balance` in `audiosettings.json` gesetzt, danach folgt der CLI-Audioexport. Nicht-MSCZ-Quellen werden zuerst nach MSCZ konvertiert. Die Quelle bleibt unveraendert.
+- Geprueft (MuseScore 4.7.8 Windows): Probe mit -30 dB, Panorama und -100 dB per Goertzel-Pegelmessung im WAV. `muted` in `audiosettings.json` und MIDI-CC7 im MSCX wirken im CLI-Export nicht. `tests/test_rehearsal.py` (4 Tests) und die Gesamtsuite: 115 Tests OK. MP3 mit 128 kbps einmal ausgefuehrt (4 Stimmen x 2 Mixe, etwa 3 s je Datei).
+- Ungeprueft: MuseScore 4.6.5, Linux/macOS, Muse Sounds statt MS Basic, Parts mit Instrumentenwechsel und Akkordsymbol-Spuren.
+
+## 2026-12-15 - CI nur bei Code-Aenderungen
+
+- `.github/workflows/ci.yml`: Push und Pull Request starten die CI nur noch bei Aenderungen unter `src/`, `tests/`, `plugin/`, an `pyproject.toml` oder an der Workflow-Datei selbst; reine Doku-Commits (README, CHANGELOG, memory.md, docs/) loesen keinen Lauf mehr aus. Manueller Start (`workflow_dispatch`) bleibt. Ungeprueft: Verhalten auf GitHub (erst beim naechsten Doku-Commit sichtbar).
+
 ## 2026-12-15 - Sponsoring ueber FUNDING.yml
 
 - Neu: `.github/FUNDING.yml` (GitHub Sponsors `JakobThiessen`, PayPal als eigener Link) fuer den Sponsor-Button auf GitHub. PayPal-Badge aus `README.md` und `README.de.md` entfernt. Ungeprueft: Anzeige des Sponsor-Buttons auf GitHub (erst nach Push; der GitHub-Sponsors-Eintrag wirkt nur mit freigeschaltetem Sponsors-Profil).

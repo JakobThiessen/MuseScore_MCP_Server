@@ -1,9 +1,22 @@
 name: CI
 
 on:
+  # Nur bei Code-Aenderungen; reine Doku-/README-Commits starten keinen Lauf.
   push:
     branches: [main]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "plugin/**"
+      - "pyproject.toml"
+      - ".github/workflows/ci.yml"
   pull_request:
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "plugin/**"
+      - "pyproject.toml"
+      - ".github/workflows/ci.yml"
   workflow_dispatch:
 
 permissions:

@@ -25,7 +25,7 @@ Ein MCP-Server, der KI-Assistenten (z. B. Claude) strukturierten Zugriff auf [Mu
 
 ## Ziel
 
-"Allumfassend" statt nur Grundfunktionen: Die vier anderen betrachteten MuseScore-MCP-Server bieten zwischen 5 und 73 Werkzeuge und nutzen jeweils nur einen Ansatz (Datei/CLI **oder** Live-Plugin). Dieses Projekt verbindet beides in einer Tool-Schicht: 87 Tools (89 mit dem opt-in Skript-Toolset; 56 davon arbeiten an der offenen Partitur, 31 an Dateien), schrittweise geprueft gegen eine Funktionsmatrix mit 105 Eintraegen ([Stand](#umsetzungsstand)).
+"Allumfassend" statt nur Grundfunktionen: Die vier anderen betrachteten MuseScore-MCP-Server bieten zwischen 5 und 73 Werkzeuge und nutzen jeweils nur einen Ansatz (Datei/CLI **oder** Live-Plugin). Dieses Projekt verbindet beides in einer Tool-Schicht: 88 Tools (90 mit dem opt-in Skript-Toolset; 56 davon arbeiten an der offenen Partitur, 32 an Dateien), schrittweise geprueft gegen eine Funktionsmatrix mit 105 Eintraegen ([Stand](#umsetzungsstand)).
 
 ## Architektur
 
@@ -94,7 +94,7 @@ Inoffizielles Community-Projekt, nicht mit MuseScore oder Muse Group verbunden o
 
 Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, MuseScore 4.7.8, Windows 11). Einzelheiten je Eintrag dort.
 
-**Stand: 96 von 105 Funktionen umgesetzt, 5 teilweise, 4 nicht moeglich oder bewusst nicht** (87 Tools, 89 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
+**Stand: 96 von 105 Funktionen umgesetzt, 5 teilweise, 4 nicht moeglich oder bewusst nicht** (88 Tools, 90 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
 
 | Bereich | Umgesetzt | Nicht moeglich (Plugin-API) | Offen / ungeprueft |
 |---|---|---|---|
@@ -104,7 +104,7 @@ Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, Mu
 | Instrumente und Parts | Instrument hinzufuegen, entfernen, umbenennen und umordnen (live, MuseScore 4.7), Schluessel, Staff ausblenden, Lautstaerke/Pan/Klang (MIDI-Programm), nur gewaehlte Parts behalten (Datei-Tool `keep_parts`), Konzertton und notierte Schreibweise, Parts exportieren, einzelne Instrumente als eigenes Notenblatt (`export_instruments`) | Stafflinien/Tab, Mute-Schalter, Klammern | Reihenfolge/Umbenennen/Entfernen nur auf 4.7.8 geprueft |
 | Text und Zeichen | Akkordsymbole, Liedtext, Staff-/Systemtext, Dynamik, Hairpins (Datei-Tool `add_spanners`), Fingersatz, Bogenstriche, Metadaten (auch in Dateien: `set_metadata`), Elemente faerben/hervorheben (live), Beschriftungsfelder (`live_add_label`), Anmerkungen entfernen | Gitarrengriffbilder | - |
 | Layout und Stil | Stil lesen/schreiben (Seite, Raender, Schriften, Abstaende) | - | - |
-| Dateien und Export | PDF, PNG, SVG, MusicXML, MIDI, Audio, Import, Stapel, Transponieren (auch fuer transponierende Instrumente: `transpose_for_instrument`), Sicherungen entfernter Instrumente (`list_backups`, `restore_backup`), neue Partitur aus MuseScore-Vorlagen, Schlagzeug-Charts, Undo/Redo | MSCZ ohne MuseScore schreiben (bewusst nicht) | Guitar-Pro-Import |
+| Dateien und Export | PDF, PNG, SVG, MusicXML, MIDI, Audio, Uebe-Mixe fuer Choere und Ensembles (`export_rehearsal_tracks`: jede Stimme lauter, ohne sie oder allein, wahlweise im Panorama getrennt), Import, Stapel, Transponieren (auch fuer transponierende Instrumente: `transpose_for_instrument`), Sicherungen entfernter Instrumente (`list_backups`, `restore_backup`), neue Partitur aus MuseScore-Vorlagen, Schlagzeug-Charts, Undo/Redo | MSCZ ohne MuseScore schreiben (bewusst nicht) | Guitar-Pro-Import |
 | Sonstiges | Skriptausfuehrung (opt-in), Hot-Reload fuer die Entwicklung | Wiedergabe (bewusst nicht) | Aktivieren des Plugins in MuseScore manuell (`install_live_plugin` kopiert die Datei); Live-Plugin unter macOS (das Datei-Backend laeuft in der CI); das Datei-Backend lief zusaetzlich mit MuseScore 4.6.5 unter Linux (42 Tests, 4.6 listet Akkordnoten ohne Tonhoehe) und MuseScore 4.6.5 ungeprueft |
 
 ## Beispiele

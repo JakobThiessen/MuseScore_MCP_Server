@@ -225,6 +225,12 @@ Neue Tools, geprueft mit MuseScore 4.7.8 (Windows, Temp-Kopie) bzw. Unit-Tests; 
 | Einzelne Instrumente als Notenblatt | `export_instruments`, `keep_parts` (staves) | ok (Unit-Test, Notenbild); Voltas/Triolen ungeprueft |
 | Part-Partitur (MuseScore-Auszuege) | - | nicht moeglich per Plugin-API (Probe 4.7.8) |
 
+## Nachtrag 2026-12-15 (Uebe-Mixe)
+
+| Funktion | Tool | Stand |
+|---|---|---|
+| Uebe-Mixe fuer Choere/Ensembles (Stimme lauter, ohne Stimme, Stimme allein, Panorama, Gesamtmix) | `export_rehearsal_tracks` | ok (MuseScore 4.7.8 Windows, `tests/test_rehearsal.py` misst die Pegel je Stimme im WAV; MP3 mit Bitrate einmal ausgefuehrt). Weg: `audiosettings.json` der Kopie (`out.volumeDb`, `out.balance`); `muted` und MIDI-Lautstaerke im MSCX wirken im CLI-Export nicht. Ungeprueft: 4.6.5, Linux/macOS, Muse Sounds, Parts mit Instrumentenwechsel |
+
 ## Funktionen der anderen Server und unsere Loesung (2026-12-10)
 
 | Funktion bei anderen | Unsere Loesung |

@@ -25,7 +25,7 @@ An MCP server that gives AI assistants (e.g. Claude) structured access to [MuseS
 
 ## Goal
 
-"All-encompassing" instead of basics only: the four other MuseScore MCP servers we looked at offer between 5 and 73 tools and each uses a single approach (file/CLI **or** live plugin). This project combines both in one tool layer: 87 tools (89 with the opt-in script toolset; 56 of them work on the open score, 31 on files), checked step by step against a function matrix of 105 entries ([progress](#implementation-status)).
+"All-encompassing" instead of basics only: the four other MuseScore MCP servers we looked at offer between 5 and 73 tools and each uses a single approach (file/CLI **or** live plugin). This project combines both in one tool layer: 88 tools (90 with the opt-in script toolset; 56 of them work on the open score, 32 on files), checked step by step against a function matrix of 105 entries ([progress](#implementation-status)).
 
 ## Architecture
 
@@ -94,7 +94,7 @@ This is an unofficial, community project. It is not affiliated with, endorsed by
 
 Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, MuseScore 4.7.8, Windows 11). Details per entry there.
 
-**Progress: 96 of 105 functions implemented, 5 partly, 4 not possible or deliberately not done** (87 tools, 89 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
+**Progress: 96 of 105 functions implemented, 5 partly, 4 not possible or deliberately not done** (88 tools, 90 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
 
 | Area | Implemented | Not possible (plugin API) | Open / unverified |
 |---|---|---|---|
@@ -104,7 +104,7 @@ Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, 
 | Instruments and parts | add, remove, rename and reorder instruments (live, MuseScore 4.7), clef, hide staff, volume/pan/sound (MIDI program), keep only chosen parts (file tool `keep_parts`), concert pitch and written spelling, export parts, single instruments as their own sheet (`export_instruments`) | staff lines/tab, mute switch, brackets | order/rename/remove verified on 4.7.8 only |
 | Text and markings | chord symbols, lyrics, staff/system text, dynamics, hairpins (file tool `add_spanners`), fingering, bowing, metadata (also in files: `set_metadata`), colour/highlight elements (live), boxed labels (`live_add_label`), remove annotations | guitar fret diagrams | - |
 | Layout and style | read/write style (page, margins, fonts, spacing) | - | - |
-| Files and export | PDF, PNG, SVG, MusicXML, MIDI, audio export, import, batch, transpose (by interval, key, or for a transposing instrument: `transpose_for_instrument`), backups of removed instruments (`list_backups`, `restore_backup`), new score from MuseScore templates, drum charts, undo/redo | write MSCZ without MuseScore (deliberately not done) | Guitar Pro import |
+| Files and export | PDF, PNG, SVG, MusicXML, MIDI, audio export, rehearsal mixes for choirs and ensembles (`export_rehearsal_tracks`: each part louder, left out or alone, optionally panned), import, batch, transpose (by interval, key, or for a transposing instrument: `transpose_for_instrument`), backups of removed instruments (`list_backups`, `restore_backup`), new score from MuseScore templates, drum charts, undo/redo | write MSCZ without MuseScore (deliberately not done) | Guitar Pro import |
 | Other | opt-in script execution, development hot reload | playback (deliberately not done) | enabling the plugin in MuseScore is manual (`install_live_plugin` copies the file); live plugin on macOS (the file backend runs in CI); the file backend was also run with MuseScore 4.6.5 on Linux (42 tests, 4.6 lists chord notes without pitches) and MuseScore 4.6.5 untested |
 
 ## Examples

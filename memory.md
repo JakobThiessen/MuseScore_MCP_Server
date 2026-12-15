@@ -2,7 +2,11 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
-**2026-12-15 Sponsoring:** `.github/FUNDING.yml` angelegt (github: JakobThiessen, custom: PayPal-Link), PayPal-Badge in beiden READMEs entfernt. Offen: nicht committet/gepusht; Sponsor-Button auf GitHub ungeprueft (GitHub-Sponsors-Profil noetig fuer den github-Eintrag).
+**2026-12-15 Uebe-Mixe:** Neues Datei-Tool `export_rehearsal_tracks` (rehearsal.py), 88/90 Tools. Mixer-Pegel stehen in `audiosettings.json` (tracks[].partId = Part-id, out.volumeDb/out.balance), der CLI-Audioexport uebernimmt sie. `muted` und CC7 wirken nicht. Test: `.venv/Scripts/python -B -m unittest discover -s tests -p "test_*.py"` -> 115 OK (Windows, 4.7.8, etwa 9 min). Committet und gepusht (zusammen mit dem CI-Filter); 4.6.5/Linux/macOS/Muse Sounds ungeprueft.
+
+**2026-12-15 CI-Filter:** ci.yml laeuft bei push/pull_request nur noch fuer Pfade src/, tests/, plugin/, pyproject.toml, ci.yml (Benutzerwunsch: CI nur bei Code-Aenderung). Doku-Commits erzeugen keinen Lauf; das CI-Badge zeigt dann weiter den letzten Code-Lauf. Committet und gepusht zusammen mit den Uebe-Mixen.
+
+**2026-12-15 Sponsoring:** `.github/FUNDING.yml` angelegt (github: JakobThiessen, custom: PayPal-Link), PayPal-Badge in beiden READMEs entfernt. Committet und gepusht als 06859eb; Sponsor-Button auf GitHub ungeprueft (GitHub-Sponsors-Profil noetig fuer den github-Eintrag).
 
 **2026-12-10 Release 0.25.0:** Version in pyproject.toml/__init__.py angehoben, CHANGELOG ergaenzt, Tag v0.25.0, Release mit whl, sdist und Plugin-Zip (Build: `python -m build`). Ungeprueft: live_add_connection(tie) schlug in einer Live-Sitzung fehl (auch manuelles T), Ursache unbekannt.
 

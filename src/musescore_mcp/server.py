@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, analysis, drums, editing, filemeta, generate, live, measure_repeat, musescore, plugin_install, scoreedit, scores, scripting, spanners, structure, templates, toolsets
+from . import __version__, analysis, drums, editing, filemeta, generate, live, measure_repeat, musescore, plugin_install, rehearsal, scoreedit, scores, scripting, spanners, structure, templates, toolsets
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -489,6 +489,29 @@ def extract_parts(
     Errors: invalid_arguments, file_not_found, unsupported_format, file_exists (checked before anything is written), musescore_failed, timeout.
     """
     return _guard(editing.extract_parts, path, output_dir, format, overwrite)
+
+
+@mcp.tool()
+def export_rehearsal_tracks(
+    path: AbsPath,
+    output_dir: Annotated[str, Field(min_length=1, description="Absolute path of an existing directory; files are named '<score> - <part> - <mix>.<format>'.")],
+    mixes: Annotated[list[Literal["emphasize", "omit", "solo"]] | None, Field(max_length=3, description="Mixes per part: 'emphasize' (part at focus_db, others at others_db), 'omit' (part silent, 'minus one'), 'solo' (part alone). Default ['emphasize'].")] = None,
+    parts: Annotated[list[int] | None, Field(max_length=32, description="Part numbers (1-based, score order) that get their own tracks; default all parts. The other parts still sound in the mix.")] = None,
+    format: Annotated[Literal["mp3", "wav", "flac", "ogg"], Field(description="Audio format.")] = "mp3",
+    focus_db: Annotated[float, Field(ge=-60, le=12, description="Volume of the practised part in the 'emphasize' mix (dB).")] = 0.0,
+    others_db: Annotated[float, Field(ge=-60, le=12, description="Volume of all other parts in the 'emphasize' mix (dB).")] = -12.0,
+    pan: Annotated[bool, Field(strict=True, description="In the 'emphasize' mix put the practised part fully left and the others fully right.")] = False,
+    include_full_mix: Annotated[bool, Field(strict=True, description="Also write '<score> - full mix' with all parts at 0 dB.")] = False,
+    bitrate: Annotated[int | None, Field(ge=32, le=320, description="MP3 bitrate in kbps (mp3 only).")] = None,
+    overwrite: Annotated[bool, Field(strict=True, description="Replace existing output files.")] = False,
+) -> dict[str, Any]:
+    """Write rehearsal mixes (practice tracks) for choirs and ensembles: per part an audio file with that part louder, missing or alone. The source is never modified.
+
+    Works through the mixer settings of a temporary copy (volume and balance per part) and MuseScore's audio export; the sound is the score's own sound profile.
+    Takes about as long as one audio export per file (parts x mixes, plus the full mix). Errors: invalid_arguments, file_not_found, unsupported_format,
+    file_exists (checked before anything is written), musescore_failed, timeout.
+    """
+    return _guard(rehearsal.export_rehearsal_tracks, path, output_dir, mixes, parts, format, focus_db, others_db, pan, include_full_mix, bitrate, overwrite)
 
 
 @mcp.tool()
