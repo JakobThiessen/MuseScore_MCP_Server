@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-15 - CI: Zeitlimit fuer macOS
+
+- `.github/workflows/ci.yml`: Job-Zeitlimit fuer `macos-latest` von 40 auf 60 Minuten (Linux/Windows bleiben bei 40). Anlass: macOS-Job des Laufs zu 169785d abgebrochen; er hatte keinen Schritt ausgefuehrt (vermutlich kein freier Runner), das Zeitlimit war also nicht die Ursache, die Suite waechst aber (160 Tests). Nicht committet/gepusht; Wirkung auf GitHub **ungeprueft** (CI erst am Schluss, Benutzerwunsch).
+
 ## 2026-12-15 - Plan abgearbeitet: ABC, Tonumfang, Lektorat, Songbook, Lead-Sheet, Akkorde, Vereinfachen, Liedtext, Uebungsblaetter (98 Tools, 100 mit Skript-Toolset)
 
 - Neue Datei-Tools: `create_score_from_abc` (eigener ABC->MusicXML-Konverter, `abc.py`), `check_instrument_ranges` (`ranges.py`, Umfaenge aus `instruments.xml`, Liste `instruments_4_7.json` mit Umfaengen neu erzeugt per `scripts/build_instrument_list.py`), `proofread_score` (`proofread.py`), `create_songbook` (`songbook.py`, neue Abhaengigkeit `pypdf`, BSD-3-Clause), `create_lead_sheet` (`leadsheet.py`), `convert_chord_symbols` (`chords.py`: transponieren, Kapo, Nashville, roemisch), `simplify_score` (`simplify.py`), `add_lyrics` (`lyrics.py`, Silbentrennung DE/EN mit eigenen Regeln, `pyphen` optional), `create_exercise_sheet` (`exercises.py`: Notennamen, Intervalle, Dreiklaenge, Tonarten mit Loesungsblatt). Neues Live-Tool `live_apply_harmony`.

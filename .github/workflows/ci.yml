@@ -29,7 +29,8 @@ jobs:
   test:
     name: Tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    # macOS-Runner sind langsamer, und die Suite waechst (160 Tests, lokal unter Windows etwa 15 min)
+    timeout-minutes: ${{ matrix.os == 'macos-latest' && 60 || 40 }}
     strategy:
       fail-fast: false
       matrix:
