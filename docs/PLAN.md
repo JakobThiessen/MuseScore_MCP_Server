@@ -27,7 +27,7 @@ Testen waehrenddessen nur unter Windows (MuseScore 4.7.8); CI erst am Ende mit e
 
 | Nr. | Funktion | Tool | Status |
 |---|---|---|---|
-| 11 | Uebungsblaetter (Tonleitern, Intervalle, Rhythmus, Akkorde) mit Loesungsblatt | `create_exercise_sheet` | erledigt (2026-12-15, `tests/test_exercises.py`; Notennamen, Intervalle, Dreiklaenge, Tonarten) |
+| 11 | Uebungsblaetter (Tonleitern, Intervalle, Rhythmus, Akkorde) mit Loesungsblatt | `create_exercise_sheet` | erledigt (2026-12-15, `tests/test_exercises.py`; Notennamen, Intervalle, Dreiklaenge, Tonarten, Tonleitern, Rhythmus) |
 
 ## Luecken aus memory.md und LIMITS.md
 

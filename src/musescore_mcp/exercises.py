@@ -1,6 +1,7 @@
 """File backend: music theory worksheets with a solution sheet.
 
-Kinds: ``note_names``, ``intervals``, ``triads``, ``key_signatures``; task ``identify`` (the music is given, the name is the answer)
+Kinds: ``note_names``, ``intervals``, ``triads``, ``key_signatures``, ``scales`` (one octave up: major, natural/harmonic/melodic minor)
+and ``rhythm`` (one 4/4 measure; the answer is the counting, e.g. ``1 + 2 (3) 4``, rests in parentheses); task ``identify`` (the music is given, the name is the answer)
 or ``construct`` (the name is given, the music is the answer). Every task is one measure, numbered above. The worksheet and the
 solution are written as ABC and converted with :mod:`abc` (title frame, lyrics as answers), then saved by MuseScore in the format
 of the output path. ``seed`` makes a sheet reproducible; it is returned.
@@ -15,7 +16,7 @@ from pathlib import Path
 from . import abc, scores
 from .errors import MuseScoreError
 
-KINDS = ("note_names", "intervals", "triads", "key_signatures")
+KINDS = ("note_names", "intervals", "triads", "key_signatures", "scales", "rhythm")
 STEPS = "CDEFGAB"
 STEP_PC = [0, 2, 4, 5, 7, 9, 11]
 PERFECT = {1: 0, 4: 5, 5: 7, 8: 12}
@@ -28,18 +29,32 @@ INTERVALS = {
 TRIADS = {"easy": ["major", "minor"], "medium": ["major", "minor", "dim"], "hard": ["major", "minor", "dim", "aug"]}
 TRIAD_PARTS = {"major": ("M3", "P5"), "minor": ("m3", "P5"), "dim": ("m3", "d5"), "aug": ("M3", "A5")}
 KEY_RANGE = {"easy": 2, "medium": 4, "hard": 7}
+SCALE_TYPES = {"easy": ["major", "natural"], "medium": ["major", "natural", "harmonic"], "hard": ["major", "natural", "harmonic", "melodic"]}
+SCALE_OFFSETS = {"major": [0, 2, 4, 5, 7, 9, 11, 12], "natural": [0, 2, 3, 5, 7, 8, 10, 12], "harmonic": [0, 2, 3, 5, 7, 8, 11, 12],
+                 "melodic": [0, 2, 3, 5, 7, 9, 11, 12]}                # melodic minor ascending
+# rhythm building blocks per difficulty: lists of (length in quarters, is_rest); each block lasts a whole number of beats
+RHYTHM_BLOCKS = {
+    "easy": [[(1, False)], [(2, False)], [(0.5, False), (0.5, False)], [(1, True)]],
+    "medium": [[(1, False)], [(2, False)], [(0.5, False), (0.5, False)], [(1, True)], [(1.5, False), (0.5, False)], [(0.5, True), (0.5, False)],
+               [(0.5, False), (1, False), (0.5, False)], [(2, True)]],
+    "hard": [[(1, False)], [(2, False)], [(0.5, False), (0.5, False)], [(1, True)], [(1.5, False), (0.5, False)], [(0.5, True), (0.5, False)],
+             [(0.5, False), (1, False), (0.5, False)], [(0.25, False)] * 4, [(0.75, False), (0.25, False), (0.5, False), (0.5, False)],
+             [(0.5, False), (0.25, False), (0.25, False)], [(0.25, False), (0.25, False), (0.5, False)], [(0.5, True), (0.25, False), (0.25, False)]],
+}
 SPAN = {"easy": 6, "medium": 7, "hard": 9}                  # diatonic steps around the middle line
 MIDDLE = {"treble": 4 * 7 + 6, "bass": 3 * 7 + 1}           # B4, D3
 TITLES = {
-    "de": {"note_names": "Noten", "intervals": "Intervalle", "triads": "Dreiklänge", "key_signatures": "Tonarten",
+    "de": {"note_names": "Noten", "intervals": "Intervalle", "triads": "Dreiklänge", "key_signatures": "Tonarten", "scales": "Tonleitern", "rhythm": "Rhythmus",
            "identify": "bestimmen", "construct": "notieren", "solution": "Lösung", "name": "Name: ____________________"},
-    "en": {"note_names": "Note names", "intervals": "Intervals", "triads": "Triads", "key_signatures": "Key signatures",
+    "en": {"note_names": "Note names", "intervals": "Intervals", "triads": "Triads", "key_signatures": "Key signatures", "scales": "Scales", "rhythm": "Rhythm",
            "identify": "– name them", "construct": "– write them", "solution": "Solution", "name": "Name: ____________________"},
 }
 QUALITY_DE = {"P": "r", "M": "gr", "m": "kl", "A": "ü", "d": "v"}
 MAJOR_KEYS = ["Cb", "Gb", "Db", "Ab", "Eb", "Bb", "F", "C", "G", "D", "A", "E", "B", "F#", "C#"]
 MINOR_KEYS = ["Ab", "Eb", "Bb", "F", "C", "G", "D", "A", "E", "B", "F#", "C#", "G#", "D#", "A#"]
 BLANK = "……"
+SCALE_NAMES = {"de": {"major": "Dur", "natural": "Moll natürlich", "harmonic": "Moll harmonisch", "melodic": "Moll melodisch"},
+               "en": {"major": "major", "natural": "natural minor", "harmonic": "harmonic minor", "melodic": "melodic minor"}}
 
 
 def _semitones(interval: str) -> tuple[int, int]:
@@ -80,6 +95,37 @@ def triad_name(root: tuple[int, int], quality: str, language: str) -> str:
     if language == "en":
         return f"{name} {quality}"
     return {"major": f"{name}-Dur", "minor": f"{name.lower()}-Moll", "dim": f"{name}-verm.", "aug": f"{name}-überm."}[quality]
+
+
+def scale_name(tonic: tuple[int, int], kind: str, language: str) -> str:
+    name = note_name(tonic, language)
+    if language == "en":
+        return f"{name} {SCALE_NAMES['en'][kind]}"
+    if kind == "major":
+        return f"{name}-Dur"
+    return f"{name.lower()}-{SCALE_NAMES['de'][kind]}"
+
+
+def scale_notes(tonic: tuple[int, int], kind: str) -> list[tuple[int, int]]:
+    """The eight notes of the scale as (diatonic index, alter)."""
+    index, alter = tonic
+    pc = lambda i, a: (i // 7) * 12 + STEP_PC[i % 7] + a  # noqa: E731
+    return [(index + i, pc(index, alter) + offset - pc(index + i, 0)) for i, offset in enumerate(SCALE_OFFSETS[kind])]
+
+
+def counting(events: list[tuple[float, bool]]) -> str:
+    """Counting syllables of a measure of events (length, is_rest): 1 e + a; rests in parentheses."""
+    out, position = [], 0.0
+    for length, rest in events:
+        beat, fraction = int(position), position % 1
+        syllable = str(beat + 1) if fraction == 0 else {0.5: "+", 0.25: "e", 0.75: "a"}[fraction]
+        out.append(f"({syllable})" if rest else syllable)
+        position += length
+    return " ".join(out)
+
+
+def _abc_length(length: float) -> str:
+    return {4: "4", 2: "2", 1: "", 1.5: "3/2", 0.5: "/2", 0.25: "/4", 0.75: "3/4"}[length]
 
 
 def key_name(fifths: int, language: str) -> str:
@@ -148,6 +194,26 @@ class _Generator:
         limit = KEY_RANGE[self.difficulty]
         return {"notes": [], "answer": self.rng.randint(-limit, limit)}
 
+    def scales(self):
+        kind = self.rng.choice(SCALE_TYPES[self.difficulty])
+        fifths = self.rng.randint(-KEY_RANGE[self.difficulty], KEY_RANGE[self.difficulty])
+        name = (MAJOR_KEYS if kind == "major" else MINOR_KEYS)[fifths + 7]
+        tonic = (STEPS.index(name[0]) + (4 if self.clef == "treble" else 3) * 7, {"": 0, "#": 1, "b": -1}[name[1:]])
+        return {"notes": scale_notes(tonic, kind), "answer": (tonic, kind)}
+
+    def rhythm(self):
+        events, position, blocks = [], 0.0, RHYTHM_BLOCKS[self.difficulty]
+        while position < 4:
+            fits = [b for b in blocks if position + sum(n for n, _ in b) <= 4]      # every block is a whole number of beats
+            if not fits:
+                return None
+            block = self.rng.choice(fits)
+            events.extend(block)
+            position += sum(n for n, _ in block)
+        if all(rest for _, rest in events) or len(events) < 3:
+            return None
+        return {"notes": events, "answer": events}
+
 
 def _label(kind: str, answer, language: str) -> str:
     if kind == "note_names":
@@ -156,6 +222,10 @@ def _label(kind: str, answer, language: str) -> str:
         return interval_name(answer, language)
     if kind == "triads":
         return triad_name(answer[0], answer[1], language)
+    if kind == "scales":
+        return scale_name(answer[0], answer[1], language)
+    if kind == "rhythm":
+        return counting(answer)
     return key_name(answer, language)
 
 
@@ -168,6 +238,16 @@ def _measure(kind: str, task: dict, number: int, show_music: bool, harmonic: boo
         key = MAJOR_KEYS[task["answer"] + 7] if show_music else "C"
         below = "" if task.get("construct") else f'"_{task["label"] if solution else BLANK}"'
         return f"[K:{key}] {prefix}{below}x4 |"
+    if kind in ("scales", "rhythm"):
+        below = "" if task.get("construct") else f'"_{task["label"] if solution else BLANK}"'
+        if task.get("construct") and not solution:
+            return f"{prefix}x4 |"
+        if kind == "scales":
+            music = " ".join(_abc_note(n, altered) + "/2" for n in notes)
+        else:
+            pitch = "B" if task["clef"] == "treble" else "D,"
+            music = " ".join(("z" if rest else pitch) + _abc_length(length) for length, rest in notes)
+        return f"{prefix}{below}{music} |"
     if not show_music:
         notes = notes[:1] if kind in ("intervals", "triads") else []
     if not notes:
@@ -190,8 +270,8 @@ def build_abc(kind: str, tasks: list[dict], title: str, subtitle: str, language:
     music = []
     for number, task in enumerate(tasks, 1):
         label = _label(kind, task["answer"], language)
-        measure = _measure(kind, {**task, "label": label, "construct": task_type == "construct"}, number, show_music, harmonic, solution)
-        if task_type == "construct" or kind == "key_signatures":
+        measure = _measure(kind, {**task, "label": label, "construct": task_type == "construct", "clef": clef}, number, show_music, harmonic, solution)
+        if task_type == "construct" or kind in ("key_signatures", "scales", "rhythm"):
             if task_type == "construct":
                 measure = measure.replace(f'"^{number}."', f'"^{number}. {label}"', 1)
             words.append("*")
@@ -235,7 +315,7 @@ def create_exercise_sheet(output: str, kind: str, task: str = "identify", count:
     solution_path = Path(solution_output) if solution_output else target.with_name(f"{target.stem}-{'loesung' if language == 'de' else 'solution'}{target.suffix}")
     if solution_path.resolve() == target.resolve():
         raise MuseScoreError("invalid_arguments", "solution_output must differ from output.")
-    per_line = 4 if kind == "key_signatures" or (task == "construct" and kind == "triads") else 6
+    per_line = 2 if kind == "scales" else 4 if kind in ("key_signatures", "rhythm") or (task == "construct" and kind == "triads") else 6
     results = {}
     for name, path, solution in (("sheet", target, False), ("solution", solution_path, True)):
         xml, _report = abc.to_musicxml(build_abc(kind, tasks, title, subtitle, language, clef, task, harmonic, solution, per_line))

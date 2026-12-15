@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-15 Uebungsblaetter Tonleitern/Rhythmus:** `create_exercise_sheet` um `scales` und `rhythm` erweitert (exercises.py, Tests `.venv/Scripts/python -B -m unittest tests.test_exercises` -> 8 OK, Notenbilder angesehen). Nicht committet; Gesamtsuite danach nicht erneut gelaufen. Offen: macOS-CI (ci.yml steht auf `macos-14`, von GitHub nicht unterstuetzt -> auf `macos-latest` zurueck, spaeter erneut versuchen), Plugin-Aenderungen live pruefen, Release 0.26.0.
+
 **2026-12-15 CI macOS:** Lauf 500cc73: Ubuntu und Windows gruen (160 Tests), macOS dreimal ohne Schritt nach 15 min abgebrochen (Warteschlange). Label auf `macos-14` umgestellt (Benutzerentscheidung); Ergebnis des Laufs dazu offen.
 
 **2026-12-15 CI-Zeitlimit macOS:** ci.yml `timeout-minutes` per Ausdruck macOS 60, sonst 40. CI zu 169785d: Linux/Windows gruen, macOS ohne einen Schritt abgebrochen (kein Runner?). Nicht committet; CI erst ganz am Schluss laufen lassen (Benutzerwunsch), bis dahin nur lokal unter Windows testen.

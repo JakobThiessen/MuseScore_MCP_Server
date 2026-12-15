@@ -2,6 +2,12 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-15 - Uebungsblaetter: Tonleitern und Rhythmus
+
+- `create_exercise_sheet` (`src/musescore_mcp/exercises.py`) kennt jetzt `kind="scales"` (eine Oktave aufwaerts: Dur sowie natuerliches/harmonisches/melodisches Moll, je nach Schwierigkeit bis 7 Vorzeichen; Namen wie `gis-Moll harmonisch` bzw. `G# harmonic minor`) und `kind="rhythm"` (ein 4/4-Takt aus Vierteln, Halben, Achteln, Punktierten, Sechzehnteln und Pausen; die Antwort ist die Zaehlung, z. B. `1 e + a (2) 3 + 4`, Pausen in Klammern). Bestimmen und Notieren, Loesungsblatt, `seed` wie bei den anderen Arten. Anzahl der Tools unveraendert (98/100).
+- Geprueft (Windows, MuseScore 4.7.8): `tests/test_exercises.py` 8 Tests OK (Schreibweise der Tonleitern inkl. Doppelkreuz, Zaehlung, Notenanzahl auf den Blaettern, Reproduzierbarkeit mit `seed`); Notenbilder von Tonleiter- und Rhythmusblaettern angesehen. Nicht committet.
+- Ungeprueft: Gesamtsuite nach dieser Aenderung, Linux/macOS. Grenzen: Tonleitern nur aufwaerts, Rhythmus ohne Triolen und ohne Bindebogen ueber Taktgrenzen; die Zaehlung steht als Text unter der ersten Note, nicht unter jeder Note.
+
 ## 2026-12-15 - CI: macOS-Runner auf macos-14
 
 - `.github/workflows/ci.yml`: `macos-latest` durch `macos-14` ersetzt. Anlass: der macOS-Job des Laufs zu 500cc73 wurde dreimal nach 15 Minuten in der Warteschlange ohne Schritt abgebrochen (kein Runner zugewiesen), Ubuntu und Windows waren gruen. Ob die feste Version hilft, ist **ungeprueft** (Ursache bei GitHub vermutet, nicht belegt).

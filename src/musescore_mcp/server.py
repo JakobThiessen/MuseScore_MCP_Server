@@ -674,7 +674,7 @@ def create_score(
 @mcp.tool()
 def create_exercise_sheet(
     output: Annotated[str, Field(min_length=1, description="Absolute path of the worksheet; the extension selects the format (pdf, mscz, png, ...).")],
-    kind: Annotated[Literal["note_names", "intervals", "triads", "key_signatures"], Field(description="Topic of the worksheet.")],
+    kind: Annotated[Literal["note_names", "intervals", "triads", "key_signatures", "scales", "rhythm"], Field(description="Topic of the worksheet. scales: one octave up (major, natural/harmonic/melodic minor); rhythm: one 4/4 measure, the answer is the counting (1 + 2 (3) 4, rests in parentheses).")],
     task: Annotated[Literal["identify", "construct"], Field(description="identify: music given, name it; construct: name given (above the measure), write the music.")] = "identify",
     count: Annotated[int, Field(ge=1, le=48, description="Number of tasks (one measure each).")] = 12,
     difficulty: Annotated[Literal["easy", "medium", "hard"], Field(description="easy: natural notes near the staff; medium: accidentals; hard: ledger lines, augmented/diminished, up to 7 accidentals.")] = "easy",
@@ -686,7 +686,7 @@ def create_exercise_sheet(
     solution_output: Annotated[str | None, Field(description="Path of the solution sheet; default <name>-loesung / <name>-solution next to the worksheet.")] = None,
     overwrite: Annotated[bool, Field(strict=True, description="Replace existing output files.")] = False,
 ) -> dict[str, Any]:
-    """Generate a music theory worksheet and its solution sheet (note names, intervals, triads, key signatures).
+    """Generate a music theory worksheet and its solution sheet (note names, intervals, triads, key signatures, scales, rhythm).
 
     Each task is one numbered measure; answers appear as text under the notes on the solution sheet and as a blank on the worksheet.
     Errors: invalid_arguments, file_exists, musescore_failed, timeout.

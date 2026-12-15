@@ -113,7 +113,7 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `convert_chord_symbols` | Datei-Tool: Akkordsymbole transponieren, Kapo, Nashville-Zahlen oder roemische Stufen (Tonart je Takt aus der Vorzeichnung oder `key`); Noten bleiben |
 | `simplify_score` | Datei-Tool: vereinfachte Fassung (Rhythmusraster, Verzierungen/Vorschlaege weg, oberster Akkordton, Oktaven in den Laien-Umfang, optional Artikulationen weg) |
 | `add_lyrics` | Datei-Tool: Liedtext-Text auf die Noten eines Staffs/einer Stimme legen (`-` `_` `*` `~` wie ABC `w:`), automatische Silbentrennung Deutsch/Englisch (eigene Regeln, ungefaehr; `pyphen` optional, **ungeprueft**) |
-| `create_exercise_sheet` | Datei-Tool: Uebungsblatt mit Loesungsblatt (Notennamen, Intervalle, Dreiklaenge, Tonarten; bestimmen oder notieren; leicht/mittel/schwer; `seed` reproduzierbar) |
+| `create_exercise_sheet` | Datei-Tool: Uebungsblatt mit Loesungsblatt (Notennamen, Intervalle, Dreiklaenge, Tonarten, Tonleitern (Dur, natuerlich/harmonisch/melodisch Moll, eine Oktave aufwaerts), Rhythmus (ein 4/4-Takt, Antwort ist die Zaehlung `1 + 2 (3) 4`); bestimmen oder notieren; leicht/mittel/schwer; `seed` reproduzierbar) |
 | `live_remove_instrument` | Part entfernen (`removeParts`); letzter Part bleibt |
 | `live_rename_instrument` | Lang-/Kurzname (`setInstrumentName`/`setInstrumentAbbreviature`) |
 | `live_move_instrument` | Reihenfolge (`moveParts`) |

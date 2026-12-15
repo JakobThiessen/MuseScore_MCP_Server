@@ -246,7 +246,7 @@ Geprueft mit MuseScore 4.7.8 unter Windows (Temp-Dateien, Unit-Tests, Notenbilde
 | Akkordsymbole umrechnen (Kapo, Nashville, roemisch) | `convert_chord_symbols` | ok (`tests/test_chords.py`, Darstellung in MuseScore per Bild) |
 | Vereinfachte Fassung | `simplify_score` | ok (`tests/test_simplify.py`, Notenbild) |
 | Liedtext mit Silbentrennung | `add_lyrics` | ok mit eigenen Regeln (`tests/test_lyrics.py`); Englisch nur ungefaehr; `pyphen` **ungeprueft** (nicht installiert) |
-| Uebungsblaetter mit Loesung | `create_exercise_sheet` | ok (`tests/test_exercises.py`, Notenbilder) |
+| Uebungsblaetter mit Loesung (Notennamen, Intervalle, Dreiklaenge, Tonarten, Tonleitern, Rhythmus) | `create_exercise_sheet` | ok (`tests/test_exercises.py`, Notenbilder angesehen); Rhythmus ohne Triolen/Synkopen ueber Taktgrenzen, Tonleitern nur aufwaerts |
 
 ## Funktionen der anderen Server und unsere Loesung (2026-12-10)
 

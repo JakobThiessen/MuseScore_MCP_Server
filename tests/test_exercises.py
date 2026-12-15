@@ -27,6 +27,22 @@ class NamingTests(unittest.TestCase):
         self.assertEqual(exercises.triad_name((6, 0), "dim", "en"), "B dim")
         self.assertEqual([exercises.key_name(f, "de") for f in (-3, 0, 6)], ["Es-Dur / c-Moll", "C-Dur / a-Moll", "Fis-Dur / dis-Moll"])
 
+    def test_scales(self):
+        def spelled(tonic, kind):
+            return " ".join(exercises.note_name((i, alter), "en") for i, alter in exercises.scale_notes(tonic, kind))
+        self.assertEqual(spelled((0, 0), "major"), "C D E F G A B C")
+        self.assertEqual(spelled((1, 0), "major"), "D E F# G A B C# D")
+        self.assertEqual(spelled((5, 0), "harmonic"), "A B C D E F G# A")
+        self.assertEqual(spelled((5, 0), "melodic"), "A B C D E F# G# A")
+        self.assertEqual(spelled((4, -1), "major"), "Gb Ab Bb Cb Db Eb F Gb")        # a rising scale in G: notes keep their letters
+        self.assertEqual(spelled((4, 1), "harmonic"), "G# A# B C# D# E F## G#")
+        self.assertEqual([exercises.scale_name((1, 0), "natural", "de"), exercises.scale_name((6, -1), "major", "de"), exercises.scale_name((5, 0), "harmonic", "en")],
+                         ["d-Moll natürlich", "B-Dur", "A harmonic minor"])
+
+    def test_counting(self):
+        self.assertEqual(exercises.counting([(1, False), (0.5, False), (0.5, False), (1, True), (1, False)]), "1 2 + (3) 4")
+        self.assertEqual(exercises.counting([(0.25, False)] * 4 + [(0.5, True), (0.25, False), (0.25, False), (2, False)]), "1 e + a (2) + a 3")
+
 
 class SheetTests(unittest.TestCase):
     @classmethod
@@ -64,8 +80,26 @@ class SheetTests(unittest.TestCase):
         for answer in keys["answers"]:
             self.assertIn(answer["answer"], texts)
 
+    def test_scales_and_rhythm_sheets(self):
+        out = self.dir / "sc.mscz"
+        result = exercises.create_exercise_sheet(str(out), "scales", count=4, difficulty="hard", seed=5)
+        solution = result["solution"][0]["path"]
+        self.assertEqual(len(scores.list_elements(solution, types=["Note"])["elements"]), 32)       # 8 notes per scale
+        self.assertEqual(len(scores.list_elements(str(out), types=["Note"])["elements"]), 32)       # identify: music given
+        texts = [e["name"] for e in scores.list_elements(solution, types=["StaffText"])["elements"]]
+        for answer in result["answers"]:
+            self.assertIn(answer["answer"], texts)
+        built = exercises.create_exercise_sheet(str(self.dir / "scc.mscz"), "scales", task="construct", count=3, seed=5)
+        self.assertEqual(len(scores.list_elements(str(self.dir / "scc.mscz"), types=["Note"])["elements"]), 0)
+        self.assertEqual(len(scores.list_elements(built["solution"][0]["path"], types=["Note"])["elements"]), 24)
+        rhythm = exercises.create_exercise_sheet(str(self.dir / "rh.mscz"), "rhythm", count=5, difficulty="medium", seed=2)
+        self.assertEqual(scores.score_info(rhythm["solution"][0]["path"])["metadata"]["measures"], 5)
+        notes = len(scores.list_elements(rhythm["solution"][0]["path"], types=["Note"])["elements"])
+        self.assertEqual(notes, sum(1 for a in rhythm["answers"] for token in a["answer"].split() if not token.startswith("(")))
+        self.assertEqual(rhythm["answers"], exercises.create_exercise_sheet(str(self.dir / "rh2.mscz"), "rhythm", count=5, difficulty="medium", seed=2)["answers"])
+
     def test_errors(self):
-        for kwargs in ({"kind": "scales"}, {"kind": "triads", "task": "sing"}, {"kind": "triads", "count": 0}, {"kind": "triads", "clef": "alto"}):
+        for kwargs in ({"kind": "modes"}, {"kind": "triads", "task": "sing"}, {"kind": "triads", "count": 0}, {"kind": "triads", "clef": "alto"}):
             with self.assertRaises(MuseScoreError):
                 exercises.create_exercise_sheet(str(self.dir / "x.mscz"), **kwargs)
         with self.assertRaises(MuseScoreError):
