@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-15 - CI: macOS-Runner auf macos-14
+
+- `.github/workflows/ci.yml`: `macos-latest` durch `macos-14` ersetzt. Anlass: der macOS-Job des Laufs zu 500cc73 wurde dreimal nach 15 Minuten in der Warteschlange ohne Schritt abgebrochen (kein Runner zugewiesen), Ubuntu und Windows waren gruen. Ob die feste Version hilft, ist **ungeprueft** (Ursache bei GitHub vermutet, nicht belegt).
+
 ## 2026-12-15 - CI: Zeitlimit fuer macOS
 
 - `.github/workflows/ci.yml`: Job-Zeitlimit fuer `macos-latest` von 40 auf 60 Minuten (Linux/Windows bleiben bei 40). Anlass: macOS-Job des Laufs zu 169785d abgebrochen; er hatte keinen Schritt ausgefuehrt (vermutlich kein freier Runner), das Zeitlimit war also nicht die Ursache, die Suite waechst aber (160 Tests). Nicht committet/gepusht; Wirkung auf GitHub **ungeprueft** (CI erst am Schluss, Benutzerwunsch).

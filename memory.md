@@ -2,6 +2,8 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-15 CI macOS:** Lauf 500cc73: Ubuntu und Windows gruen (160 Tests), macOS dreimal ohne Schritt nach 15 min abgebrochen (Warteschlange). Label auf `macos-14` umgestellt (Benutzerentscheidung); Ergebnis des Laufs dazu offen.
+
 **2026-12-15 CI-Zeitlimit macOS:** ci.yml `timeout-minutes` per Ausdruck macOS 60, sonst 40. CI zu 169785d: Linux/Windows gruen, macOS ohne einen Schritt abgebrochen (kein Runner?). Nicht committet; CI erst ganz am Schluss laufen lassen (Benutzerwunsch), bis dahin nur lokal unter Windows testen.
 
 **2026-12-15 Plan docs/PLAN.md abgearbeitet:** 10 neue Datei-Tools (create_score_from_abc, check_instrument_ranges, proofread_score, create_songbook, create_lead_sheet, convert_chord_symbols, simplify_score, add_lyrics, create_exercise_sheet) und live_apply_harmony; 98/100 Tools. Gesamtsuite Windows 4.7.8: `.venv/Scripts/python -B -m unittest discover -s tests -p "test_*.py"` -> 160 OK (912 s). Befunde: MuseScore speichert roemische Stufen/Nashville als Harmony mit `harmonyType` 1/2 und Text in `harmonyInfo/name`; Lyrics an Pausen gehen beim MusicXML-Import verloren; `cmd("tie")` schaltet um (moegliche Ursache des Tie-Fehlers vom 2026-12-10). Offen/ungeprueft: Plugin-Aenderungen live (apply_harmony, copy mit Triolen/Artikulationen/Tempo, Tie), pyphen (nicht installiert), macOS-Plugin, PyPI/Registry (braucht Benutzer). Naechster Einstieg: CI-Lauf dieses Commits pruefen, Live-Pruefung der Plugin-Aenderungen in einer vom Benutzer gestarteten Sitzung.
