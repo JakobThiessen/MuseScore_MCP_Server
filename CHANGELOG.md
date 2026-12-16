@@ -5,7 +5,8 @@ Neueste Eintraege oben; nur gepruefte Aenderungen.
 ## 2026-12-16 - Release 0.26.0
 
 - Version 0.26.0 (`pyproject.toml`, `__init__.py`): enthaelt die zehn Tools und `live_apply_harmony` aus dem Plan-Lauf vom 2026-12-15 (ABC-Import, Tonumfang, Lektorat, Songbook, Lead-Sheet, Akkorde, Vereinfachen, Liedtext, Uebungsblaetter, Uebe-Mixe) und die sechs Tools vom 2026-12-16 (104 Tools, 106 mit Skript-Toolset).
-- CI: Runner-Label wieder `macos-latest` (`macos-14` wird von GitHub nicht unterstuetzt). Ob der macOS-Job diesmal einen Runner bekommt, steht im CI-Lauf zum Push.
+- CI: Runner-Label wieder `macos-latest` (`macos-14` wird von GitHub nicht unterstuetzt). CI-Lauf 49736234700 zu 923e55d: Ubuntu, Windows und macOS gruen (Datei-Backend, alle Tests).
+- Live-Test auf dem Rechner (eigene MuseScore-Instanz, Testkopie) vorbereitet, wegen gesperrtem Bildschirm nicht gelaufen; Skript im Scratchpad.
 - Ungeprueft in diesem Release: Plugin-Aenderungen live (`live_apply_harmony`, Kopieren mit Triolen/Artikulationen/Tempo, Tie-Korrektur), macOS, MuseScore 4.6.5.
 
 ## 2026-12-16 - Sechs neue Datei-Tools und mehr Uebungsarten (104 Tools, 106 mit Skript-Toolset)

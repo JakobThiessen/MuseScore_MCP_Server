@@ -1217,7 +1217,7 @@ def live_copy_measures(
     voice: Annotated[int, Field(ge=1, le=4)] = 1,
     with_text: Annotated[bool, Field(strict=True, description="Also copy chord symbols, lyrics, dynamics, staff/system text and rehearsal marks.")] = True,
 ) -> dict[str, Any]:
-    """Copy the notes, chords and rests of measures to another place in the open score (live, by reading and rewriting, not the MuseScore clipboard), plus chord symbols, lyrics, dynamics and text marks unless with_text is false. Tempo marks, articulations and formatting are not copied; tuplets are rejected. One undo step per measure."""
+    """Copy the notes, chords and rests of measures to another place in the open score (live, by reading and rewriting, not the MuseScore clipboard), plus, unless with_text is false, chord symbols, lyrics, dynamics, tempo marks and text marks. Tuplets of equal notes, articulations and fermatas are copied too; formatting, slurs, ties and grace notes are not. One undo step per measure."""
     return _guard(live.copy_measures, source_from, source_to, target_start, staff, voice, with_text)
 
 
