@@ -27,6 +27,15 @@ Ein MCP-Server, der KI-Assistenten (z. B. Claude) strukturierten Zugriff auf [Mu
 
 "Allumfassend" statt nur Grundfunktionen: Die vier anderen betrachteten MuseScore-MCP-Server bieten zwischen 5 und 73 Werkzeuge und nutzen jeweils nur einen Ansatz (Datei/CLI **oder** Live-Plugin). Dieses Projekt verbindet beides in einer Tool-Schicht: 104 Tools (106 mit dem opt-in Skript-Toolset; 57 davon arbeiten an der offenen Partitur, 47 an Dateien), schrittweise geprueft gegen eine Funktionsmatrix mit 105 Eintraegen ([Stand](#umsetzungsstand)).
 
+## Was man damit machen kann
+
+Typische Auftraege an einen Assistenten mit diesem Server:
+
+- **Lesen und pruefen:** "Was steht in dieser Partitur?", Lektorats-Bericht, Instrumente ausserhalb ihres Tonumfangs, Schwierigkeit je Stimme, Akkordliste, Liedtext als Text, was sich zwischen zwei Fassungen geaendert hat.
+- **Schreiben und arrangieren:** neue Partituren aus ABC-Notation oder Vorlagen, Noten, Akkorde, Liedtext mit automatischer Silbentrennung, Transponieren, einfachere Fassung, Lead-Sheet, Klavierauszug eines Chors.
+- **Ueben und unterrichten:** Uebe-Mixe je Stimme, Klickspur, Uebungsblaetter Musiktheorie mit Loesungsblatt (Intervalle, Dreiklaenge, Tonleitern, Kirchentonarten, Rhythmus, Transposition).
+- **Offene Partitur bearbeiten:** mit dem optionalen Live-Plugin aendern sich Noten, Zeichen, Layout und Instrumente im laufenden MuseScore (Undo funktioniert).
+
 ## Architektur
 
 - **Hybrid, zwei Backends hinter einer Tool-Schicht:** ein *Datei-Backend* (MuseScore-Kommandozeile, headless, reproduzierbar: Info, Export, Transponieren, Parts, Konvertierung, Generierung) und ein *Live-Backend* (Plugin im laufenden MuseScore: offene Partitur lesen und bearbeiten, Undo).
@@ -53,7 +62,7 @@ Voraussetzung: Python 3.10+ und MuseScore Studio 4.x (getestet mit 4.7.8 unter W
 2. Den Server im MCP-Client eintragen, z. B. Claude Desktop (`claude_desktop_config.json`): `{"mcpServers": {"musescore": {"command": "musescore-mcp"}}}`
 3. Optional, zum Bearbeiten der offenen Partitur: `musescore_mcp_live.qml` (im Plugin-Zip des Releases) nach `Documents\MuseScore4\Plugins\musescore_mcp_live\` kopieren, unter Plug-ins > Plug-ins verwalten aktivieren, eine Partitur oeffnen und einmal je MuseScore-Sitzung starten (Plug-ins > Kompositions-/Arrangierwerkzeuge > MuseScore MCP Live). MuseScore-Befehle wie Haltebogen brauchen das Hauptfenster im Vordergrund: nach dem Start den Reiter Partitur und eine Note anklicken.
 
-Linux: das Python-Paket und das Datei-Backend (Integrations-, Editier-, Schlagzeug- und Vorlagentests mit dem offiziellen MuseScore-4.7.8-AppImage, headless mit `QT_QPA_PLATFORM=offscreen`, `MUSESCORE_EXE` setzen) wurden in WSL2 / Ubuntu 24.04 geprueft. Das Live-Plugin wurde ebenfalls unter Linux geprueft (gleiches AppImage unter Xvfb: Plugin im Plugin-Manager aktiviert, per Tastenkuerzel gestartet; Lesen, Schreiben, Akkordsymbol und Tonart funktionierten). macOS: das Datei-Backend laeuft in GitHub Actions (CI bei jedem Push: Windows, Linux und macOS mit MuseScore 4.7.8, alle Tests); das Live-Plugin unter macOS ist ungeprueft.
+Linux: das Python-Paket und das Datei-Backend (Integrations-, Editier-, Schlagzeug- und Vorlagentests mit dem offiziellen MuseScore-4.7.8-AppImage, headless mit `QT_QPA_PLATFORM=offscreen`, `MUSESCORE_EXE` setzen) wurden in WSL2 / Ubuntu 24.04 geprueft. Das Live-Plugin wurde ebenfalls unter Linux geprueft (gleiches AppImage unter Xvfb: Plugin im Plugin-Manager aktiviert, per Tastenkuerzel gestartet; Lesen, Schreiben, Akkordsymbol und Tonart funktionierten). macOS: das Datei-Backend laeuft in GitHub Actions (CI bei jeder Code-Aenderung: Windows, Linux und macOS mit MuseScore 4.7.8, alle Tests); das Live-Plugin unter macOS ist ungeprueft.
 
 Das Live-Backend ist **Beta**: was die Plugin-API nicht kann, steht in [docs/LIMITS.md](docs/LIMITS.md).
 
@@ -94,7 +103,7 @@ Inoffizielles Community-Projekt, nicht mit MuseScore oder Muse Group verbunden o
 
 Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, MuseScore 4.7.8, Windows 11). Einzelheiten je Eintrag dort.
 
-**Stand: 96 von 105 Funktionen umgesetzt, 5 teilweise, 4 nicht moeglich oder bewusst nicht** (104 Tools, 106 mit dem Skript-Toolset). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
+**Stand: 96 von 105 Funktionen umgesetzt, 5 teilweise, 4 nicht moeglich oder bewusst nicht** (104 Tools, 106 mit dem Skript-Toolset; die nach der Festlegung der Matrix hinzugekommenen Tools wie Lead-Sheet, Uebungsblaetter, Klickspur oder Klavierauszug stehen in der Tabelle unten und im [CHANGELOG.md](CHANGELOG.md)). Einzelne umgesetzte Eintraege sind in der Matrix als *ungeprueft* markiert.
 
 | Bereich | Umgesetzt | Nicht moeglich (Plugin-API) | Offen / ungeprueft |
 |---|---|---|---|
@@ -105,7 +114,7 @@ Nach der Funktionsmatrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 Eintraege, Mu
 | Text und Zeichen | Akkordsymbole, Liedtext (auch als Text mit automatischer Silbentrennung, Deutsch/Englisch: `add_lyrics`), Akkordsymbole aus erkannten Harmonien (`live_apply_harmony`), Akkordsymbole fuer Kapo, transponiert, als Nashville-Zahlen oder roemische Stufen (`convert_chord_symbols`), Staff-/Systemtext, Dynamik, Hairpins (Datei-Tool `add_spanners`), Fingersatz, Bogenstriche, Metadaten (auch in Dateien: `set_metadata`), Elemente faerben/hervorheben (live), Beschriftungsfelder (`live_add_label`), Anmerkungen entfernen | Gitarrengriffbilder | - |
 | Layout und Stil | Stil lesen/schreiben (Seite, Raender, Schriften, Abstaende) | - | - |
 | Dateien und Export | PDF, PNG, SVG, MusicXML, MIDI, Audio, Uebe-Mixe fuer Choere und Ensembles (`export_rehearsal_tracks`: jede Stimme lauter, ohne sie oder allein, wahlweise im Panorama getrennt), Import, Stapel, Transponieren (auch fuer transponierende Instrumente: `transpose_for_instrument`), Sicherungen entfernter Instrumente (`list_backups`, `restore_backup`), neue Partitur aus MuseScore-Vorlagen oder ABC-Notation (`create_score_from_abc`), Schlagzeug-Charts, Lead-Sheet aus voller Partitur (`create_lead_sheet`), Songbook-PDF mit Inhaltsverzeichnis und Seitenzahlen (`create_songbook`), Uebungsblaetter Musiktheorie mit Loesungsblatt (`create_exercise_sheet`: Notennamen, Intervalle, Dreiklaenge und Umkehrungen, Tonarten, Tonleitern auf- und abwaerts, Kirchentonarten, Rhythmus, Triolen, Transposition), Liedtext als Text (`export_lyrics`), Akkordliste (`list_chords`), Schwierigkeitsschaetzung (`analyze_difficulty`), Vergleich zweier Fassungen (`compare_scores`), Klickspur als WAV (`export_click_track`), Klavierauszug eines Chors (`create_piano_reduction`), Guitar-Pro-Import (gp5/gp/gpx geprueft), Undo/Redo | MSCZ ohne MuseScore schreiben (bewusst nicht) | Bends gehen beim Guitar-Pro-Import verloren |
-| Sonstiges | Skriptausfuehrung (opt-in), Hot-Reload fuer die Entwicklung | Wiedergabe (bewusst nicht) | Aktivieren des Plugins in MuseScore manuell (`install_live_plugin` kopiert die Datei); Live-Plugin unter macOS (das Datei-Backend laeuft in der CI); das Datei-Backend lief zusaetzlich mit MuseScore 4.6.5 unter Linux (42 Tests, 4.6 listet Akkordnoten ohne Tonhoehe) und MuseScore 4.6.5 ungeprueft |
+| Sonstiges | Skriptausfuehrung (opt-in), Hot-Reload fuer die Entwicklung | Wiedergabe (bewusst nicht) | Aktivieren des Plugins in MuseScore manuell (`install_live_plugin` kopiert die Datei); Live-Plugin unter macOS (das Datei-Backend laeuft in der CI); das Datei-Backend lief zusaetzlich mit MuseScore 4.6.5 unter Linux (42 Tests, 4.6 listet Akkordnoten ohne Tonhoehe) Live-Tools und MuseScore 4.6.5 sonst ungeprueft |
 
 ## Beispiele
 

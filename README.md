@@ -27,6 +27,15 @@ An MCP server that gives AI assistants (e.g. Claude) structured access to [MuseS
 
 "All-encompassing" instead of basics only: the four other MuseScore MCP servers we looked at offer between 5 and 73 tools and each uses a single approach (file/CLI **or** live plugin). This project combines both in one tool layer: 104 tools (106 with the opt-in script toolset; 57 of them work on the open score, 47 on files), checked step by step against a function matrix of 105 entries ([progress](#implementation-status)).
 
+## What you can do with it
+
+Typical requests to an assistant that uses this server:
+
+- **Read and check:** "What is in this score?", proofreading report, instruments outside their range, difficulty per part, chord list, lyrics as text, what changed between two versions.
+- **Write and arrange:** new scores from ABC notation or templates, notes, chords, lyrics with automatic syllable splitting, transpose, easier version, lead sheet, piano reduction of a choir.
+- **Rehearse and teach:** rehearsal mixes per voice, click track, music theory worksheets with solution sheet (intervals, triads, scales, modes, rhythm, transposition).
+- **Edit the open score:** with the optional live plugin, notes, markings, layout and instruments change in the running MuseScore (undo works).
+
 ## Architecture
 
 - **Hybrid, two backends behind one tool layer:** a *file backend* (MuseScore command line, headless, reproducible: info, export, transpose, parts, conversion, generation) and a *live backend* (plugin in the running MuseScore: read and edit the open score, undo).
@@ -53,7 +62,7 @@ Needs Python 3.10+ and MuseScore Studio 4.x (tested with 4.7.8 on Windows 11; se
 2. Register the server with your MCP client, e.g. Claude Desktop (`claude_desktop_config.json`): `{"mcpServers": {"musescore": {"command": "musescore-mcp"}}}`
 3. Optional, for editing the open score: copy `musescore_mcp_live.qml` (in the release's plugin zip) to `Documents\MuseScore4\Plugins\musescore_mcp_live\`, enable it under Plug-ins > Manage plug-ins, open a score and start it once per MuseScore session (Plug-ins > Composing/arranging tools > MuseScore MCP Live). MuseScore commands such as ties need the main window in front: click the Score tab and a note after starting the plugin.
 
-Linux: the Python package and the file backend (integration, editing, drum and template tests with the official MuseScore 4.7.8 AppImage, headless with `QT_QPA_PLATFORM=offscreen`, set `MUSESCORE_EXE`) were checked in WSL2 / Ubuntu 24.04. The live plugin was also verified on Linux (same AppImage under Xvfb: plugin enabled via the plugin manager, started with a keyboard shortcut; read, write, chord symbol and key signature worked). macOS: the file backend runs in GitHub Actions (CI on every push: Windows, Linux and macOS with MuseScore 4.7.8, all tests); the live plugin on macOS is untested.
+Linux: the Python package and the file backend (integration, editing, drum and template tests with the official MuseScore 4.7.8 AppImage, headless with `QT_QPA_PLATFORM=offscreen`, set `MUSESCORE_EXE`) were checked in WSL2 / Ubuntu 24.04. The live plugin was also verified on Linux (same AppImage under Xvfb: plugin enabled via the plugin manager, started with a keyboard shortcut; read, write, chord symbol and key signature worked). macOS: the file backend runs in GitHub Actions (CI on every code change: Windows, Linux and macOS with MuseScore 4.7.8, all tests); the live plugin on macOS is untested.
 
 The live backend is **beta**: see [docs/LIMITS.md](docs/LIMITS.md) (German) for what the plugin API cannot do.
 
@@ -94,7 +103,7 @@ This is an unofficial, community project. It is not affiliated with, endorsed by
 
 Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, MuseScore 4.7.8, Windows 11). Details per entry there.
 
-**Progress: 96 of 105 functions implemented, 5 partly, 4 not possible or deliberately not done** (104 tools, 106 with the opt-in script toolset). Some implemented entries are marked *unverified* in the matrix.
+**Progress: 96 of 105 functions implemented, 5 partly, 4 not possible or deliberately not done** (104 tools, 106 with the opt-in script toolset; the tools added after the matrix was fixed, such as lead sheets, worksheets, click track or piano reduction, are listed in the table below and in [CHANGELOG.md](CHANGELOG.md)). Some implemented entries are marked *unverified* in the matrix.
 
 | Area | Implemented | Not possible (plugin API) | Open / unverified |
 |---|---|---|---|
@@ -105,7 +114,7 @@ Based on the function matrix [docs/COVERAGE.md](docs/COVERAGE.md) (105 entries, 
 | Text and markings | chord symbols, lyrics (also as text with automatic syllable splitting, German/English: `add_lyrics`), chord symbols from recognised harmony (`live_apply_harmony`), chord symbols for capo, transposed, as Nashville numbers or roman numerals (`convert_chord_symbols`), staff/system text, dynamics, hairpins (file tool `add_spanners`), fingering, bowing, metadata (also in files: `set_metadata`), colour/highlight elements (live), boxed labels (`live_add_label`), remove annotations | guitar fret diagrams | - |
 | Layout and style | read/write style (page, margins, fonts, spacing) | - | - |
 | Files and export | PDF, PNG, SVG, MusicXML, MIDI, audio export, rehearsal mixes for choirs and ensembles (`export_rehearsal_tracks`: each part louder, left out or alone, optionally panned), import, batch, transpose (by interval, key, or for a transposing instrument: `transpose_for_instrument`), backups of removed instruments (`list_backups`, `restore_backup`), new score from MuseScore templates or ABC notation (`create_score_from_abc`), drum charts, lead sheet from a full score (`create_lead_sheet`), songbook PDF with contents and page numbers (`create_songbook`), music theory worksheets with solution sheet (`create_exercise_sheet`: note names, intervals, triads and inversions, key signatures, scales up and down, modes, rhythm, triplets, transposition), lyrics as text (`export_lyrics`), chord list (`list_chords`), difficulty estimate (`analyze_difficulty`), comparison of two versions (`compare_scores`), click track as WAV (`export_click_track`), piano reduction of a choir (`create_piano_reduction`), Guitar Pro import (gp5/gp/gpx checked), undo/redo | write MSCZ without MuseScore (deliberately not done) | Guitar Pro bends are lost on import |
-| Other | opt-in script execution, development hot reload | playback (deliberately not done) | enabling the plugin in MuseScore is manual (`install_live_plugin` copies the file); live plugin on macOS (the file backend runs in CI); the file backend was also run with MuseScore 4.6.5 on Linux (42 tests, 4.6 lists chord notes without pitches) and MuseScore 4.6.5 untested |
+| Other | opt-in script execution, development hot reload | playback (deliberately not done) | enabling the plugin in MuseScore is manual (`install_live_plugin` copies the file); live plugin on macOS (the file backend runs in CI); the file backend was also run with MuseScore 4.6.5 on Linux (42 tests, 4.6 lists chord notes without pitches) live tools and MuseScore 4.6.5 otherwise untested |
 
 ## Examples
 
