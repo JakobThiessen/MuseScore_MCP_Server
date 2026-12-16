@@ -2,6 +2,10 @@
 
 Verifizierter Fortschritt und Uebergabe. Neueste Eintraege oben.
 
+**2026-12-16 Release 0.26.0:** Version angehoben, ci.yml wieder `macos-latest`, Commits gepusht, CI-Lauf und Tag/Release siehe unten/CHANGELOG (Stand bei Eintrag: vorbereitet).
+
+**2026-12-16 Sechs neue Datei-Tools + Uebungsarten:** export_lyrics, list_chords, analyze_difficulty, compare_scores, export_click_track, create_piano_reduction (104/106 Tools); create_exercise_sheet um inversions, scales_down, modes, triplets, transposition erweitert. Gesamtsuite Windows 4.7.8: `PYTHONIOENCODING=utf-8 .venv/Scripts/python -B -m unittest discover -s tests -p "test_*.py"` -> 176 OK (872 s). Notenbilder (Uebungen, Klavierauszug) angesehen. Nicht committet (d1f5160 ist ausserdem lokal, nicht gepusht). Ungeprueft: Linux/macOS/4.6.5, Klavierauszug bei Triolen/komplexen Chorsaetzen (rundet auf Sechzehntel), Klickspur-Ritardandi, Schwierigkeitsstufen nur Heuristik. Offen: macOS-CI (ci.yml `macos-14` -> `macos-latest`), Plugin live pruefen, Release 0.26.0, PyPI. Naechster Einstieg: Commit/Push auf Benutzerauftrag, dann CI-Lauf.
+
 **2026-12-15 Uebungsblaetter Tonleitern/Rhythmus:** `create_exercise_sheet` um `scales` und `rhythm` erweitert (exercises.py, Tests `.venv/Scripts/python -B -m unittest tests.test_exercises` -> 8 OK, Notenbilder angesehen). Nicht committet; Gesamtsuite danach nicht erneut gelaufen. Offen: macOS-CI (ci.yml steht auf `macos-14`, von GitHub nicht unterstuetzt -> auf `macos-latest` zurueck, spaeter erneut versuchen), Plugin-Aenderungen live pruefen, Release 0.26.0.
 
 **2026-12-15 CI macOS:** Lauf 500cc73: Ubuntu und Windows gruen (160 Tests), macOS dreimal ohne Schritt nach 15 min abgebrochen (Warteschlange). Label auf `macos-14` umgestellt (Benutzerentscheidung); Ergebnis des Laufs dazu offen.

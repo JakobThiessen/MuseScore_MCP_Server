@@ -2,6 +2,19 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-16 - Release 0.26.0
+
+- Version 0.26.0 (`pyproject.toml`, `__init__.py`): enthaelt die zehn Tools und `live_apply_harmony` aus dem Plan-Lauf vom 2026-12-15 (ABC-Import, Tonumfang, Lektorat, Songbook, Lead-Sheet, Akkorde, Vereinfachen, Liedtext, Uebungsblaetter, Uebe-Mixe) und die sechs Tools vom 2026-12-16 (104 Tools, 106 mit Skript-Toolset).
+- CI: Runner-Label wieder `macos-latest` (`macos-14` wird von GitHub nicht unterstuetzt). Ob der macOS-Job diesmal einen Runner bekommt, steht im CI-Lauf zum Push.
+- Ungeprueft in diesem Release: Plugin-Aenderungen live (`live_apply_harmony`, Kopieren mit Triolen/Artikulationen/Tempo, Tie-Korrektur), macOS, MuseScore 4.6.5.
+
+## 2026-12-16 - Sechs neue Datei-Tools und mehr Uebungsarten (104 Tools, 106 mit Skript-Toolset)
+
+- Neu (alle ohne Live-Plugin): `export_lyrics` (Liedtext als Text je Strophe, optional .txt; `lyrics.py`), `list_chords` (Akkordsymbole mit Haeufigkeit und Taktliste; `chords.py`), `analyze_difficulty` (Stufe 1-5 je Stimme und gesamt, **Heuristik**; `difficulty.py`), `compare_scores` (Unterschiede je Staff/Takt und Kategorie; `compare.py`), `export_click_track` (WAV mit Einzaehler, Tempo-Marken, Wiederholungen; `clicktrack.py`), `create_piano_reduction` (Chor auf zwei Klaviersysteme; `pianoreduction.py`).
+- `create_exercise_sheet` neue Arten: `inversions`, `scales_down`, `modes` (dorisch bis lokrisch), `triplets` (Zaehlung `1 trip let`), `transposition` (Motiv plus Intervallanweisung, zwei Takte je Aufgabe).
+- Geprueft (Windows, MuseScore 4.7.8): `tests/test_readouts.py`, `test_difficulty.py`, `test_compare.py`, `test_clicktrack.py`, `test_pianoreduction.py`, `test_exercises.py` (9 Tests) je OK; Notenbilder der neuen Uebungsblaetter und des Klavierauszugs angesehen.
+- Grenzen: Klavierauszug rundet auf Sechzehntel (Triolen gehen verloren), verteilt nur per Tonhoehe und uebernimmt keinen Text/keine Dynamik; Klickspur folgt keinen Ritardandi; Schwierigkeitsstufen sind eine Schaetzung. Gesamtsuite, Linux/macOS: siehe memory.md.
+
 ## 2026-12-15 - Uebungsblaetter: Tonleitern und Rhythmus
 
 - `create_exercise_sheet` (`src/musescore_mcp/exercises.py`) kennt jetzt `kind="scales"` (eine Oktave aufwaerts: Dur sowie natuerliches/harmonisches/melodisches Moll, je nach Schwierigkeit bis 7 Vorzeichen; Namen wie `gis-Moll harmonisch` bzw. `G# harmonic minor`) und `kind="rhythm"` (ein 4/4-Takt aus Vierteln, Halben, Achteln, Punktierten, Sechzehnteln und Pausen; die Antwort ist die Zaehlung, z. B. `1 e + a (2) 3 + 4`, Pausen in Klammern). Bestimmen und Notieren, Loesungsblatt, `seed` wie bei den anderen Arten. Anzahl der Tools unveraendert (98/100).
