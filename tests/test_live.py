@@ -252,13 +252,13 @@ class CopyMeasuresTests(unittest.TestCase):
         self.assertEqual([c["op"] for c in self.calls], ["write"])
 
     def test_copy_tuplets_articulations_tempo(self):
-        triplet = {"actual": 3, "normal": 2, "start_beat": 1}
+        triplet = {"actual": 3, "normal": 2, "start_beat": 1}  # tuplet notes carry their written length (eighth = 240 ticks)
         self.plugin.handler = lambda command: ({"events": [
             {"measure": 1, "beat": 0, "type": "chord", "pitches": [60], "ticks": 480, "articulation_kinds": ["staccato", "accent"],
              "markings": [{"kind": "Tempo", "text": "Andante", "bpm": 72}, {"kind": "Fermata", "text": ""}]},
-            {"measure": 1, "beat": 1, "type": "chord", "pitches": [62], "ticks": 160, "tuplet": triplet},
-            {"measure": 1, "beat": 1.3333, "type": "rest", "ticks": 160, "tuplet": triplet},
-            {"measure": 1, "beat": 1.6667, "type": "chord", "pitches": [64, 67], "ticks": 160, "tuplet": triplet, "articulation_kinds": ["tenuto"]},
+            {"measure": 1, "beat": 1, "type": "chord", "pitches": [62], "ticks": 240, "tuplet": triplet},
+            {"measure": 1, "beat": 1.3333, "type": "rest", "ticks": 240, "tuplet": triplet},
+            {"measure": 1, "beat": 1.6667, "type": "chord", "pitches": [64, 67], "ticks": 240, "tuplet": triplet, "articulation_kinds": ["tenuto"]},
             {"measure": 1, "beat": 2, "type": "rest", "ticks": 960}]} if command["op"] == "read" else self.calls.append(command) or {"ok": True})
         result = live.copy_measures(1, 1, 5, 1, 1)
         self.assertEqual(result["copied"], {"tuplets": 1, "articulations": 4, "chord_symbols": 0, "lyrics": 0, "markings": 1})

@@ -2,6 +2,16 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-16 - Live-Test der Plugin-Aenderungen, Fehler beim Kopieren von Triolen behoben
+
+- Live-Test auf dem Rechner (MuseScore 4.7.8, eigene Instanz, Testkopie im Temp-Verzeichnis, Dev-Lader `musescore_mcp_live_dev`):
+  - `live_apply_harmony`: Akkordsymbole (C, Fadd9, F, Gadd9, Em7/G, C) erscheinen im Notenbild. **Geprueft.**
+  - `live_add_connection` (tie): Haltebogen zwischen den zwei gleichen Halben in Takt 5 entsteht (bei vorderem MuseScore-Fenster mit gewaehlter Note). **Geprueft.**
+  - `live_copy_measures`: Takt 1-5 nach 6-10 kopiert (Triole, Akzent, Staccato, Fermate, Tempo 96/120, Akkordsymbole); im Notenbild sichtbar. **Geprueft** - erst nach der Korrektur unten.
+- Fehler gefunden und behoben: Das Plugin meldet bei Triolennoten die geschriebene Laenge (`duration.ticks`), `live._measure_plan` rechnete mit der klingenden Laenge und lehnte echte Triolen mit "only tuplets of 3 equal notes" ab. Der Unit-Test verwendete unrealistische Tickwerte (160 statt 240) und hat das nicht gezeigt. Korrektur in `src/musescore_mcp/live.py`, Test angepasst (`tests/test_live.py`, 13 Tests OK).
+- Version 0.26.1 (`pyproject.toml`, `__init__.py`) enthaelt die Korrektur; 0.26.0 enthaelt den Fehler noch.
+- Weiterhin ungeprueft: macOS-Live-Plugin, MuseScore 4.6.5, pyphen.
+
 ## 2026-12-16 - Release 0.26.0
 
 - Version 0.26.0 (`pyproject.toml`, `__init__.py`): enthaelt die zehn Tools und `live_apply_harmony` aus dem Plan-Lauf vom 2026-12-15 (ABC-Import, Tonumfang, Lektorat, Songbook, Lead-Sheet, Akkorde, Vereinfachen, Liedtext, Uebungsblaetter, Uebe-Mixe) und die sechs Tools vom 2026-12-16 (104 Tools, 106 mit Skript-Toolset).

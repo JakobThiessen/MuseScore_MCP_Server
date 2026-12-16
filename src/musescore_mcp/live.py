@@ -480,7 +480,7 @@ def _measure_plan(events: list[dict]) -> tuple[list[dict], list[dict]]:
             members = [e for e in events[index:] if e.get("tuplet") == tuplet]
             members = members[:tuplet["actual"]]
             actual, normal = tuplet["actual"], tuplet["normal"]
-            base_quarters = round(float(event["quarters"]) * actual / normal, 4)
+            base_quarters = round(float(event["quarters"]), 4)  # the plugin reports the written length of tuplet notes (duration.ticks), not the sounding one
             base = _BASE_BY_QUARTERS.get(base_quarters)
             total = round(base_quarters * normal, 4)
             if (len(members) != actual or base is None or total not in _QUARTERS_TO_DURATION
