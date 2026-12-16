@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, abc, analysis, chords, drums, editing, exercises, filemeta, generate, leadsheet, live, lyrics, measure_repeat, musescore, plugin_install, proofread, ranges, rehearsal, scoreedit, scores, scripting, simplify, songbook, spanners, structure, templates, toolsets
+from . import __version__, abc, analysis, chords, clicktrack, compare, difficulty, drums, editing, exercises, filemeta, generate, leadsheet, live, lyrics, measure_repeat, musescore, pianoreduction, plugin_install, proofread, ranges, rehearsal, scoreedit, scores, scripting, simplify, songbook, spanners, structure, templates, toolsets
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -304,6 +304,70 @@ def analyze_harmony(
 
 
 @mcp.tool()
+def analyze_difficulty(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the score (.mscz or .mscx); never modified.")],
+) -> dict[str, Any]:
+    """Estimate how hard a score is, per part and overall: range, notes outside the amateur range, smallest note value and share of fast notes, tuplets, leaps, chromatic notes, notes per measure, simultaneous notes, key/time signature changes and tempo. Each part and the score get a level 1 (very easy) to 5 (very hard).
+
+    A heuristic for orientation (which part needs rehearsal, does the piece suit the ensemble); harmony and style are not measured. Read-only.
+    Errors: invalid_arguments (no notes), file_not_found, unsupported_format.
+    """
+    return _guard(difficulty.analyze_difficulty, path)
+
+
+@mcp.tool()
+def compare_scores(
+    path_a: Annotated[str, Field(min_length=1, description="Absolute path of the first (older) score (.mscz or .mscx); never modified.")],
+    path_b: Annotated[str, Field(min_length=1, description="Absolute path of the second (newer) score (.mscz or .mscx); never modified.")],
+    ignore: Annotated[list[Literal["notes", "lyrics", "chords", "dynamics", "tempo", "articulations", "text", "signatures"]] | None,
+                      Field(max_length=8, description="Categories that are not compared.")] = None,
+    max_differences: Annotated[int, Field(ge=1, le=2000)] = 200,
+) -> dict[str, Any]:
+    """Compare two versions of a score and list what changed per staff and measure: notes and rests, lyrics, chord symbols, dynamics, tempo, articulations, texts, key/time signatures, plus part/staff/measure counts and metadata (title, composer, ...). 'removed' lines exist only in A, 'added' only in B.
+
+    Parts and staves are matched by position. Slurs, hairpins, layout and playback settings are not compared. Read-only.
+    Errors: invalid_arguments, file_not_found, unsupported_format.
+    """
+    return _guard(compare.compare_scores, path_a, path_b, ignore, max_differences)
+
+
+@mcp.tool()
+def export_click_track(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the score (.mscz or .mscx); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute .wav path of the click track.")],
+    count_in: Annotated[int, Field(ge=0, le=8, description="Count-in measures before the music (in the start tempo and meter).")] = 1,
+    bpm: Annotated[float | None, Field(ge=20, le=400, description="Fixed tempo in quarter notes per minute instead of the tempo marks of the score.")] = None,
+    subdivide: Annotated[bool, Field(strict=True, description="Add quiet clicks between the beats (eighth notes).")] = False,
+    follow_repeats: Annotated[bool, Field(strict=True, description="Play repeats, voltas and D.C./D.S. jumps like MuseScore; false = written order.")] = True,
+    measure_from: Annotated[int, Field(ge=1, le=100000)] = 1,
+    measure_to: Annotated[int | None, Field(ge=1, le=100000)] = None,
+    overwrite: Annotated[bool, Field(strict=True, description="Replace an existing output file.")] = False,
+) -> dict[str, Any]:
+    """Write a click track (metronome with count-in, mono 16-bit WAV) that follows the time signatures and tempo marks of a score, with an accented first beat. 6/8, 9/8 and 12/8 click in dotted quarters. Gradual tempo changes (rit./accel.) are not followed. Does not need MuseScore; the score is never modified.
+
+    Use it with export_rehearsal_tracks or play it to a choir. Errors: invalid_arguments, file_not_found, unsupported_format, file_exists.
+    """
+    return _guard(clicktrack.create_click_track, path, output, count_in, bpm, subdivide, follow_repeats, measure_from, measure_to, overwrite)
+
+
+@mcp.tool()
+def create_piano_reduction(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the score (.mscz or .mscx); never modified.")],
+    output: Annotated[str, Field(min_length=1, description="Absolute output file path; the extension selects the format (mscz, pdf, musicxml, ...).")],
+    parts: Annotated[list[int] | None, Field(max_length=64, description="Parts (1-based) to include; default all pitched parts.")] = None,
+    split: Annotated[int, Field(ge=36, le=84, description="MIDI pitch where the hands split: notes from here up go to the right hand (60 = middle C).")] = 60,
+    title: Annotated[str | None, Field(max_length=200, description="Title; default the title of the source.")] = None,
+    overwrite: Annotated[bool, Field(strict=True, description="Replace an existing output file.")] = False,
+) -> dict[str, Any]:
+    """Reduce several parts (e.g. a choir SATB) to a piano score with two staves: all pitched notes are split by pitch into a right and a left hand and written as chords, sustained notes tied. Title, composer, tempo, key and time signatures are kept; lyrics, dynamics and articulations are not.
+
+    Everything is rounded to sixteenth notes (tuplets are not kept); the result reports how many notes moved and the largest chord per hand. Chords are not thinned out. The source is never modified.
+    Errors: invalid_arguments, file_not_found, unsupported_format, file_exists, musescore_failed, timeout.
+    """
+    return _guard(pianoreduction.create_piano_reduction, path, output, parts, split, title, overwrite)
+
+
+@mcp.tool()
 def create_lead_sheet(
     path: Annotated[str, Field(min_length=1, description="Absolute path of the full score; never modified.")],
     output: Annotated[str, Field(min_length=1, description="Absolute output file path; the extension selects the format (mscz, pdf, musicxml, ...).")],
@@ -377,6 +441,36 @@ def add_lyrics(
     Errors: invalid_arguments, file_not_found, unsupported_format, file_exists, musescore_failed.
     """
     return _guard(lyrics.add_lyrics, path, output, text, staff, voice, verse, measure_from, language, hyphenator, replace, overwrite)
+
+
+@mcp.tool()
+def export_lyrics(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the score (.mscz or .mscx); never modified.")],
+    output: Annotated[str | None, Field(description="Optional absolute .txt path; the text is written there (UTF-8).")] = None,
+    staff: Annotated[int | None, Field(ge=1, le=64, description="Only this staff (1-based); default all staves with lyrics.")] = None,
+    verses: Annotated[list[int] | None, Field(max_length=20, description="Only these verses (1-based); default all.")] = None,
+    line_breaks: Annotated[Literal["none", "measure", "punctuation"], Field(description="New line per measure, after , . ; : ! ?, or none.")] = "measure",
+    title: Annotated[bool, Field(strict=True, description="Put the work title above the text of the document.")] = True,
+    overwrite: Annotated[bool, Field(strict=True, description="Replace an existing output file.")] = False,
+) -> dict[str, Any]:
+    """Read the lyrics of a score as plain text per staff and verse (syllables of a word joined). 'document' is a ready-to-print text with the verses numbered. Read-only unless output is given (then only that .txt is written).
+
+    Errors: invalid_arguments (also: no lyrics), file_not_found, unsupported_format, file_exists.
+    """
+    return _guard(lyrics.export_lyrics, path, output, staff, verses, line_breaks, title, overwrite)
+
+
+@mcp.tool()
+def list_chords(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the score (.mscz or .mscx); never modified.")],
+    staff: Annotated[int | None, Field(ge=1, le=64, description="Only the chord symbols of this staff (1-based).")] = None,
+    timeline: Annotated[bool, Field(strict=True, description="Also list the chords of every measure (chord@beat for changes inside a measure).")] = True,
+) -> dict[str, Any]:
+    """List the chord symbols of a score: each distinct chord with its count and, as a table, the chords of every measure. Reads the symbols that exist in the score (analyze_harmony recognises chords from the notes). Read-only.
+
+    Errors: invalid_arguments (also: no chord symbols), file_not_found, unsupported_format.
+    """
+    return _guard(chords.list_chords, path, staff, timeline)
 
 
 @mcp.tool()
@@ -674,7 +768,7 @@ def create_score(
 @mcp.tool()
 def create_exercise_sheet(
     output: Annotated[str, Field(min_length=1, description="Absolute path of the worksheet; the extension selects the format (pdf, mscz, png, ...).")],
-    kind: Annotated[Literal["note_names", "intervals", "triads", "key_signatures", "scales", "rhythm"], Field(description="Topic of the worksheet. scales: one octave up (major, natural/harmonic/melodic minor); rhythm: one 4/4 measure, the answer is the counting (1 + 2 (3) 4, rests in parentheses).")],
+    kind: Annotated[Literal["note_names", "intervals", "triads", "inversions", "key_signatures", "scales", "scales_down", "modes", "rhythm", "triplets", "transposition"], Field(description="Topic of the worksheet. inversions: triads in root position/first/second inversion; scales: one octave up (major, natural/harmonic/melodic minor); scales_down: descending; modes: dorian, phrygian, lydian, mixolydian, locrian; rhythm: one 4/4 measure, the answer is the counting (1 + 2 (3) 4, rests in parentheses); triplets: rhythm with eighth-note triplets (1 trip let); transposition: a four-note motif and an interval instruction, the answer is the transposed motif (ignores task).")],
     task: Annotated[Literal["identify", "construct"], Field(description="identify: music given, name it; construct: name given (above the measure), write the music.")] = "identify",
     count: Annotated[int, Field(ge=1, le=48, description="Number of tasks (one measure each).")] = 12,
     difficulty: Annotated[Literal["easy", "medium", "hard"], Field(description="easy: natural notes near the staff; medium: accidentals; hard: ledger lines, augmented/diminished, up to 7 accidentals.")] = "easy",
@@ -686,7 +780,7 @@ def create_exercise_sheet(
     solution_output: Annotated[str | None, Field(description="Path of the solution sheet; default <name>-loesung / <name>-solution next to the worksheet.")] = None,
     overwrite: Annotated[bool, Field(strict=True, description="Replace existing output files.")] = False,
 ) -> dict[str, Any]:
-    """Generate a music theory worksheet and its solution sheet (note names, intervals, triads, key signatures, scales, rhythm).
+    """Generate a music theory worksheet and its solution sheet (note names, intervals, triads and inversions, key signatures, scales up/down, modes, rhythm, triplets, transposition).
 
     Each task is one numbered measure; answers appear as text under the notes on the solution sheet and as a blank on the worksheet.
     Errors: invalid_arguments, file_exists, musescore_failed, timeout.

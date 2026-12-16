@@ -98,8 +98,28 @@ class SheetTests(unittest.TestCase):
         self.assertEqual(notes, sum(1 for a in rhythm["answers"] for token in a["answer"].split() if not token.startswith("(")))
         self.assertEqual(rhythm["answers"], exercises.create_exercise_sheet(str(self.dir / "rh2.mscz"), "rhythm", count=5, difficulty="medium", seed=2)["answers"])
 
+    def test_more_kinds(self):
+        for kind, difficulty in (("inversions", "hard"), ("scales_down", "hard"), ("modes", "hard"), ("triplets", "hard"), ("transposition", "hard")):
+            for task in ("identify", "construct"):
+                result = exercises.create_exercise_sheet(str(self.dir / f"{kind}-{task}.mscz"), kind, task=task, count=4, difficulty=difficulty, seed=11)
+                self.assertEqual(len(result["answers"]), 4, kind)
+                self.assertTrue(all(a["answer"] for a in result["answers"]), kind)
+        info = lambda p: scores.score_info(str(p))["metadata"]["measures"]          # noqa: E731
+        self.assertEqual(info(self.dir / "transposition-identify-loesung.mscz"), 8)
+        notes = lambda p: scores.list_elements(str(p), types=["Note"])["elements"]  # noqa: E731
+        self.assertEqual(len(notes(self.dir / "transposition-identify-loesung.mscz")), 32)
+        self.assertEqual(len(notes(self.dir / "transposition-identify.mscz")), 16)      # motif only
+        self.assertEqual(len(notes(self.dir / "modes-identify.mscz")), 32)
+        self.assertEqual(len(notes(self.dir / "inversions-identify.mscz")), 12)
+        down = exercises.scale_notes((28, 0), "melodic", True)
+        self.assertEqual(down, exercises.scale_notes((28, 0), "natural")[::-1])
+        self.assertEqual(exercises.scale_name((29, 0), "dorian", "de"), "D dorisch")
+        self.assertEqual(exercises.counting([(1, False), (1 / 3, False), (1 / 3, False), (1 / 3, True), (1, False)]), "1 2 trip (let) 3")
+        self.assertEqual(exercises._below((30, 0), "M3"), (28, 0))
+        self.assertEqual(exercises._above((28, 0), "M3"), (30, 0))
+
     def test_errors(self):
-        for kwargs in ({"kind": "modes"}, {"kind": "triads", "task": "sing"}, {"kind": "triads", "count": 0}, {"kind": "triads", "clef": "alto"}):
+        for kwargs in ({"kind": "chords"}, {"kind": "triads", "task": "sing"}, {"kind": "triads", "count": 0}, {"kind": "triads", "clef": "alto"}):
             with self.assertRaises(MuseScoreError):
                 exercises.create_exercise_sheet(str(self.dir / "x.mscz"), **kwargs)
         with self.assertRaises(MuseScoreError):

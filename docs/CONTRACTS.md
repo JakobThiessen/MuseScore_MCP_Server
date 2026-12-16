@@ -113,7 +113,13 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `convert_chord_symbols` | Datei-Tool: Akkordsymbole transponieren, Kapo, Nashville-Zahlen oder roemische Stufen (Tonart je Takt aus der Vorzeichnung oder `key`); Noten bleiben |
 | `simplify_score` | Datei-Tool: vereinfachte Fassung (Rhythmusraster, Verzierungen/Vorschlaege weg, oberster Akkordton, Oktaven in den Laien-Umfang, optional Artikulationen weg) |
 | `add_lyrics` | Datei-Tool: Liedtext-Text auf die Noten eines Staffs/einer Stimme legen (`-` `_` `*` `~` wie ABC `w:`), automatische Silbentrennung Deutsch/Englisch (eigene Regeln, ungefaehr; `pyphen` optional, **ungeprueft**) |
-| `create_exercise_sheet` | Datei-Tool: Uebungsblatt mit Loesungsblatt (Notennamen, Intervalle, Dreiklaenge, Tonarten, Tonleitern (Dur, natuerlich/harmonisch/melodisch Moll, eine Oktave aufwaerts), Rhythmus (ein 4/4-Takt, Antwort ist die Zaehlung `1 + 2 (3) 4`); bestimmen oder notieren; leicht/mittel/schwer; `seed` reproduzierbar) |
+| `create_exercise_sheet` | Datei-Tool: Uebungsblatt mit Loesungsblatt (Notennamen, Intervalle, Dreiklaenge, Tonarten, Dreiklangsumkehrungen, Tonleitern (Dur, natuerlich/harmonisch/melodisch Moll, eine Oktave auf- oder abwaerts), Kirchentonarten, Rhythmus (ein 4/4-Takt, Antwort ist die Zaehlung `1 + 2 (3) 4`), Triolen (`1 trip let`), Transposition (Motiv + Intervallanweisung); bestimmen oder notieren; leicht/mittel/schwer; `seed` reproduzierbar) |
+| `export_lyrics` | Datei-Tool (lesend): Liedtext je Staff und Strophe als Text (Silben je Wort verbunden), Zeilenumbruch je Takt/Satzzeichen, optional als .txt |
+| `list_chords` | Datei-Tool (lesend): vorhandene Akkordsymbole mit Haeufigkeit und Takt-Tabelle |
+| `analyze_difficulty` | Datei-Tool (lesend): Schwierigkeitsschaetzung je Stimme und gesamt (Stufe 1-5, Heuristik: Umfang, schnelle Noten, Triolen, Spruenge, Chromatik, Dichte, Tempo) |
+| `compare_scores` | Datei-Tool (lesend): zwei Fassungen vergleichen (Noten, Text, Akkorde, Dynamik, Tempo, Artikulation, Vorzeichen, Struktur, Metadaten) je Staff und Takt |
+| `export_click_track` | Datei-Tool: Klickspur als WAV (Taktart, Tempo-Marken, Wiederholungen, Einzaehler, optional Unterteilung); braucht kein MuseScore |
+| `create_piano_reduction` | Datei-Tool: mehrere Stimmen (z. B. Chor) auf zwei Klaviersysteme verteilen (Trennung per Tonhoehe, Sechzehntel-Raster, Bindebogen bei gehaltenen Noten); Text/Dynamik gehen verloren |
 | `live_remove_instrument` | Part entfernen (`removeParts`); letzter Part bleibt |
 | `live_rename_instrument` | Lang-/Kurzname (`setInstrumentName`/`setInstrumentAbbreviature`) |
 | `live_move_instrument` | Reihenfolge (`moveParts`) |

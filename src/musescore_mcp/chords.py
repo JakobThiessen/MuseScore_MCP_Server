@@ -159,3 +159,64 @@ def convert_chord_symbols(path: str, output: str, mode: str, semitones: int | No
 
 # key signature in fifths -> tonic pitch class of the major key
 TONIC_FIFTHS_PC = {f: (7 * f) % 12 for f in range(-7, 8)}
+
+
+def _harmony_text(harmony: ET.Element) -> str | None:
+    info = harmony.find("harmonyInfo")
+    if info is not None and _text(info, "root") is not None and (_text(harmony, "harmonyType") or "0") == "0":
+        bass = _text(info, "bass")
+        return tpc_name(int(_text(info, "root"))) + (_text(info, "name") or "") + (f"/{tpc_name(int(bass))}" if bass else "")
+    if info is not None and _text(info, "name"):
+        return _text(info, "name")
+    return _text(harmony, "text")
+
+
+def read_chord_symbols(score: ET.Element) -> list[dict]:
+    """Chord symbols in score order (first staff that has any): measure (1-based), beat in quarters from the measure start, name, staff."""
+    from fractions import Fraction
+    from .spanners import _Staff, _content_duration
+    found: list[dict] = []
+    for staff_number, staff_element in enumerate(score.findall("Staff"), 1):
+        staff = _Staff(staff_element)
+        for index, measure in enumerate(staff.measures):
+            for voice in measure.findall("voice"):
+                tick, scales = Fraction(0), [Fraction(1)]
+                for child in voice:
+                    if child.tag == "location":
+                        moved = _text(child, "fractions")
+                        if moved:
+                            tick += Fraction(moved)
+                    elif child.tag == "Tuplet":
+                        scales.append(scales[-1] * Fraction(int(_text(child, "normalNotes") or 1), int(_text(child, "actualNotes") or 1)))
+                    elif child.tag == "endTuplet":
+                        if len(scales) > 1:
+                            scales.pop()
+                    elif child.tag == "Harmony":
+                        name = _harmony_text(child)
+                        if name:
+                            found.append({"staff": staff_number, "measure": index + 1, "beat": float(tick * 4), "chord": name})
+                    elif child.tag in ("Chord", "Rest") and not any(c.tag.startswith(("grace", "acciaccatura", "appoggiatura")) for c in child):
+                        tick += _content_duration(child, scales[-1], staff.lengths[index])
+    return found
+
+
+def list_chords(path: str, staff: int | None = None, timeline: bool = True) -> dict:
+    """Chord symbols of a score: how often each occurs and (timeline) the chords of every measure."""
+    from .lyrics import _read_score
+    source, score = _read_score(path)
+    symbols = read_chord_symbols(score)
+    if staff is not None:
+        symbols = [s for s in symbols if s["staff"] == staff]
+    if not symbols:
+        raise MuseScoreError("invalid_arguments", "The score has no chord symbols" + (f" on staff {staff}." if staff else "."))
+    counts: dict[str, int] = {}
+    for s in symbols:
+        counts[s["chord"]] = counts.get(s["chord"], 0) + 1
+    result: dict = {"source": str(source), "total": len(symbols), "distinct": len(counts),
+                    "chords": [{"chord": name, "count": count} for name, count in sorted(counts.items(), key=lambda i: (-i[1], i[0]))]}
+    if timeline:
+        by_measure: dict[int, list[str]] = {}
+        for s in symbols:
+            by_measure.setdefault(s["measure"], []).append(s["chord"] if s["beat"] == 0 else f"{s['chord']}@{s['beat']:g}")
+        result["measures"] = [{"measure": m, "chords": " ".join(c)} for m, c in sorted(by_measure.items())]
+    return result

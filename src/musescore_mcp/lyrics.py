@@ -186,3 +186,87 @@ def add_lyrics(path: str, output: str, text: str, staff: int = 1, voice: int = 1
     if hyphenator == "builtin" and split:
         result["note"] = "Automatic splitting is approximate: check split_words and write '-' yourself where it is wrong."
     return result
+
+
+def _read_score(path: str) -> tuple:
+    from . import scores
+    from .spanners import _read
+    source = scores.resolve_score(path)
+    if source.suffix.lower() not in (".mscz", ".mscx"):
+        raise MuseScoreError("unsupported_format", "This tool reads .mscz/.mscx files; convert other formats first (export_score).")
+    tree, _inner = _read(source)
+    score = tree.getroot().find("Score")
+    if score is None or not score.findall("Staff"):
+        raise MuseScoreError("unsupported_format", "No <Score>/<Staff> content found (is this a MuseScore 4 file?).")
+    return source, score
+
+
+def export_lyrics(path: str, output: str | None = None, staff: int | None = None, verses: list[int] | None = None, line_breaks: str = "measure",
+                  title: bool = True, overwrite: bool = False) -> dict:
+    """Read the lyrics of a score as text per staff and verse (syllables of one word joined, melismas dropped); optionally write them to a .txt file."""
+    from pathlib import Path
+    if line_breaks not in ("none", "measure", "punctuation"):
+        raise MuseScoreError("invalid_arguments", "line_breaks must be 'none', 'measure' or 'punctuation'.")
+    target = None
+    if output is not None:
+        target = Path(output)
+        if not target.is_absolute() or target.suffix.lower() != ".txt":
+            raise MuseScoreError("invalid_arguments", "output must be an absolute path ending in .txt.")
+        if not target.parent.is_dir():
+            raise MuseScoreError("invalid_arguments", f"Output directory does not exist: {target.parent}")
+        if target.exists() and not overwrite:
+            raise MuseScoreError("file_exists", f"Output exists: {target}; pass overwrite=true to replace it.", path=str(target))
+    source, score = _read_score(path)
+    staves = score.findall("Staff")
+    if staff is not None and not 1 <= staff <= len(staves):
+        raise MuseScoreError("invalid_arguments", f"staff must be 1..{len(staves)}.")
+    wanted = set(verses) if verses else None
+    result_staves = []
+    for number, element in enumerate(staves, 1):
+        if staff is not None and number != staff:
+            continue
+        # verse -> list of (measure, syllabic, text)
+        by_verse: dict[int, list[tuple[int, str, str]]] = {}
+        for measure_number, measure in enumerate(element.findall("Measure"), 1):
+            for voice in measure.findall("voice"):
+                for chord in voice.findall("Chord"):
+                    for lyric in chord.findall("Lyrics"):
+                        text = _text(lyric, "text")
+                        if text is None:
+                            continue
+                        verse = int(_text(lyric, "no") or 0) + 1
+                        if wanted is None or verse in wanted:
+                            by_verse.setdefault(verse, []).append((measure_number, _text(lyric, "syllabic") or "single", text))
+        entries = []
+        for verse in sorted(by_verse):
+            lines: list[str] = []
+            current, last_measure, joined = "", None, False
+            for measure_number, syllabic, text in by_verse[verse]:
+                new_line = (line_breaks == "measure" and last_measure is not None and measure_number != last_measure and not joined) or \
+                           (line_breaks == "punctuation" and current and current.rstrip()[-1:] in ".,;:!?" and not joined)
+                if new_line:
+                    lines.append(current.strip())
+                    current = ""
+                elif current and not joined:
+                    current += " "
+                current += text
+                joined = syllabic in ("begin", "middle")
+                last_measure = measure_number
+            if current.strip():
+                lines.append(current.strip())
+            entries.append({"verse": verse, "syllables": len(by_verse[verse]), "text": "\n".join(lines)})
+        if entries:
+            result_staves.append({"staff": number, "verses": entries})
+    if not result_staves:
+        raise MuseScoreError("invalid_arguments", "The score has no lyrics" + (" for the chosen staff/verses." if staff or verses else "."))
+    heading = next((m.text for m in score.findall("metaTag") if m.get("name") == "workTitle"), None)
+    blocks = []
+    for item in result_staves:
+        for entry in item["verses"]:
+            blocks.append((f"{entry['verse']}." if len(item["verses"]) > 1 else "") + ("\n" if len(item["verses"]) > 1 else "") + entry["text"])
+    document = ((heading.strip() + "\n\n") if title and heading and heading.strip() else "") + "\n\n".join(blocks) + "\n"
+    result = {"source": str(source), "staves": result_staves, "document": document}
+    if target is not None:
+        target.write_text(document, encoding="utf-8")
+        result["output"] = str(target)
+    return result
