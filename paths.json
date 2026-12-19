@@ -453,5 +453,67 @@
       "title": "/releases/tag/v0.26.1",
       "uniques": 2
     }
+  ],
+  "2026-12-19": [
+    {
+      "count": 82,
+      "path": "/JakobThiessen/MuseScore_MCP_Server",
+      "title": "Overview",
+      "uniques": 8
+    },
+    {
+      "count": 24,
+      "path": "/JakobThiessen/MuseScore_MCP_Server/graphs/traffic",
+      "title": "/graphs/traffic",
+      "uniques": 1
+    },
+    {
+      "count": 19,
+      "path": "/JakobThiessen/MuseScore_MCP_Server/pulse",
+      "title": "/pulse",
+      "uniques": 1
+    },
+    {
+      "count": 13,
+      "path": "/JakobThiessen/MuseScore_MCP_Server/actions",
+      "title": "/actions",
+      "uniques": 1
+    },
+    {
+      "count": 4,
+      "path": "/JakobThiessen/MuseScore_MCP_Server/actions/runs/49640542548",
+      "title": "/actions/runs/49640542548",
+      "uniques": 1
+    },
+    {
+      "count": 4,
+      "path": "/JakobThiessen/MuseScore_MCP_Server/releases",
+      "title": "/releases",
+      "uniques": 1
+    },
+    {
+      "count": 3,
+      "path": "/JakobThiessen/MuseScore_MCP_Server/blob/main/README.de.md",
+      "title": "/blob/main/README.de.md",
+      "uniques": 1
+    },
+    {
+      "count": 3,
+      "path": "/JakobThiessen/MuseScore_MCP_Server/pulls",
+      "title": "/pulls",
+      "uniques": 1
+    },
+    {
+      "count": 2,
+      "path": "/JakobThiessen/MuseScore_MCP_Server/releases/tag/v0.25.0",
+      "title": "/releases/tag/v0.25.0",
+      "uniques": 2
+    },
+    {
+      "count": 2,
+      "path": "/JakobThiessen/MuseScore_MCP_Server/releases/tag/v0.26.1",
+      "title": "/releases/tag/v0.26.1",
+      "uniques": 2
+    }
   ]
 }
