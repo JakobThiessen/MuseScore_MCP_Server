@@ -165,6 +165,91 @@ MuseScore {
         return c
     }
 
+    // Notation rules for beams and stems (choral/modern notation, Behind Bars): beams follow the meter and break at every beat group
+    // (2/4 2+2, 3/4 2+2+2, 4/4 2+2+2+2 and never across the middle, 2/2 4+4, 6/8 3+3, 9/8 3+3+3, 12/8 3+3+3+3, 5/8 3+2, 7/8 3+2+2), so a lone
+    // eighth after an eighth rest keeps its flag; a rest inside a group between two beamed notes lets the beam run on; two voices on one staff
+    // get stems up (voice 1) and down (voice 2). Beams never cross barlines (they are per measure). Only the outer beam can run over a rest:
+    // MuseScore 4.7 has no API for breaking the inner 16th beam there.
+    function groupStart(sig, tick) {
+        var num = sig && sig.numerator ? sig.numerator : 4, den = sig && sig.denominator ? sig.denominator : 4
+        if (den === 8) {
+            if (num % 3 === 0) return tick % 720 === 0
+            if (num === 5) return tick === 0 || tick === 720
+            if (num === 7) return tick === 0 || tick === 720 || tick === 1200   // 3+2+2 = MuseScore default; 2+2+3 cannot be forced (3 and 4 ignored, defaults cannot be joined)
+            return tick % 480 === 0
+        }
+        if (den === 16) return tick % (num % 3 === 0 ? 360 : 240) === 0
+        return tick % (1920 / den) === 0
+    }
+
+    function groupOf(sig, tick) {
+        var g = tick
+        while (g > 0 && !groupStart(sig, g)) g--
+        return g
+    }
+
+    // voiceOnly >= 0 limits the beam changes to that voice (0-based); reset = every other chord/rest is set to automatic beaming
+    function applyNotationRules(m, staffFrom, staffTo, doBeams, doStems, reset, voiceOnly) {
+        var sig = m.timesigActual
+        var changed = 0
+        for (var s = staffFrom; s < staffTo; s++) {
+            var lists = []
+            for (var v = 0; v < 4; v++) {
+                var items = []
+                for (var seg = m.firstSegment; seg; seg = seg.nextInMeasure) {
+                    var el = seg.elementAt(s * 4 + v)
+                    if (el && (el.type === Element.CHORD || el.type === Element.REST)) items.push({ tick: seg.tick - m.firstSegment.tick, cr: el })
+                }
+                lists.push(items)
+            }
+            var second = false
+            for (var k = 0; k < lists[1].length; k++) if (lists[1][k].cr.type === Element.CHORD) second = true
+            for (v = 0; v < 4; v++) {
+                var list = lists[v]
+                for (var i = 0; i < list.length; i++) {
+                    var cr = list[i].cr
+                    if (cr.type === Element.CHORD) {
+                        if (doBeams && (voiceOnly < 0 || voiceOnly === v)) {
+                            // 4.7 numbering (checked live): 0 auto, 1 none, 2 begin. A beamable chord on a beat-group start begins a new beam (breaks the long default group), every other chord stays automatic.
+                            var wantBeam = (cr.actualDuration.ticks < 480 && groupStart(sig, list[i].tick)) ? 2 : (reset ? 0 : cr.beamMode)
+                            if (cr.beamMode !== wantBeam) { cr.beamMode = wantBeam; changed++ }
+                        }
+                        if (doStems && v < 2) {
+                            var wantStem = second ? (v === 0 ? Direction.UP : Direction.DOWN) : Direction.AUTO
+                            if (cr.stemDirection !== wantStem) { cr.stemDirection = wantStem; changed++ }
+                        }
+                    } else if (doBeams && (voiceOnly < 0 || voiceOnly === v)) {
+                        // a rest between two beamed notes of the same group continues the beam
+                        var g = groupOf(sig, list[i].tick), before = false, after = false
+                        for (var b = i - 1; b >= 0 && groupOf(sig, list[b].tick) === g; b--)
+                            if (list[b].cr.type === Element.CHORD) { before = list[b].cr.actualDuration.ticks < 480; break }
+                        for (var f = i + 1; f < list.length && groupOf(sig, list[f].tick) === g; f++)
+                            if (list[f].cr.type === Element.CHORD) { after = list[f].cr.actualDuration.ticks < 480; break }
+                        var wantRest = (before && after && cr.actualDuration.ticks < 480) ? 2 : (reset ? 0 : cr.beamMode)
+                        if (cr.beamMode !== wantRest) { cr.beamMode = wantRest; changed++ }
+                    }
+                }
+            }
+        }
+        return changed
+    }
+
+    function opNotationRules(a) {
+        if (!curScore) throw "no score open"
+        var from = measureRange(a.measure_from), to = measureRange(a.measure_to || a.measure_from)
+        var staffFrom = (a.staff_from || 1) - 1, staffTo = a.staff_to || curScore.nstaves
+        var changed = 0
+        curScore.startCmd()
+        try {
+            for (var m = from.m; m; m = m.nextMeasure) {
+                changed += applyNotationRules(m, staffFrom, staffTo, a.beams !== false, a.stems !== false, !!a.reset, -1)
+                if (m === to.m) break
+            }
+        } catch (e) { curScore.endCmd(true); throw e }
+        curScore.endCmd()
+        return { changed: changed, beams: a.beams !== false, stems: a.stems !== false, reset: !!a.reset }
+    }
+
     function opWrite(a) {
         if (!curScore) throw "no score open"
         var m = measureAt(a.measure)
@@ -186,6 +271,7 @@ MuseScore {
                     for (var p = 1; p < ev.pitches.length; p++) { cursor.prev(); cursor.addNote(ev.pitches[p], true) }
                 }
             }
+            if (a.rules !== false) applyNotationRules(m, (a.staff || 1) - 1, (a.staff || 1), true, true, true, (a.voice || 1) - 1)
         } catch (e) { curScore.endCmd(true); throw e }
         curScore.endCmd()
         return { written: a.events.length, ticks: length }
@@ -399,8 +485,8 @@ MuseScore {
         if (!curScore) throw "no score open"
         var heads = { normal: 0, cross: 1, plus: 2, xcircle: 3, withx: 4, triangle_up: 5, triangle_down: 6, diamond: 9 }
         var stems = { auto: Direction.AUTO, up: Direction.UP, down: Direction.DOWN }
-        // MuseScore 4.7 accepts only auto/begin/middle for Chord.beamMode (3 and 4 are silently ignored): "end" and "none" are made by starting a new beam group at the next chord
-        var beams = { auto: 0, begin: 1, middle: 2, end: 0, none: 1 }
+        // MuseScore 4.7 Chord.beamMode numbering (checked live 2026-12-23): 0 auto, 1 none (no beam), 2 begin (new beam); 3 and 4 are silently ignored. "end" is made by starting a new beam at the next chord
+        var beams = { auto: 0, begin: 2, middle: 0, end: 0, none: 1 }
         var range = measureRange(a.measure)
         var plan = []
         for (var i = 0; i < a.items.length; i++) {
@@ -425,7 +511,7 @@ MuseScore {
                 if (f.beam !== undefined) {
                     if (beams[f.beam] === undefined) throw "unknown beam mode " + f.beam
                     ch.beamMode = beams[f.beam]
-                    if (plan[k].after) plan[k].after.beamMode = 1
+                    if (plan[k].after) plan[k].after.beamMode = 2
                 }
                 for (var n = 0; n < ch.notes.length; n++) {
                     if (f.color !== undefined) ch.notes[n].color = f.color
@@ -1271,6 +1357,7 @@ MuseScore {
         if (op === "color_range") return opColorRange(args)
         if (op === "systems") return opSystems(args)
         if (op === "beam_rests") return opBeamRests(args)
+        if (op === "notation_rules") return opNotationRules(args)
         if (op === "remove_articulations") return opRemoveArticulations(args)
         if (op === "label") return opLabel(args)
         if (op === "select_measures") return opSelectMeasures(args)

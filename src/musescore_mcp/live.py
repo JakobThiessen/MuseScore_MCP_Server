@@ -198,7 +198,7 @@ def read_measures(measure_from: int, measure_to: int | None, staff: int, voice: 
     return data
 
 
-def write_measure(measure: int, events: list[dict], staff: int, voice: int) -> dict:
+def write_measure(measure: int, events: list[dict], staff: int, voice: int, notation_rules: bool = True) -> dict:
     if not 1 <= len(events) <= 64:
         raise MuseScoreError("invalid_arguments", "events must contain 1..64 entries.")
     payload = []
@@ -210,7 +210,7 @@ def write_measure(measure: int, events: list[dict], staff: int, voice: int) -> d
             raise MuseScoreError("invalid_arguments", f"events[{index}]: needs pitches or rest=true.")
         payload.append({"duration": event["duration"], "dots": event.get("dots", 0), "rest": bool(event.get("rest")),
                         "pitches": [pitch_to_midi(p) for p in pitches]})
-    return BRIDGE.call("write", {"measure": measure, "events": payload, "staff": staff, "voice": voice})
+    return BRIDGE.call("write", {"measure": measure, "events": payload, "staff": staff, "voice": voice, "rules": notation_rules})
 
 
 MAX_SCRIPT_CHARS = 20_000
@@ -993,6 +993,15 @@ def beam_over_rests(measure_from: int, measure_to: int | None, staff_from: int, 
     if measure_to is not None and measure_to < measure_from:
         raise MuseScoreError("invalid_arguments", "measure_to must not be smaller than measure_from.")
     return BRIDGE.call("beam_rests", {"measure_from": measure_from, "measure_to": measure_to, "staff_from": staff_from, "staff_to": staff_to, "clear": clear})
+
+
+def apply_notation_rules(measure_from: int, measure_to: int | None, staff_from: int, staff_to: int | None, beams: bool, stems: bool, reset: bool) -> dict:
+    if measure_to is not None and measure_to < measure_from:
+        raise MuseScoreError("invalid_arguments", "measure_to must not be smaller than measure_from.")
+    if not (beams or stems):
+        raise MuseScoreError("invalid_arguments", "Enable beams and/or stems.")
+    return BRIDGE.call("notation_rules", {"measure_from": measure_from, "measure_to": measure_to, "staff_from": staff_from, "staff_to": staff_to,
+                                          "beams": beams, "stems": stems, "reset": reset})
 
 
 def remove_articulations(measure_from: int, measure_to: int | None, staff_from: int, staff_to: int | None, kinds: list[str]) -> dict:

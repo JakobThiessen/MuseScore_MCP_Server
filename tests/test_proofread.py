@@ -58,7 +58,8 @@ class ProofreadTests(unittest.TestCase):
 
     def test_summary(self):
         self.assertEqual(self.result["summary"]["by_check"], {"metadata": 2, "measure_length": 0, "range": 6, "dynamics": 2, "articulation": 3,
-                                                               "voice_leading": 10, "leaps": 1, "spelling": 1, "empty_parts": 0})
+                                                               "voice_leading": 10, "leaps": 1, "spelling": 1, "empty_parts": 0,
+                                                               "melisma_slurs": 0, "syncopation": 0})
         self.assertEqual(self.result["summary"]["errors"], 1)
         self.assertIn("[error] range: m. 2, beat 4 / Soprano: D6 is too high for the professional range.", self.result["report"])
 
@@ -82,6 +83,15 @@ class ProofreadTests(unittest.TestCase):
         short = proofread.proofread_score(str(self.short), checks=["measure_length"])
         self.assertEqual([(f["measure"], f["severity"]) for f in short["findings"]], [(2, "warning")])
         self.assertIn("fills 3 of 4 quarters", short["findings"][0]["message"])
+
+    def test_melisma_and_syncopation(self):
+        text = "X:1\nT:Chor\nQ:1/4=90\nM:4/4\nL:1/4\nK:C\n!mp!(c d e) f|c d e f|c B2 c|]\nw: A__ men A__ men Lob Lob Lob Lob\n"
+        path = self.dir / "melisma.mscz"
+        abc.create_score_from_abc(text, str(path))
+        result = proofread.proofread_score(str(path), checks=["melisma_slurs", "syncopation"])
+        found = [(f["check"], f["measure"]) for f in result["findings"]]
+        self.assertIn(("syncopation", 3), found, result["report"])
+        self.assertEqual([f for f in found if f[0] == "melisma_slurs"], [("melisma_slurs", 2)], result["report"])
 
     def test_arguments(self):
         for kwargs in ({"checks": ["nonsense"]}, {"voice_leading_parts": "some"}, {"max_findings": 0}):

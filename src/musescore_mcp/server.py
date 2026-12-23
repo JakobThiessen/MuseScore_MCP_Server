@@ -7,7 +7,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import BaseModel, ConfigDict, Field
 
-from . import __version__, abc, analysis, chords, clicktrack, compare, difficulty, drums, editing, exercises, filemeta, generate, leadsheet, live, lyrics, measure_repeat, musescore, pianoreduction, plugin_install, proofread, ranges, rehearsal, scoreedit, scores, scripting, simplify, songbook, spanners, structure, templates, toolsets
+from . import __version__, abc, analysis, chords, clicktrack, compare, difficulty, drums, editing, exercises, filemeta, functions, generate, leadsheet, live, lyrics, measure_repeat, musescore, pianoreduction, plugin_install, proofread, ranges, rehearsal, scoreedit, scores, scripting, simplify, songbook, spanners, structure, templates, textexport, toolsets, voiceleading
 from .errors import MuseScoreError
 
 mcp = MCPServer("MuseScore Server", version=__version__)
@@ -278,14 +278,14 @@ def check_instrument_ranges(
 @mcp.tool()
 def proofread_score(
     path: Annotated[str, Field(min_length=1, description="Absolute path of the score (.mscz or .mscx); never modified.")],
-    checks: Annotated[list[Literal["metadata", "measure_length", "range", "dynamics", "articulation", "voice_leading", "leaps", "spelling", "empty_parts"]] | None,
-                      Field(max_length=9, description="Checks to run; default all.")] = None,
+    checks: Annotated[list[Literal["metadata", "measure_length", "range", "dynamics", "articulation", "voice_leading", "leaps", "spelling", "empty_parts", "melisma_slurs", "syncopation"]] | None,
+                      Field(max_length=11, description="Checks to run; default all.")] = None,
     voice_leading_parts: Annotated[Literal["vocal", "all"], Field(description="Parallel fifths/octaves: only between vocal parts (default) or between all monophonic lines.")] = "vocal",
     max_findings: Annotated[int, Field(ge=1, le=1000)] = 300,
 ) -> dict[str, Any]:
     """Proofread a score and return a report with measure references: missing title/tempo, measure lengths, notes outside the instrument range,
     parts starting without dynamics, different articulations in parts with the same rhythm, parallel fifths/octaves and leaps over an octave in
-    vocal lines, double accidentals, empty parts. Severity: error, warning, info. 'report' is the same as readable text. Read-only.
+    vocal lines, double accidentals, empty parts, melismas without a slur, notes syncopated across the middle of a 4/4 or 2/2 measure. Severity: error, warning, info. 'report' is the same as readable text. Read-only.
 
     Errors: invalid_arguments, file_not_found, unsupported_format (only .mscz/.mscx; convert others with export_score).
     """
@@ -348,6 +348,126 @@ def export_click_track(
     Use it with export_rehearsal_tracks or play it to a choir. Errors: invalid_arguments, file_not_found, unsupported_format, file_exists.
     """
     return _guard(clicktrack.create_click_track, path, output, count_in, bpm, subdivide, follow_repeats, measure_from, measure_to, overwrite)
+
+
+@mcp.tool()
+def analyze_functions(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the score (.mscz or .mscx); never modified.")],
+    key: Annotated[str | None, Field(description="Key to analyse in, e.g. C, Am, F#m, Bb, 'd minor'. Default: detected from the notes (pitch-class profile with a bonus for the key signature).")] = None,
+    measure_from: Annotated[int, Field(ge=1)] = 1,
+    measure_to: Annotated[int | None, Field(ge=1, description="Default: last measure.")] = None,
+    step: Annotated[float, Field(ge=0.5, le=8, description="Chord grid in quarter notes.")] = 1.0,
+) -> dict[str, Any]:
+    """Functional harmony of a score: the key, every chord as roman numeral with inversion figures (I, V65, ii7, vii\u00b0 ...) and function (T tonic, S subdominant, D dominant), the progression and cadences (authentic, plagal, deceptive, half).
+
+    A heuristic for orientation: chords are template matches per beat (passing notes are not filtered), one key for the whole range, no modulations. analyze_harmony gives the plain chord names. Read-only.
+    Errors: invalid_arguments (bad key or range, no pitched notes), file_not_found, unsupported_format.
+    """
+    return _guard(functions.analyze_functions, path, key, measure_from, measure_to, step)
+
+
+@mcp.tool()
+def check_voice_leading(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the score (.mscz or .mscx); never modified.")],
+    parts: Annotated[list[int] | None, Field(max_length=16, description="Part numbers (1-based) to check; default all. At most 8 lines (staff/voice) in total.")] = None,
+    measure_from: Annotated[int, Field(ge=1)] = 1,
+    measure_to: Annotated[int | None, Field(ge=1, description="Default: last measure.")] = None,
+    checks: Annotated[list[Literal["parallel_fifths", "parallel_octaves", "hidden", "crossing", "spacing", "leaps"]] | None,
+                      Field(max_length=6, description="Default: all checks.")] = None,
+    max_issues: Annotated[int, Field(ge=1, le=1000)] = 200,
+) -> dict[str, Any]:
+    """Check the voice leading between all pairs of lines (every staff and voice of every part is one line): parallel fifths and octaves (error), hidden fifths/octaves in the outer lines, voice crossing in score order, spacing of more than an octave between the upper lines, and leaps larger than an octave. Each issue has measure, beat, the lines and the notes.
+
+    Textbook rules for orientation, not a verdict (a keyboard or modern texture breaks them on purpose). Chords inside a line: the highest note counts; pitches are sounding pitches. Read-only.
+    Errors: invalid_arguments (fewer than two or more than 8 pitched lines, unknown check), file_not_found, unsupported_format.
+    """
+    return _guard(voiceleading.check_voice_leading, path, parts, measure_from, measure_to, checks, max_issues)
+
+
+# --- prompts: ready-made workflows built from the tools (the text only names tools; tests check that every named tool exists) ---
+
+
+@mcp.prompt(title="Prepare a choir or ensemble rehearsal")
+def prepare_rehearsal(path: str, voices: str = "") -> str:
+    """Rehearsal package for a score: check it, then practice tracks, lyrics, chords and a click track."""
+    focus = f" Focus on these voices/parts: {voices}." if voices else ""
+    return (f"Prepare a rehearsal for the score {path}.{focus} Work on copies only; never change the original.\n"
+            "1. `proofread_score` and `check_instrument_ranges`: report real problems (missing lyrics, ranges, repeats) before anything else.\n"
+            "2. `analyze_difficulty`: say which part needs the most rehearsal.\n"
+            "3. `export_rehearsal_tracks`: practice mixes per voice (own voice loud, others soft) in a new folder.\n"
+            "4. `export_lyrics` and `list_chords`: lyric sheet and chord overview.\n"
+            "5. `export_click_track`: a count-in click for the tempo of the piece.\n"
+            "Finish with a short list of the files and where they are, and what you could not check.")
+
+
+@mcp.prompt(title="Review a score")
+def review_score(path: str) -> str:
+    """Proofread, ranges, voice leading and harmony of a score as one report."""
+    return (f"Review the score {path} without changing it.\n"
+            "1. `proofread_score`: notation problems.\n"
+            "2. `check_instrument_ranges`: notes outside the range of each instrument.\n"
+            "3. `check_voice_leading`: parallel fifths/octaves, crossings, spacing (textbook rules; say if the texture, e.g. piano, makes them irrelevant).\n"
+            "4. `analyze_functions`: key, roman numerals, cadences.\n"
+            "5. `analyze_difficulty`: playability.\n"
+            "Report findings by measure, most serious first, and mark what is a heuristic.")
+
+
+@mcp.prompt(title="Make a simpler or reduced version")
+def simplify_and_reduce(path: str, goal: str = "easier for beginners") -> str:
+    """Derive an easier or reduced version of a score."""
+    return (f"Make a version of {path} that is {goal}. The original stays untouched; write to a new file.\n"
+            "1. `analyze_difficulty` to see what is hard.\n"
+            "2. `simplify_score` for rhythm and ornaments, or `create_piano_reduction` to fold several parts into two staves.\n"
+            "3. `compare_scores` between original and new version to list what changed.\n"
+            "Tell the user what was dropped or simplified.")
+
+
+@mcp.prompt(title="Lead sheet and chords")
+def lead_sheet_workflow(path: str) -> str:
+    """Lead sheet and chord overview for a song."""
+    return (f"Make a lead sheet for {path}.\n"
+            "1. `list_chords`: are chord symbols already in the score? If not, use `analyze_harmony` or `analyze_functions` to find them.\n"
+            "2. `create_lead_sheet`: melody with chord symbols and lyrics in a new file.\n"
+            "3. `convert_chord_symbols` if the user wants another notation (e.g. German H/B).\n"
+            "Check the result with `proofread_score`.")
+
+
+@mcp.prompt(title="Write a score from an idea")
+def compose_from_idea(idea: str) -> str:
+    """Create a new score from a description."""
+    return (f"Create a score for this idea: {idea}\n"
+            "1. Write the music as ABC notation and create the file with `create_score_from_abc` (one voice per part, put key, meter and tempo in the header).\n"
+            "2. Verify with `proofread_score` and `check_instrument_ranges`; for several voices also `check_voice_leading`.\n"
+            "3. Add words with `add_lyrics` if it is a song.\n"
+            "Show the user the ABC and the result of the checks.")
+
+
+@mcp.prompt(title="Edit the open score live")
+def edit_live(task: str) -> str:
+    """Change the score that is open in MuseScore, step by step, safely."""
+    return (f"Change the open score in MuseScore live: {task}\n"
+            "1. `live_status` and `live_info`: is the plugin connected, which score, how many measures and parts?\n"
+            "2. `live_read_selection` or `live_read`: look at the measures involved before writing.\n"
+            "3. Make the change with the specific live tool (e.g. `live_write_measure`, `live_set_chord_symbols`, `live_apply_harmony`); one measure at a time for larger edits.\n"
+            "4. Read back with `live_read` and compare with what was intended.\n"
+            "5. If something is wrong, `live_undo`. Tell the user about changes that need the MuseScore window in front (ties, slurs, deleting).")
+
+
+@mcp.tool()
+def export_notation(
+    path: Annotated[str, Field(min_length=1, description="Absolute path of the score (.mscz or .mscx); never modified.")],
+    format: Annotated[Literal["abc", "lilypond"], Field(description="abc = ABC notation (.abc), lilypond = LilyPond source (.ly).")],
+    output: Annotated[str | None, Field(description="Absolute path of the text file to write (.abc or .ly). Omit to get the text in the result (up to 30000 characters).")] = None,
+    parts: Annotated[list[int] | None, Field(max_length=32, description="Part numbers (1-based) to export; default all.")] = None,
+    title: Annotated[str | None, Field(description="Title line; default: the title of the score.")] = None,
+    overwrite: Annotated[bool, Field(description="Replace an existing output file.")] = False,
+) -> dict[str, Any]:
+    """Export a score as ABC notation or LilyPond source text (read-only on the score). One voice per staff and voice. Carried over: notes, chords, rests, ties, tuplets, key/time/tempo changes, chord symbols, lyrics (all verses), dynamics, staccato/accent, repeat barlines. Not carried over (counted in `warnings`): grace notes, slurs, voltas (ABC gets the ending numbers), ornaments, fermatas, text marks, clef changes inside a staff.
+
+    ABC output is checked by importing it again with create_score_from_abc (tests). The LilyPond text is NOT compiled by this project (unverified): run lilypond on it before relying on it. Written pitches are kept (transposing instruments stay as written).
+    Errors: invalid_arguments (bad format/output/range, no pitched notes), output_exists, file_not_found, unsupported_format.
+    """
+    return _guard(textexport.export_notation, path, format, output, parts, title, overwrite)
 
 
 @mcp.tool()
@@ -857,12 +977,15 @@ def live_write_measure(
     events: Annotated[list[LiveEvent], Field(min_length=1, max_length=64, description="Notes, chords and rests in order; must not exceed the measure length.")],
     staff: Annotated[int, Field(ge=1, le=64)] = 1,
     voice: Annotated[int, Field(ge=1, le=4)] = 1,
+    notation_rules: Annotated[bool, Field(description="Apply the notation rules to the measure after writing (beams break at every beat; with two voices on the staff: stems up for voice 1, down for voice 2). Same undo step.")] = True,
 ) -> dict[str, Any]:
     """Write notes/chords/rests into one measure of the open score (visible at once in MuseScore). One undo step: use live_undo or Ctrl+Z.
 
+    Notation rules (notation_rules=true, default): beams are broken at every metric beat, so an eighth rest followed by three eighths shows the first note with a flag and the next two beamed (MuseScore's own grouping would beam all three); with a second voice on the staff the stems of voice 1 point up and those of voice 2 down. Chords are not split into voices: write each voice with its own voice number.
+
     Not saved automatically; save in MuseScore. Errors: invalid_arguments, plugin_not_connected, live_command_failed (e.g. too long for the measure), timeout.
     """
-    return _guard(live.write_measure, measure, [event.model_dump() for event in events], staff, voice)
+    return _guard(live.write_measure, measure, [event.model_dump() for event in events], staff, voice, notation_rules)
 
 
 @mcp.tool()
@@ -1154,7 +1277,7 @@ class NoteFormat(BaseModel):
     visible: bool | None = Field(default=None, description="False hides the note (it still sounds).")
     head: Literal["normal", "cross", "plus", "xcircle", "withx", "triangle_up", "triangle_down", "diamond"] | None = None
     stem: Literal["auto", "up", "down"] | None = None
-    beam: Literal["auto", "begin", "middle", "end", "none"] | None = Field(default=None, description="Beam mode of this note within its group. In MuseScore 4.7 only auto/begin take effect reliably: begin starts a new beam group at this note, none/end isolate it by starting new groups at it and at the next note; middle is not recommended (it can suppress the beam).")
+    beam: Literal["auto", "begin", "middle", "end", "none"] | None = Field(default=None, description="Beam mode of this note within its group. In MuseScore 4.7 only auto, begin and none take effect: begin starts a new beam group at this note, none/end isolate it by starting new groups at it and at the next note; middle cannot join beams that MuseScore breaks by default and is treated like auto.")
 
 
 @mcp.tool()
@@ -1415,6 +1538,23 @@ def live_beam_over_rests(
 ) -> dict[str, Any]:
     """Let beams run across rests inside a beat (e.g. eighth, eighth rest, eighth stays one beam group), in a measure range (live). One undo step."""
     return _guard(live.beam_over_rests, measure_from, measure_to, staff_from, staff_to, clear)
+
+
+@mcp.tool()
+def live_apply_notation_rules(
+    measure_from: Annotated[int, Field(ge=1, le=100000)],
+    measure_to: Annotated[int | None, Field(ge=1, le=100000, description="Default: same measure.")] = None,
+    staff_from: Annotated[int, Field(ge=1, le=64)] = 1,
+    staff_to: Annotated[int | None, Field(ge=1, le=64, description="Default: all staves.")] = None,
+    beams: Annotated[bool, Field(description="Break beams at every metric beat (compound meters: dotted quarters).")] = True,
+    stems: Annotated[bool, Field(description="Two voices on a staff: stems up for voice 1, down for voice 2; a single voice goes back to automatic stems.")] = True,
+    reset: Annotated[bool, Field(description="Also set every other chord to automatic beaming (erases beam changes made by hand).")] = False,
+) -> dict[str, Any]:
+    """Apply the notation rules of beams and stems to a measure range of the open score (live), e.g. after hand edits or for existing music. Beams start at every beat so groups follow the beat (a lone eighth after a rest keeps its flag); two voices per staff get stems up and down. One undo step. Returns how many chords changed.
+
+    Errors: invalid_arguments, plugin_not_connected, live_command_failed, timeout.
+    """
+    return _guard(live.apply_notation_rules, measure_from, measure_to, staff_from, staff_to, beams, stems, reset)
 
 
 @mcp.tool()

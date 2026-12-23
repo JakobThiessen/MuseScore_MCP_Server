@@ -11,6 +11,8 @@ Checks (each can be chosen with ``checks``):
 - ``leaps``: leaps larger than an octave in vocal lines.
 - ``spelling``: double sharps and double flats.
 - ``empty_parts``: parts without any note.
+- ``melisma_slurs``: several notes on one syllable (lyric on the first note, none on the following non-tied notes) without a slur over all of them.
+- ``syncopation``: in 4/4 and 2/2 a note that starts after the measure start and sounds across the middle of the measure (should be split with a tie).
 
 Measures are 1-based in score order (a pickup is measure 1), beats in quarter notes from the start of the measure.
 """
@@ -23,7 +25,7 @@ from . import ranges, scores
 from .errors import MuseScoreError
 from .spanners import _Staff, _read, _text
 
-CHECKS = ("metadata", "measure_length", "range", "dynamics", "articulation", "voice_leading", "leaps", "spelling", "empty_parts")
+CHECKS = ("metadata", "measure_length", "range", "dynamics", "articulation", "voice_leading", "leaps", "spelling", "empty_parts", "melisma_slurs", "syncopation")
 SEVERITY_ORDER = {"error": 0, "warning": 1, "info": 2}
 VOCAL_GROUPS = {"vocals", "voices"}
 MAX_FINDINGS = 1000
@@ -259,6 +261,51 @@ class _Proofreader:
         for part in self.parts:
             if not used & set(part["staves"]):
                 self.add("empty_parts", "info", "The part has no notes.", part)
+
+    def melisma_slurs(self):
+        per_voice: dict[tuple[int, int], list] = {}
+        for staff, measure, voice, start, _duration, element in self.events:
+            per_voice.setdefault((staff, voice), []).append((measure, start, element))
+        for (staff, voice), items in sorted(per_voice.items()):
+            if not any(e.tag == "Chord" and e.find("Lyrics") is not None for _m, _s, e in items):
+                continue
+            part = self.by_staff.get(staff)
+            slurs = 0
+            chain: list = []   # chords of the open syllable: (measure, start, under_slur)
+
+            def close():
+                if len(chain) > 1 and not all(under for _m, _s, under in chain):
+                    measure, start, _ = chain[0]
+                    self.add("melisma_slurs", "warning", f"{len(chain)} notes on one syllable without a slur over all of them.", part, measure, start,
+                             staff=staff, voice=voice)
+                chain.clear()
+
+            for measure, start, element in items:
+                if element.tag == "Rest":
+                    close()
+                    continue
+                if any(c.tag in ranges.GRACE_TAGS for c in element):
+                    continue
+                starts = sum(1 for sp in element.findall("Spanner") if sp.get("type") == "Slur" and sp.find("next") is not None)
+                ends = sum(1 for sp in element.findall("Spanner") if sp.get("type") == "Slur" and sp.find("prev") is not None)
+                under = slurs > 0 or starts > 0
+                slurs += starts - ends
+                tie_end = any(sp.get("type") == "Tie" and sp.find("prev") is not None for note in element.findall("Note") for sp in note.findall("Spanner"))
+                if element.find("Lyrics") is not None:
+                    close()
+                    chain.append((measure, start, under))
+                elif chain and not tie_end:
+                    chain.append((measure, start, under))
+            close()
+
+    def syncopation(self):
+        for staff, measure, voice, start, duration, element in self.events:
+            length = self.staff_objects[staff - 1].lengths[measure - 1]
+            if element.tag != "Chord" or length != 1 or duration == 0 or start == 0:
+                continue
+            if start < length / 2 < start + duration:
+                self.add("syncopation", "info", "The note sounds across the middle of the measure; split it with a tie at the middle (choral notation).",
+                         self.by_staff.get(staff), measure, start, staff=staff, voice=voice)
 
     def run(self):
         for name in CHECKS:

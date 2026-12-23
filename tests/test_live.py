@@ -165,6 +165,14 @@ class TextAndSignatureTests(unittest.TestCase):
         self.assertEqual(live.write_tuplet(1, 0, 3, 2, 'eighth', [{'pitches': ['C4']}, {'rest': True}, {'pitches': ['E4']}], 1, 1)['echo'], 'tuplet')
         self.assertEqual(live.add_articulations(1, [{'kind': 'staccato', 'beat': 0}, {'kind': 'fermata', 'beat': 3}], 1, 1)['echo'], 'articulations')
         self.assertEqual(live.set_clef(2, 'bass', 1)['args']['clef'], 'bass')
+        self.assertTrue(live.write_measure(1, [{"duration": "quarter", "pitches": ["C4"]}], 1, 1)["args"]["rules"])
+        self.assertFalse(live.write_measure(1, [{"duration": "quarter", "pitches": ["C4"]}], 1, 1, notation_rules=False)["args"]["rules"])
+        rules = live.apply_notation_rules(2, 4, 1, None, True, False, True)
+        self.assertEqual((rules["args"]["measure_from"], rules["args"]["measure_to"], rules["args"]["beams"], rules["args"]["stems"], rules["args"]["reset"]), (2, 4, True, False, True))
+        with self.assertRaises(MuseScoreError):
+            live.apply_notation_rules(3, 2, 1, None, True, True, False)
+        with self.assertRaises(MuseScoreError):
+            live.apply_notation_rules(1, None, 1, None, False, False, False)
         self.assertEqual(live.respell_notes(1, [{'beat': 0, 'spellings': ['Db', 'F#']}], 1, 1)['echo'], 'respell')
         self.assertEqual(live.set_style({'staffDistance': 7.5})['echo'], 'style_set')
         self.assertEqual(live.get_style(['pageWidth'])['echo'], 'style_get')

@@ -95,6 +95,7 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `live_collapse_repeat` | gleiche Folgetakte durch Wiederholungszeichen ersetzen (prueft Gleichheit) |
 | `set_metadata` / `set_tempo` / `keep_parts` | Datei-Tools: Metadaten+Titelrahmen, Tempo, nur gewaehlte Parts behalten |
 | `live_beam_over_rests` | Balken ueber Pausen innerhalb eines Schlags (`beamMode` middle) |
+| `live_apply_notation_rules` | Notationsregeln auf Takte: Balkengruppen nach Taktart (4/4 = 2+2+2+2, 6/8 = 3+3 ...), Haelse bei zwei Stimmen im System oben/unten; `reset`, `beams`, `stems`. `live_write_measure` wendet sie standardmaessig an (`notation_rules`) |
 | `list_instruments` / `analyze_harmony` | Datei-Tools: Instrumenten-IDs der Installation (`instruments.xml`), Akkordnamen aus den Tonhoehen (Schablonenvergleich) |
 | `export_instruments` | einzelne Instrumente als eigenes Notenblatt (pdf/png/svg/musicxml/mid/mscz): Kopie mit nur diesen Parts, dann Export; Titel, Tempo, Probenziffern, Wiederholungen bleiben |
 | `add_text_frame` | Datei-Tool: Textrahmen (Schlussnotiz, Notizseite, Liste der Abschnitte aus den Probenziffern) am Anfang/Ende/vor einem Takt |
@@ -106,7 +107,7 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `transpose_for_instrument` | Datei-Tool: ganze Partitur zwischen klingend und notiert transponieren (Klarinette B, Horn F, Altsaxofon ...) |
 | `create_score_from_abc` | Datei-Tool: ABC-Notation (Teilmenge ABC 2.1: Kopf, Noten, Akkorde, Triolen, Vorschlaege, Wiederholungen/Voltas, Stimmen, Akkordsymbole, Liedtext `w:`) ueber eigenes MusicXML in eine Partitur; Bericht mit Warnungen |
 | `check_instrument_ranges` | Datei-Tool: Noten ausserhalb des Umfangs (MuseScore `instruments.xml`, Laie/Profi) melden, optional Kopie mit gefaerbten Noten (rot ausserhalb Profi, orange ausserhalb Laie) |
-| `proofread_score` | Datei-Tool: Lektorats-Bericht (Metadaten, Taktlaengen, Umfang, Dynamik am Anfang, Artikulation in parallelen Stimmen, Stimmfuehrung Parallelen, grosse Spruenge, Schreibweise, leere Parts) |
+| `proofread_score` | Datei-Tool: Lektorats-Bericht (Metadaten, Taktlaengen, Umfang, Dynamik am Anfang, Artikulation in parallelen Stimmen, Stimmfuehrung Parallelen, grosse Spruenge, Schreibweise, leere Parts, Melisma ohne Bindebogen, Synkope ueber die Taktmitte in 4/4 und 2/2) |
 | `create_songbook` | Datei-Tool: mehrere Partituren zu einem PDF mit Inhaltsverzeichnis (Links), durchgehenden Seitenzahlen und Lesezeichen (pypdf) |
 | `create_lead_sheet` | Datei-Tool: Melodie-Part (oberster Ton, Stimme 1) mit Akkordsymbolen aus der Partitur oder erkannt aus den uebrigen Parts; Akkordwechsel in langen Noten mit Offset |
 | `live_apply_harmony` | erkannte Akkorde (alle Staves ausser Schlagzeug, Raster `step`) als Akkordsymbole schreiben; nur an Beats mit Note/Pause im Ziel-Staff, vorhandene Symbole bleiben (`skipped`) |
@@ -120,6 +121,10 @@ Das Plugin `plugin/musescore_mcp_live.qml` laeuft in der MuseScore-GUI und fragt
 | `compare_scores` | Datei-Tool (lesend): zwei Fassungen vergleichen (Noten, Text, Akkorde, Dynamik, Tempo, Artikulation, Vorzeichen, Struktur, Metadaten) je Staff und Takt |
 | `export_click_track` | Datei-Tool: Klickspur als WAV (Taktart, Tempo-Marken, Wiederholungen, Einzaehler, optional Unterteilung); braucht kein MuseScore |
 | `create_piano_reduction` | Datei-Tool: mehrere Stimmen (z. B. Chor) auf zwei Klaviersysteme verteilen (Trennung per Tonhoehe, Sechzehntel-Raster, Bindebogen bei gehaltenen Noten); Text/Dynamik gehen verloren |
+| `analyze_functions` | Datei-Tool (lesend): Tonart (Profil nach Krumhansl-Schmuckler, Bonus fuer die Vorzeichen, oder vorgegeben), Akkorde als Stufen mit Umkehrungsziffern und Funktion T/S/D je Raster, Verlauf und Kadenzen (authentisch, plagal, Trugschluss, Halbschluss); Heuristik, eine Tonart je Bereich, keine Modulation |
+| `check_voice_leading` | Datei-Tool (lesend): Stimmfuehrung zwischen allen Linien (je Staff und Stimme): Quint-/Oktavparallelen (error), verdeckte Quinten/Oktaven in den Aussenstimmen, Stimmkreuzung nach Partiturreihenfolge, Abstand ueber eine Oktave, Spruenge ueber eine Oktave; Lehrbuchregeln zur Orientierung, hoechste Note bei Akkorden, klingende Tonhoehen |
+| `export_notation` | Datei-Tool (lesend): Partitur als ABC- oder LilyPond-Text (Noten, Akkorde, Pausen, Bindebogen, Triolen, Tonart-/Taktwechsel, Tempo, Akkordsymbole, Liedtext, Dynamik, Staccato/Akzent, Wiederholungen); ABC im Rundlauf mit dem eigenen Import geprueft, **LilyPond nicht kompiliert (ungeprueft)** |
+| MCP-Prompts | `prepare_rehearsal`, `review_score`, `simplify_and_reduce`, `lead_sheet_workflow`, `compose_from_idea`, `edit_live`: Arbeitsablaeufe als Text, der nur vorhandene Tools nennt (Test prueft die Namen) |
 | `live_remove_instrument` | Part entfernen (`removeParts`); letzter Part bleibt |
 | `live_rename_instrument` | Lang-/Kurzname (`setInstrumentName`/`setInstrumentAbbreviature`) |
 | `live_move_instrument` | Reihenfolge (`moveParts`) |

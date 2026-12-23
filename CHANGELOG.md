@@ -2,6 +2,19 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-23 - Release 0.27.0: Funktionsanalyse, Stimmfuehrung, ABC-/LilyPond-Export, MCP-Prompts, Notationsregeln (108 Tools, 110 mit Skript-Toolset)
+
+- Auf Grundlage des Vergleichs mit anderen MCP-Servern (music21-MCP u. a.; Angaben aus Verzeichnisseiten, nicht selbst getestet) drei Luecken geschlossen:
+  - `analyze_functions` (`functions.py`): Tonart, Stufen mit Funktion und Kadenzen. Tests: C-Dur I-IV-V-I mit authentischer Kadenz, a-Moll i-iv-V7-i, vorgegebene Tonart, Stufenbezeichnungen.
+  - `check_voice_leading` (`voiceleading.py`): Parallelen, verdeckte Intervalle, Kreuzung (Partiturreihenfolge), Abstand, Spruenge. Tests: Quintparallelen, Oktavparallelen, Kreuzung, Filter, Fehlerfaelle.
+  - `export_notation` (`textexport.py`): ABC und LilyPond. **ABC im Rundlauf geprueft** (Export, erneuter Import, gleiche Noten/Bindebogen/Triole/Liedtext/Wiederholungen); **LilyPond nicht kompiliert (ungeprueft)**, nur Struktur getestet.
+  - Sechs MCP-Prompts (`prepare_rehearsal`, `review_score`, `simplify_and_reduce`, `lead_sheet_workflow`, `compose_from_idea`, `edit_live`); der Test prueft, dass jeder genannte Tool-Name existiert.
+- Notationsregeln live (`live_apply_notation_rules`, plus `live_write_measure` mit `notation_rules`, Standard an): Balkengruppen nach Taktart (4/4 und 2/2 nach Schlaegen, 3/4 nach Schlaegen, 6/8, 9/8, 12/8 zu je 3 Achteln, 5/8 = 3+2, 7/8 = 3+2+2, 16tel-Taktarten) und Haelse bei zwei Stimmen im System (Stimme 1 oben, Stimme 2 unten). **Live in MuseScore 4.7.8 geprueft:** Pause + drei Achtel zeigt erste Note mit Fahne, die folgenden zwei gebalkt; 16tel mit Pause im Schlag werden ueber die Pause gebalkt. Entdeckt: `Chord.beamMode` zaehlt in 4.7 0 = auto, 1 = none, 2 = begin (nicht 1 = begin); `live_format_notes` (begin/middle/end/none) und der Balken-Code entsprechend korrigiert. **Live nachgeprueft (4.7.8, 2026-12-23):** Halsrichtung bei zwei Stimmen (Stimme 1 oben mit Fahne/Balken, Stimme 2 unten), 3/4 (Pause + C, D-E, F-G), 6/8 (3+3), 5/8 (3+2), 7/8 und `live_apply_notation_rules` mit `reset` (7/8 danach 3+2+2). **Grenze:** MuseScore bricht Balken in 7/8 standardmaessig 3+2+2; 2+2+3 laesst sich nicht erzwingen (beamMode 3 und 4 wirken nicht, Standardbrueche lassen sich nicht aufheben), deshalb nutzt die Regel fuer 7/8 3+2+2 (nach der Regel zulaessig). **Ungeprueft:** Balken ueber Taktstriche, 9/8, 12/8, 2/2, Taktarten mit Sechzehnteln.
+- `proofread_score`: zwei neue Pruefungen (an einer in MuseScore gespeicherten Live-Kopie geprueft: Melisma ohne Bogen gemeldet, Melisma mit per `live_add_connection` gesetztem Bogen nicht) `melisma_slurs` (mehrere Noten auf einer Silbe ohne Bindebogen ueber alle) und `syncopation` (Note ueber die Taktmitte in 4/4 und 2/2, mit Haltebogen zu teilen). Test `tests/test_proofread.py` (neuer Fall mit Melisma mit/ohne Bogen und Synkope) OK; Zahl der Pruefungen 11.
+- Tests: `tests/test_harmony_tools.py` (5), `tests/test_textexport.py` (3), `tests/test_prompts.py` (1), `tests/test_script.py` (Zaehlung 107/109).
+- Beobachtung (nicht behoben): `abc.py` uebernimmt den Namen der ersten `V:`-Stimme nicht in den Part-Namen (V:1 name="Upper" ergibt "Part 1").
+- Version noch 0.26.1; Release nicht erfolgt.
+
 ## 2026-12-16 - Live-Test der Plugin-Aenderungen, Fehler beim Kopieren von Triolen behoben
 
 - Live-Test auf dem Rechner (MuseScore 4.7.8, eigene Instanz, Testkopie im Temp-Verzeichnis, Dev-Lader `musescore_mcp_live_dev`):
