@@ -36,6 +36,33 @@ Typical requests to an assistant that uses this server:
 - **Rehearse and teach:** rehearsal mixes per voice, click track, music theory worksheets with solution sheet (intervals, triads, scales, modes, rhythm, transposition).
 - **Edit the open score:** with the optional live plugin, notes, markings, layout and instruments change in the running MuseScore (undo works).
 
+### Prompts
+
+Six ready-made prompts (MCP prompts, shown by clients as slash commands or a prompt menu). Each one hands the assistant a fixed order of tools, works on copies and ends with a report of what was not checked.
+
+| Prompt | Arguments | What it does |
+|---|---|---|
+| `prepare_rehearsal` | `path`, optional `voices` | proofread and range check, difficulty per part, rehearsal mixes per voice, lyric sheet, chord list, click track |
+| `review_score` | `path` | proofreading, ranges, voice leading, functional harmony and difficulty as one report by measure |
+| `simplify_and_reduce` | `path`, optional `goal` | easier or reduced version in a new file, with a comparison to the original |
+| `lead_sheet_workflow` | `path` | chord symbols (found or analysed), lead sheet, optional chord notation conversion (e.g. German H/B) |
+| `compose_from_idea` | `idea` | new score from a description via ABC, then checks and optional lyrics |
+| `edit_live` | `task` | change the open score step by step: status, read, write, read back, undo if needed |
+
+The prompts are texts that tell the assistant which tools to use; their registration is tested, how well a given assistant follows them depends on the assistant.
+
+### Example requests
+
+Phrases that work well in a chat with the server connected (paths are examples):
+
+- "Check `D:\Scores\Mass.mscz`: lyrics, ranges, parallel fifths. Report by measure." (`review_score`)
+- "Make rehearsal tracks for the tenors of this choir piece and a click track at the written tempo." (`prepare_rehearsal` with `voices`)
+- "Write a four-bar melody in D minor in 3/4 and add chord symbols." (`compose_from_idea`)
+- "Make a piano reduction of the choir score and tell me what you left out." (`simplify_and_reduce`)
+- "In the open score, copy measures 1-4 to 9-12 and transpose them a fourth up." (`edit_live`)
+- "Print the score as ABC so I can paste it into an editor." (`export_notation`)
+- "Which chords and cadences does this hymn use?" (`analyze_functions`)
+
 ## Architecture
 
 - **Hybrid, two backends behind one tool layer:** a *file backend* (MuseScore command line, headless, reproducible: info, export, transpose, parts, conversion, generation) and a *live backend* (plugin in the running MuseScore: read and edit the open score, undo).

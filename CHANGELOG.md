@@ -2,6 +2,10 @@
 
 Neueste Eintraege oben; nur gepruefte Aenderungen.
 
+## 2026-12-23 - README: Prompts und Beispielanfragen
+
+- `README.md` und `README.de.md`: Abschnitt "Prompts" (Tabelle der sechs Prompts mit Argumenten) und "Example requests"/"Beispielanfragen" unter "What you can do with it". Nur Doku; nicht committet, kein Release, keine CI. Registrierung der Prompts ist getestet (`tests/test_prompts.py`), das Verhalten eines Assistenten mit den Prompts und die Beispielsaetze selbst sind **ungeprueft**.
+
 ## 2026-12-23 - Release 0.27.0: Funktionsanalyse, Stimmfuehrung, ABC-/LilyPond-Export, MCP-Prompts, Notationsregeln (108 Tools, 110 mit Skript-Toolset)
 
 - Auf Grundlage des Vergleichs mit anderen MCP-Servern (music21-MCP u. a.; Angaben aus Verzeichnisseiten, nicht selbst getestet) drei Luecken geschlossen:

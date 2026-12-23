@@ -36,6 +36,33 @@ Typische Auftraege an einen Assistenten mit diesem Server:
 - **Ueben und unterrichten:** Uebe-Mixe je Stimme, Klickspur, Uebungsblaetter Musiktheorie mit Loesungsblatt (Intervalle, Dreiklaenge, Tonleitern, Kirchentonarten, Rhythmus, Transposition).
 - **Offene Partitur bearbeiten:** mit dem optionalen Live-Plugin aendern sich Noten, Zeichen, Layout und Instrumente im laufenden MuseScore (Undo funktioniert).
 
+### Prompts
+
+Sechs fertige Prompts (MCP-Prompts, in Clients als Slash-Befehle oder Prompt-Menue sichtbar). Jeder gibt dem Assistenten eine feste Reihenfolge von Werkzeugen vor, arbeitet an Kopien und endet mit einem Bericht, was nicht geprueft wurde.
+
+| Prompt | Argumente | Was er macht |
+|---|---|---|
+| `prepare_rehearsal` | `path`, optional `voices` | Korrekturlauf und Ambitus-Pruefung, Schwierigkeit je Stimme, Uebe-Mixe je Stimme, Liedtext, Akkordliste, Klickspur |
+| `review_score` | `path` | Korrekturlauf, Ambitus, Stimmfuehrung, Funktionsanalyse und Schwierigkeit als ein Bericht nach Takten |
+| `simplify_and_reduce` | `path`, optional `goal` | leichtere oder reduzierte Fassung in neuer Datei, mit Vergleich zum Original |
+| `lead_sheet_workflow` | `path` | Akkordsymbole (vorhanden oder analysiert), Leadsheet, optional Umschreibung der Akkordschreibweise (z. B. H/B) |
+| `compose_from_idea` | `idea` | neue Partitur aus einer Beschreibung ueber ABC, danach Pruefungen und ggf. Liedtext |
+| `edit_live` | `task` | offene Partitur schrittweise aendern: Status, lesen, schreiben, zurueckkontrollieren, bei Bedarf Rueckgaengig |
+
+Die Prompts sind Texte, die dem Assistenten sagen, welche Werkzeuge er nutzen soll; getestet ist ihre Registrierung, wie gut ein Assistent ihnen folgt, haengt vom Assistenten ab.
+
+### Beispielanfragen
+
+Formulierungen, die in einem Chat mit angebundenem Server gut funktionieren (Pfade sind Beispiele):
+
+- "Pruefe `D:\Noten\Messe.mscz`: Liedtext, Ambitus, Quint- und Oktavparallelen. Bericht nach Takten." (`review_score`)
+- "Mach Uebe-Mixe fuer die Tenoere dieses Chorsatzes und eine Klickspur im notierten Tempo." (`prepare_rehearsal` mit `voices`)
+- "Schreib eine viertaktige Melodie in d-Moll im 3/4-Takt und setze Akkordsymbole dazu." (`compose_from_idea`)
+- "Mach einen Klavierauszug des Chorsatzes und sag mir, was du weggelassen hast." (`simplify_and_reduce`)
+- "Kopiere in der offenen Partitur die Takte 1-4 nach 9-12 und transponiere sie eine Quarte hoch." (`edit_live`)
+- "Gib die Partitur als ABC aus, damit ich sie in einen Editor einfuegen kann." (`export_notation`)
+- "Welche Akkorde und Kadenzen kommen in diesem Choral vor?" (`analyze_functions`)
+
 ## Architektur
 
 - **Hybrid, zwei Backends hinter einer Tool-Schicht:** ein *Datei-Backend* (MuseScore-Kommandozeile, headless, reproduzierbar: Info, Export, Transponieren, Parts, Konvertierung, Generierung) und ein *Live-Backend* (Plugin im laufenden MuseScore: offene Partitur lesen und bearbeiten, Undo).
