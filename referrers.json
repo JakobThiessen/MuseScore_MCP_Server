@@ -97,5 +97,17 @@
       "referrer": "github.com",
       "uniques": 2
     }
+  ],
+  "2026-12-25": [
+    {
+      "count": 36,
+      "referrer": "github.com",
+      "uniques": 2
+    },
+    {
+      "count": 1,
+      "referrer": "chatgpt.com",
+      "uniques": 1
+    }
   ]
 }
