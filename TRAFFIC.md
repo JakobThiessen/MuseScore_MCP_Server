@@ -1,8 +1,8 @@
 # Traffic history
 
-Updated: 2026-12-25 10:35 UTC
+Updated: 2026-12-26 10:01 UTC
 
-- **Clones** since 2026-11-26: 779 total, 391 sum of daily uniques
+- **Clones** since 2026-11-26: 794 total, 403 sum of daily uniques
 - **Views** since 2026-11-26: 230 total, 38 sum of daily uniques
 
 ## Release downloads (latest snapshot)
@@ -10,7 +10,7 @@ Updated: 2026-12-25 10:35 UTC
 | Release | Asset | Downloads |
 |---|---|---|
 | v0.27.0 | musescore_mcp_live_plugin-0.27.0.zip | 1 |
-| v0.27.0 | musescore_mcp_server-0.27.0-py3-none-any.whl | 3 |
+| v0.27.0 | musescore_mcp_server-0.27.0-py3-none-any.whl | 4 |
 | v0.27.0 | musescore_mcp_server-0.27.0.tar.gz | 1 |
 | v0.26.1 | musescore_mcp_live_plugin-0.26.1.zip | 10 |
 | v0.26.1 | musescore_mcp_server-0.26.1-py3-none-any.whl | 22 |
@@ -50,6 +50,7 @@ Updated: 2026-12-25 10:35 UTC
 
 | Date | Clones | Unique |
 |---|---|---|
+| 2026-12-25 | 15 | 12 |
 | 2026-12-24 | 15 | 14 |
 | 2026-12-23 | 33 | 23 |
 | 2026-12-22 | 16 | 12 |
