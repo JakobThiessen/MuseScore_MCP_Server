@@ -138,5 +138,27 @@
       "referrer": "chatgpt.com",
       "uniques": 1
     }
+  ],
+  "2026-12-28": [
+    {
+      "count": 29,
+      "referrer": "github.com",
+      "uniques": 2
+    },
+    {
+      "count": 2,
+      "referrer": "glama.ai",
+      "uniques": 1
+    },
+    {
+      "count": 1,
+      "referrer": "Google",
+      "uniques": 1
+    },
+    {
+      "count": 1,
+      "referrer": "chatgpt.com",
+      "uniques": 1
+    }
   ]
 }
